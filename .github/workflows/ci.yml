@@ -166,6 +166,13 @@ jobs:
             --libs ~/thepatcher-libs --out "$RUNNER_TEMP/beta53.jar" --report "$RUNNER_TEMP/beta53-audit.json"
           cmp "$RUNNER_TEMP/beta53.jar" "releases/v1.1.0-beta.53-NeoStatesDragonApiWaterPass/!Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass.jar"
 
+      - name: Rebuild beta.54 and compare
+        run: |
+          python3 versions/Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard/tools/beta54-build.py \
+            --jdk8 "${{ steps.jdk8.outputs.path }}" --jdk21 "${{ steps.jdk21.outputs.path }}" \
+            --libs ~/thepatcher-libs --out "$RUNNER_TEMP/beta54.jar" --report "$RUNNER_TEMP/beta54-audit.json"
+          cmp "$RUNNER_TEMP/beta54.jar" "releases/v1.1.0-beta.54-ChromaShadowGuard/!Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \

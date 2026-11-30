@@ -1661,5 +1661,32 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "9fb5ae22c89be71919d31b584f138668448271af78d0b383b72e8ed9cf5059af",
   "note": "Neo States x DragonAPI without Angelica (the launcher's compatibility mode for GPUs without OpenGL 3.3) no longer stops the client: Neo States' required MixinWorldRenderer_WaterPass gets require=0 and DragonAPI's RenderBlockAtPosEvent.getMaxRenderPass applies the same holder rule; built by tools/beta53-build.py"
+ },
+ {
+  "id": "1.1.0-beta.54",
+  "kind": "mainline",
+  "sha256": "d25e414fd3f439027059cf86e20a31be24f70e53a053e7efdebda227b1d3958a",
+  "size": 431646,
+  "entries": 197,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.54",
+  "impl_version": "1.1.0-beta.54",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/chromashadow/ChromaShadowGuardTransformer.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.54-ChromaShadowGuard",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard.jar",
+  "date": "2026-11-30T12:00:00-03:00",
+  "declared_base_sha256": "17ab2facd1e35ef1871987731e6ca4bbf9a0b68237d3d29dd0a23e18084905e3",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "17ab2facd1e35ef1871987731e6ca4bbf9a0b68237d3d29dd0a23e18084905e3",
+  "note": "Akashic Chromatic Expansion 1.33.2 with the client's Electroblob's Wizardry 1.1.6 no longer stops the client in pre-init: a @Shadow field of the addon's mixins that the installed target class lacks (WizardryForcefieldMixin: EntityForcefield.ownerName/ownerCache, server-build fields) becomes the mixin's own empty field; built by tools/beta54-build.py"
  }
 ]
