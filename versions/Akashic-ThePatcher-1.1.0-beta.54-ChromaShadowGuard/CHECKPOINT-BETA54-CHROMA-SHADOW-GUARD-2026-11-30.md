@@ -99,3 +99,13 @@ Rollback: beta.53 with Akashic Chromatic Expansion removed from the client, or `
 In `AkashicChromaticExpansion`, `WizardryForcefieldMixin` should not shadow fields that only the server's Wizardry has:
 register it only on the dedicated server (`FMLLaunchHandler.side().isServer()` in `AkashicLateMixins`), or read the
 owner through a method both builds have. With that, this guard has nothing to do and logs nothing but `armed`.
+
+## Correction (2026-11-30, after the server crash report)
+
+The server crashed the same way (crash report 2026-11-29 22:57, Crucible): its Electroblob's Wizardry is the same
+`Electroblob's Wizardry - 1.1.6 - MC 1.7.10.jar`, without `ownerName`/`ownerCache` (its log also shows that
+`GhostManager`, `PossessionManager`, `DarkLockManager`, `EntityDeathEye` and `ContainerPlayerInventory`, targets of other
+mixins of the addon, are not in 1.1.6). So the mixin was not written against "the server's Wizardry" but against another
+Wizardry build that neither side has; "the server's shape" above means a Wizardry with those fields. The server needs
+its own fix: `projects/Akashic-ChromaWizardryServerFix` (server-only coremod, leaves that mixin out of the addon's late
+mixin list). Nothing in this JAR changes.

@@ -25,14 +25,14 @@ All 57 recorded builds of AkashicThePatcher, **newest first**. For the same list
   `InvalidMixinException: @Shadow field ownerName was not located in the target class ...EntityForcefield` in
   `mixins.akashicchroma.late.json:compat.emp.WizardryForcefieldMixin`.
   * Akashic Chromatic Expansion 1.33.2 adds that mixin whenever Wizardry is loaded, in a `"required": true` config.
-  * It shadows `ownerName` / `ownerCache`, fields of the server's Wizardry build; the client's Electroblob's Wizardry
-    1.1.6 does not have them (upstream 1.7.10 keeps the owner in `EntityMagicConstruct`).
+  * It shadows `ownerName` / `ownerCache`, which Electroblob's Wizardry 1.1.6 does not have (neither the client's nor
+    the server's: the server crashes the same way, see `projects/Akashic-ChromaWizardryServerFix`) (upstream 1.7.10 keeps the owner in `EntityMagicConstruct`).
 * **Fix (`ChromaShadowGuardTransformer`, client only, `@MixinSafeTransformer`, registered last):** armed when
   `mixins.akashicchroma.late.json` is on the class path.
   * In every mixin class of `br.com.redeakashic.chromaabilities.mixin`, a `@Shadow` field that none of its targets has
     (installed classes, read unchanged) becomes the mixin's own private non-final field `akashicpatcher$<name>`, with
     every access in the mixin; it stays empty, so `WizardryForcefieldMixin` finds no owner and does nothing on the
-    client (its logic is server-only). Nothing else changes; with the server's Wizardry nothing is touched.
+    client (its logic is server-only). Nothing else changes; with a Wizardry that has the fields nothing is touched.
   * Fails closed per field (no readable target, present in some targets only, other type, static); ASM verifier.
   * Kill-switch `-Dakashic.chromaShadowGuard.disable=true`.
 * **Gates (offline, PASS):** deterministic build; plugin: only `getASMTransformerClass` differs; registration: client =
