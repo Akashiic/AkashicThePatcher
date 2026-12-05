@@ -1,0 +1,36 @@
+{
+  "version": "1.1.0-beta.55",
+  "base": {
+    "path": "releases/v1.1.0-beta.54-ChromaShadowGuard/!Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard.jar",
+    "sha256": "d25e414fd3f439027059cf86e20a31be24f70e53a053e7efdebda227b1d3958a",
+    "actions_run_id": 46335718239,
+    "actions_artifact_id": 15340575063
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard.jar",
+    "sha256": "93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837",
+    "bytes": 433811,
+    "entries": 199,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/creativetab/mixin/MixinGuiContainerCreativeIcon.class",
+    "mixins.akashiccreativetabicon.json"
+  ],
+  "removed": [],
+  "inherited_identical": 194,
+  "gates": {
+    "unimixins_srg_client": "PASS",
+    "unimixins_srg_server": "PASS",
+    "unimixins_mcp_client": "PASS",
+    "base_rebuild_matches_actions_artifact": "PASS",
+    "inherited_chroma_shadow_guard_on_beta55": "PASS"
+  },
+  "full_modpack": "pending",
+  "deterministic_rebuild": "PASS"
+}

@@ -1,0 +1,82 @@
+{
+  "version": "1.1.0-beta.54",
+  "base": {
+    "path": "releases/v1.1.0-beta.53-NeoStatesDragonApiWaterPass/!Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass.jar",
+    "sha256": "17ab2facd1e35ef1871987731e6ca4bbf9a0b68237d3d29dd0a23e18084905e3"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard.jar",
+    "sha256": "d25e414fd3f439027059cf86e20a31be24f70e53a053e7efdebda227b1d3958a",
+    "bytes": 431646
+  },
+  "deterministic_rebuild": "PASS",
+  "third_party_sha256": {
+    "asm-9.7.jar": "adf46d5e34940bdf148ecdd26a9ee8eea94496a72034ff7141066b3eea5c4e9d",
+    "asm-tree-9.7.jar": "62f4b3bc436045c1acb5c3ba2d8ec556ec3369093d7f5d06c747eb04b56d52b1",
+    "asm-analysis-9.7.jar": "7bc6bcbc21379948a0c8c467fb0f864206e5b818f6bc0b546872f5c9f941556f",
+    "asm-util-9.7.jar": "37a6414d36641973f1af104937c95d6d921b2ddb4d612c66c5a9f2b13fc14211",
+    "launchwrapper-1.12.jar": "57f402b626d16cc2705bf2a37add7adbb074f0ca3b3102fa6e23aa303dae682f",
+    "asm-all-5.0.3.jar": "09d44e6adddaab9fd89ea3164c439f71c755769fa8d3a940352ab3d2003b98ff",
+    "+unimixins-all-1.7.10-0.3.1.jar": "ad0ea4f92daf7bf7ec5c10e16258425e47929126954aea5d80df69ce26cd7318"
+  },
+  "entries": 197,
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/chromashadow/ChromaShadowGuardTransformer.class"
+  ],
+  "inherited_identical": 192,
+  "method_diff.com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class": "METHOD_DIFF com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin methods=7 differing=[1 getASMTransformerClass()[Ljava/lang/String;]",
+  "registration.beta53.CLIENT": "REGISTRATION side=CLIENT count=31 list=[com.akashic.thepatcher.module.windowguard.WindowLifecycleGuardTransformer, com.akashic.thepatcher.module.hotspotaudit.HotspotAuditTransformer, com.akashic.thepatcher.module.startupaudit.FmlPhaseAuditTransformer, com.akashic.thepatcher.module.forestry.ForestryGenomeC2Transformer, com.akashic.compat.iude.IndustrialUpgradeTransformer, com.akashic.thepatcher.module.industrialupgrade.IndustrialUpgradeOreDictTransformer, com.akashic.thepatcher.module.necrotempus.NecroTempusAngelicaFontTransformer, com.akashic.thepatcher.module.dragonapi.DragonApiResourcePackTransformer, com.akashic.thepatcher.module.crashrecovery.CoreTweaksCrashRecoveryTransformer, com.akashic.thepatcher.module.mirai.MiraiShaderBridgeTransformer, com.akashic.thepatcher.module.angelica.AngelicaShaderPackFolderTransformer, com.akashic.thepatcher.module.dimdoors.DimDoorsClientSyncTransformer, com.akashic.forbiddenhandoff.core.HandoffTransitionTransformer, com.akashic.forbiddenhologram.core.ForbiddenHologramTransformer, com.akashic.forbiddenbackhand.core.BackhandBackendTransformer, com.akashic.forbiddenbaubles.core.BaublesHandoffTransformer, com.akashic.forbiddenregister.core.LegacyRegisterTransformer, com.akashic.thepatcher.module.mekanism.MekanismEnergyCubeTransformer, com.akashic.thepatcher.module.necrotempus.NecroTempusBossbarTransformer, com.akashic.thepatcher.module.rgb.RgbTextTransformer, com.akashic.thepatcher.module.network.MotdTransformer, com.akashic.thepatcher.module.rgb.RgbChatStyleTransformer, com.akashic.thepatcher.module.hologram.HologramFastPathTransformer, com.akashic.thepatcher.module.agricraft.AgriCraftIrrigationTransformer, com.akashic.thepatcher.module.immersivepetroleum.ProjectorSlotTransformer, com.akashic.thepatcher.module.baubles.BaublesExpandedApiTransformer, com.akashic.thepatcher.module.angelica.AngelicaGlLookupTransformer, com.akashic.thepatcher.module.recipeindex.RecipeIndexTransformer, com.akashic.thepatcher.module.geckolib.GeckoAnimationCopyTransformer, com.akashic.thepatcher.module.helditemcull.HeldItemCullTransformer, com.akashic.thepatcher.module.neostates.NeoStatesWaterPassTransformer]",
+  "registration.beta53.SERVER": "REGISTRATION side=SERVER count=9 list=[com.akashic.thepatcher.module.windowguard.WindowLifecycleGuardTransformer, com.akashic.thepatcher.module.hotspotaudit.HotspotAuditTransformer, com.akashic.thepatcher.module.startupaudit.FmlPhaseAuditTransformer, com.akashic.thepatcher.module.forestry.ForestryGenomeC2Transformer, com.akashic.compat.iude.IndustrialUpgradeTransformer, com.akashic.thepatcher.module.industrialupgrade.IndustrialUpgradeOreDictTransformer, com.akashic.thepatcher.module.baubles.BaublesExpandedApiTransformer, com.akashic.thepatcher.module.recipeindex.RecipeIndexTransformer, com.akashic.thepatcher.module.geckolib.GeckoAnimationCopyTransformer]",
+  "registration.beta54.CLIENT": "REGISTRATION side=CLIENT count=32 list=[com.akashic.thepatcher.module.windowguard.WindowLifecycleGuardTransformer, com.akashic.thepatcher.module.hotspotaudit.HotspotAuditTransformer, com.akashic.thepatcher.module.startupaudit.FmlPhaseAuditTransformer, com.akashic.thepatcher.module.forestry.ForestryGenomeC2Transformer, com.akashic.compat.iude.IndustrialUpgradeTransformer, com.akashic.thepatcher.module.industrialupgrade.IndustrialUpgradeOreDictTransformer, com.akashic.thepatcher.module.necrotempus.NecroTempusAngelicaFontTransformer, com.akashic.thepatcher.module.dragonapi.DragonApiResourcePackTransformer, com.akashic.thepatcher.module.crashrecovery.CoreTweaksCrashRecoveryTransformer, com.akashic.thepatcher.module.mirai.MiraiShaderBridgeTransformer, com.akashic.thepatcher.module.angelica.AngelicaShaderPackFolderTransformer, com.akashic.thepatcher.module.dimdoors.DimDoorsClientSyncTransformer, com.akashic.forbiddenhandoff.core.HandoffTransitionTransformer, com.akashic.forbiddenhologram.core.ForbiddenHologramTransformer, com.akashic.forbiddenbackhand.core.BackhandBackendTransformer, com.akashic.forbiddenbaubles.core.BaublesHandoffTransformer, com.akashic.forbiddenregister.core.LegacyRegisterTransformer, com.akashic.thepatcher.module.mekanism.MekanismEnergyCubeTransformer, com.akashic.thepatcher.module.necrotempus.NecroTempusBossbarTransformer, com.akashic.thepatcher.module.rgb.RgbTextTransformer, com.akashic.thepatcher.module.network.MotdTransformer, com.akashic.thepatcher.module.rgb.RgbChatStyleTransformer, com.akashic.thepatcher.module.hologram.HologramFastPathTransformer, com.akashic.thepatcher.module.agricraft.AgriCraftIrrigationTransformer, com.akashic.thepatcher.module.immersivepetroleum.ProjectorSlotTransformer, com.akashic.thepatcher.module.baubles.BaublesExpandedApiTransformer, com.akashic.thepatcher.module.angelica.AngelicaGlLookupTransformer, com.akashic.thepatcher.module.recipeindex.RecipeIndexTransformer, com.akashic.thepatcher.module.geckolib.GeckoAnimationCopyTransformer, com.akashic.thepatcher.module.helditemcull.HeldItemCullTransformer, com.akashic.thepatcher.module.neostates.NeoStatesWaterPassTransformer, com.akashic.thepatcher.module.chromashadow.ChromaShadowGuardTransformer]",
+  "registration.beta54.SERVER": "REGISTRATION side=SERVER count=9 list=[com.akashic.thepatcher.module.windowguard.WindowLifecycleGuardTransformer, com.akashic.thepatcher.module.hotspotaudit.HotspotAuditTransformer, com.akashic.thepatcher.module.startupaudit.FmlPhaseAuditTransformer, com.akashic.thepatcher.module.forestry.ForestryGenomeC2Transformer, com.akashic.compat.iude.IndustrialUpgradeTransformer, com.akashic.thepatcher.module.industrialupgrade.IndustrialUpgradeOreDictTransformer, com.akashic.thepatcher.module.baubles.BaublesExpandedApiTransformer, com.akashic.thepatcher.module.recipeindex.RecipeIndexTransformer, com.akashic.thepatcher.module.geckolib.GeckoAnimationCopyTransformer]",
+  "mixingasm.beta54": "MIXINGASM_TRUST PASS com.akashic.thepatcher.module.chromashadow.ChromaShadowGuardTransformer trusted=true",
+  "without_unimixins": "NO_MIXINGASM PASS annotations=0",
+  "gate.beta54.client": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard armed (Akashic Chromatic Expansion present).",
+    "[Akashic-ThePatcher] Chroma mixin shadow guard applied: br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin (ownerName, ownerCache not in electroblob.wizardry.entity.construct.EntityForcefield; now own empty field(s), 3 access(es)).",
+    "GATE br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin: own fields [ownerName, ownerCache], 3 access(es), 0 shadow(s) left, all located in [electroblob/wizardry/entity/construct/EntityForcefield]",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin expect=patched"
+  ],
+  "gate.beta54.client.bond": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard armed (Akashic Chromatic Expansion present).",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.bond.WizardryPlayerInventoryBondMixin expect=unpatched"
+  ],
+  "gate.beta54.nofield.bond": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard armed (Akashic Chromatic Expansion present).",
+    "[Akashic-ThePatcher] Chroma mixin shadow guard applied: br.com.redeakashic.chromaabilities.mixin.bond.WizardryPlayerInventoryBondMixin (target not in electroblob.wizardry.tileentity.ContainerPlayerInventory; now own empty field(s), 3 access(es)).",
+    "GATE br.com.redeakashic.chromaabilities.mixin.bond.WizardryPlayerInventoryBondMixin: own fields [target], 3 access(es), 0 shadow(s) left, all located in [electroblob/wizardry/tileentity/ContainerPlayerInventory]",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.bond.WizardryPlayerInventoryBondMixin expect=patched"
+  ],
+  "gate.beta54.nofield.forcefield": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard armed (Akashic Chromatic Expansion present).",
+    "[Akashic-ThePatcher] Chroma mixin shadow guard applied: br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin (ownerCache not in electroblob.wizardry.entity.construct.EntityForcefield; now own empty field(s), 1 access(es); left alone: ownerName has another type in the target).",
+    "GATE br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin: own fields [ownerCache], 1 access(es), 1 shadow(s) left, all located in [electroblob/wizardry/entity/construct/EntityForcefield]",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin expect=patched"
+  ],
+  "gate.beta54.server": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard armed (Akashic Chromatic Expansion present).",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin expect=unpatched"
+  ],
+  "gate.beta54.server.bond": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard armed (Akashic Chromatic Expansion present).",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.bond.WizardryPlayerInventoryBondMixin expect=unpatched"
+  ],
+  "gate.beta54.disabled": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard disabled by -Dakashic.chromaShadowGuard.disable=true.",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin expect=unpatched"
+  ],
+  "gate.beta54.no-chroma-config": [
+    "[Akashic-ThePatcher] Chroma mixin shadow guard not needed: no Akashic Chromatic Expansion (mixins.akashicchroma.late.json).",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin expect=unpatched"
+  ],
+  "gate.beta53": [
+    "GATE transformer not in the jar under test",
+    "CHROMA_SHADOW_GUARD_GATE PASS class=br.com.redeakashic.chromaabilities.mixin.compat.emp.WizardryForcefieldMixin expect=unpatched"
+  ]
+}

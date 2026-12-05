@@ -48,6 +48,7 @@ Source coverage of the beta.34 jar: 30 of 104 top-level classes have sources on 
 | `akashic.heldItemCull.disable` [false] | client: cull entities by their own box again, also when they hold an item with a custom hand renderer (3D rods vanish at the edge of the view) | beta.52 |
 | `akashic.heldItemCull.margin` [3] | blocks added on every side of the culling box of an entity holding such an item (0 or invalid: off; at most 16) | beta.52 |
 | `akashic.neoStatesWaterPass.disable` [false] | client: leave Neo States' water-pass mixin required and DragonAPI's hook untouched (without Angelica the client stops in pre-init again) | beta.53 |
+| `akashic.chromaShadowGuard.disable` [false] | client: leave Akashic Chromatic Expansion's mixins as they are (with the client's Electroblob's Wizardry 1.1.6 the client stops in pre-init again: `@Shadow field ownerName was not located`) | beta.54 |
 | `akashic.geckoAnimationCopy.disable` [false] | GeckoLib 1.0.4: keep `Animation.copy`'s serialization deep copy (paid at every loop of every looping animation) instead of the field copy | beta.51 |
 | `akashic.iconCrossDeps.disable` [false] | hybrid icon loader: stop running the 28 listed block classes that read another block's icon while registering (and their subclasses) on the client thread | beta.49 |
 | `akashic.backhandProxyReturn.disable` [false] | Backhand: stop accepting a mod list captured since the previous JoinGame as the proof for the next one (the return from a vanilla lobby behind the proxy ends in TRANSITION again, offhand blocked) | beta.48 |

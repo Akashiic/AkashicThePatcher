@@ -1,6 +1,6 @@
 # Changelog
 
-All 56 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 58 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -16,6 +16,41 @@ All 56 recorded builds of AkashicThePatcher, **newest first**. For the same list
 * "Inherited regression 16/16" is the 16-gate offline suite created for beta.8 (RGB / Hodgepodge text-format work); it is re-run for every build until beta.28.
 
 ---
+
+## 1.1.0-beta.55 - CreativeTabIconGuard - 2026-12-05
+*Replaces beta.54 in the client.* SHA-256 `93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837` - 433811 B - 199 entries.
+* **Base:** the original beta.54-ChromaShadowGuard Actions artifact. The Chroma transformer, loading plugin and all other inherited patch code remain byte-identical. The three changed entries register the new mixin and update version metadata.
+* **Fix:** skips drawing a creative inventory tab icon and its overlay when its stack or item is null. The tab background and render cleanup keep running. The log records the tab label and class once per affected tab.
+* **Gates (offline, PASS):** exact JAR delta, Java 8 with UniMixins 0.3.1 on the client (SRG and MCP) and server side (mixin inactive).
+* **Live status:** full modpack test pending.
+
+## 1.1.0-beta.54 - ChromaShadowGuard - 2026-11-30
+*Replaces beta.53 in the client.* SHA-256 `d25e414fd3f439027059cf86e20a31be24f70e53a053e7efdebda227b1d3958a` - 431646 B - 197 entries.
+* **Base:** beta.53 (4 entries changed, 1 added, the other 192 byte-identical).
+* **Problem (TEOF client, crash report 2026-11-29):** pre-init stopped with `NoClassDefFoundError:
+  electroblob/wizardry/entity/construct/EntityForcefield` in `WizardryRegistry.registerEntities`, caused by
+  `InvalidMixinException: @Shadow field ownerName was not located in the target class ...EntityForcefield` in
+  `mixins.akashicchroma.late.json:compat.emp.WizardryForcefieldMixin`.
+  * Akashic Chromatic Expansion 1.33.2 adds that mixin whenever Wizardry is loaded, in a `"required": true` config.
+  * It shadows `ownerName` / `ownerCache`, fields of the server's Wizardry build; the client's Electroblob's Wizardry
+    1.1.6 does not have them (upstream 1.7.10 keeps the owner in `EntityMagicConstruct`).
+* **Fix (`ChromaShadowGuardTransformer`, client only, `@MixinSafeTransformer`, registered last):** armed when
+  `mixins.akashicchroma.late.json` is on the class path.
+  * In every mixin class of `br.com.redeakashic.chromaabilities.mixin`, a `@Shadow` field that none of its targets has
+    (installed classes, read unchanged) becomes the mixin's own private non-final field `akashicpatcher$<name>`, with
+    every access in the mixin; it stays empty, so `WizardryForcefieldMixin` finds no owner and does nothing on the
+    client (its logic is server-only). Nothing else changes; with the server's Wizardry nothing is touched.
+  * Fails closed per field (no readable target, present in some targets only, other type, static); ASM verifier.
+  * Kill-switch `-Dakashic.chromaShadowGuard.disable=true`.
+* **Gates (offline, PASS):** deterministic build; plugin: only `getASMTransformerClass` differs; registration: client =
+  beta.53's + the transformer last, server = beta.53's; Mixingasm trusts it (real UniMixins 0.3.1).
+  `ChromaShadowGuardGate` under `-Xverify:all` on the real Akashic Chromatic Expansion 1.33.2 mixin sources: patched
+  with the upstream 1.7.10 `EntityForcefield` shape (and a `@Shadow @Final` field missing from
+  `ContainerPlayerInventory`); untouched with the server's shape, a field of another type, the kill-switch, no addon
+  config, beta.53.
+* **Live status:** pending (gate in its checkpoint). Proper fix: in the addon, register `WizardryForcefieldMixin` on the
+  dedicated server only.
+* **Evidence:** checkpoint, build-audit.
 
 ## 1.1.0-beta.53 - NeoStatesDragonApiWaterPass - 2026-11-16
 *Replaces beta.52 in the client.* SHA-256 `17ab2facd1e35ef1871987731e6ca4bbf9a0b68237d3d29dd0a23e18084905e3` - 426176 B - 196 entries.
