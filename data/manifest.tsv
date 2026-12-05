@@ -1283,7 +1283,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	claude-code session 2026-11-02	12522	1a4f91119b175e7aa9c4a4e401dc7e0477c3efbd4115feed32fe448f32db4edd
+.github/workflows/ci.yml	Codex session 2026-12-05	12839	d4fd75f04b084f8f4b7f0152fe7611a062ab57032c72d9a5f4855a982911b63b
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	claude-code session 2026-10-26	5285	10f15d0f70346acfa9ed9c41e3319f28a4e487d3eb2602a5692394da6c95bbc7
@@ -1659,3 +1659,9 @@ versions/Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass/test/shape
 versions/Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass/tools/PatchBeta53Plugin.java	claude-code session 2026-11-16	5457	61eb2e62395f693fa53db1da3ce1a1b403c4686899a0d032930375c9ab6b0476
 versions/Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass/tools/PatchThePatcherVersion.java	claude-code session 2026-11-16	2755	13e99f8d2a84234b66c11b8886b7db5c8e508269d89c3bbb696f37b4bc7482f8
 versions/Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass/tools/beta53-build.py	claude-code session 2026-11-16	14729	d6cc450e30f8bf87132d7bcbe098ecf03d313a6af7b37384c69edb0e32de83b7
+projects/Akashic-CreativeTabIconGuard/README.md	Codex session 2026-12-05	2032	f46c6c7ebb80f7982ba476b594eca63651024b7f204b017667d34ba38965da4f
+projects/Akashic-CreativeTabIconGuard/build.py	Codex session 2026-12-05	4068	7b36a84e29c6d6648d948c47cd6be4865abf2a6283411c38a8583ec64b2a3e84
+projects/Akashic-CreativeTabIconGuard/resources/mixins.akashiccreativetabicon.json	Codex session 2026-12-05	298	2626878018d02b008290bc5471d8e7f6f872e020c8c77c576dbb3e3292315900
+projects/Akashic-CreativeTabIconGuard/src/com/akashic/thepatcher/module/creativetab/mixin/MixinGuiContainerCreativeIcon.java	Codex session 2026-12-05	2389	71f9fd7b92d7aa0e839666e46f4a09fa2a06ded4fc82448a98640d619f17b405
+projects/Akashic-CreativeTabIconGuard/test/CreativeTabIconGate.java	Codex session 2026-12-05	4636	6d2f7ed8080ded0693c4e6ced6949fc5f19ee26d471e19879ef8f5a0912e32e6
+projects/Akashic-CreativeTabIconGuard/test/check.sh	Codex session 2026-12-05	2625	4d8179be5772f72fce6d821b67994f4fd9214f75544306632dc4ea1695ef111d
