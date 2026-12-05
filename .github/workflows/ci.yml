@@ -166,6 +166,12 @@ jobs:
             --libs ~/thepatcher-libs --out "$RUNNER_TEMP/beta53.jar" --report "$RUNNER_TEMP/beta53-audit.json"
           cmp "$RUNNER_TEMP/beta53.jar" "releases/v1.1.0-beta.53-NeoStatesDragonApiWaterPass/!Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass.jar"
 
+      - name: Verify creative tab icon guard
+        run: |
+          bash projects/Akashic-CreativeTabIconGuard/test/check.sh \
+            "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs \
+            "$RUNNER_TEMP/beta53.jar" "$RUNNER_TEMP/beta53-creative-tab-icon-guard.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \
