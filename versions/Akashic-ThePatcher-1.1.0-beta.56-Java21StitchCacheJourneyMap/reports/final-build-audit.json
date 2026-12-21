@@ -1,0 +1,55 @@
+{
+  "version": "1.1.0-beta.56",
+  "base": {
+    "path": "releases/v1.1.0-beta.55-CreativeTabIconGuard/!Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard.jar",
+    "sha256": "93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar",
+    "sha256": "cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2",
+    "bytes": 439581,
+    "entries": 202,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "dev/akashic/asynciconcompat/cache/StitchLayoutCache.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/java21/JourneyMapBooleanOps.class",
+    "com/akashic/thepatcher/module/java21/JourneyMapBooleanOpsTransformer.class",
+    "com/akashic/thepatcher/module/java21/StitchCacheJavaGuard.class"
+  ],
+  "removed": [],
+  "inherited_identical": 194,
+  "kill_switches": [
+    "-Dakashic.stitchCacheJavaGuard.disable=true",
+    "-Dakashic.journeyMapBooleanOps.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "bytecode_plugin_register_after_chroma_only": "PASS",
+    "bytecode_stitch_guard_only": "PASS",
+    "java8_verify_all_stitch_cache_enabled_default": "PASS",
+    "java8_verify_all_stitch_cache_property_false": "PASS",
+    "java21_verify_all_stitch_cache_off": "PASS",
+    "java21_verify_all_kill_switch_restores_cache": "PASS",
+    "java8_journeymap_unpatched_abstract_method_error_reproduced": "PASS",
+    "java8_journeymap_patched_new_and_old_dfu": "PASS",
+    "java21_journeymap_unpatched_abstract_method_error_reproduced": "PASS",
+    "java21_journeymap_patched_new_and_old_dfu": "PASS",
+    "journeymap_second_pass_and_kill_switch_identity": "PASS"
+  },
+  "live_test": {
+    "pack": "TEOF-7.4 MANUAL (github.com/Akashiic/Technic-Forbidden), Forge 10.13.4.1614",
+    "runtime": "OpenJDK 21, lwjgl3ify 3.1.2 (RetroFuturaBootstrap), Angelica 2.2.47, Xvfb + Mesa llvmpipe",
+    "jvm_akashic_args": "none",
+    "setup": "original journeymap-forge-1.7.10-6.0.2.jar; Java 8 stitch cache file 13621781e244... present; Forge splash enabled",
+    "result": "StitchLayoutCache MISS sprites=21465 fingerprint=13621781e244; no BlocksAtlasBatch fail-open; textured blocks; saved world joined; JourneyMap getBooleanValue fix applied; no AbstractMethodError",
+    "status": "PASS (cloud); player PC pending"
+  }
+}

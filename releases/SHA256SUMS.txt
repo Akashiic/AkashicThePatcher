@@ -56,3 +56,4 @@ c0b533a9756eb7b26b3ba050226dbc2a4c953d7ad9d222a7016ce14963fd2fef  releases/v1.1.
 17ab2facd1e35ef1871987731e6ca4bbf9a0b68237d3d29dd0a23e18084905e3  releases/v1.1.0-beta.53-NeoStatesDragonApiWaterPass/!Akashic-ThePatcher-1.1.0-beta.53-NeoStatesDragonApiWaterPass.jar
 d25e414fd3f439027059cf86e20a31be24f70e53a053e7efdebda227b1d3958a  releases/v1.1.0-beta.54-ChromaShadowGuard/!Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard.jar
 93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837  releases/v1.1.0-beta.55-CreativeTabIconGuard/!Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard.jar
+cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2  releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar
