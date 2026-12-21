@@ -180,6 +180,13 @@ jobs:
             "$RUNNER_TEMP/beta54.jar" "$RUNNER_TEMP/beta55.jar"
           cmp "$RUNNER_TEMP/beta55.jar" "releases/v1.1.0-beta.55-CreativeTabIconGuard/!Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard.jar"
 
+      - name: Rebuild beta.56 from beta.55 and run its Java 8 / Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/test/check.sh \
+            "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs \
+            "$RUNNER_TEMP/beta55.jar" "$RUNNER_TEMP/beta56.jar"
+          cmp "$RUNNER_TEMP/beta56.jar" "releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \

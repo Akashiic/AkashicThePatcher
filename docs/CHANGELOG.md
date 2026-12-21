@@ -1,6 +1,6 @@
 # Changelog
 
-All 58 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 59 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -16,6 +16,16 @@ All 58 recorded builds of AkashicThePatcher, **newest first**. For the same list
 * "Inherited regression 16/16" is the 16-gate offline suite created for beta.8 (RGB / Hodgepodge text-format work); it is re-run for every build until beta.28.
 
 ---
+
+## 1.1.0-beta.56 - Java21StitchCacheJourneyMap - 2026-12-21
+*Replaces beta.55 in the client and the server.* SHA-256 `cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2` - 439581 B - 202 entries.
+* **Base:** the released beta.55 JAR. Five entries change: the manifest, `mcmod.info`, the mod class, the loading plugin (one register call) and `StitchLayoutCache` (one guard call). Three classes are added. The other 194 are byte-identical.
+* **Problem 1 (TEOF 7.4 on Java 21, Angelica 2.2.47):** every block was flat teal. The stitch layout cache file written by a Java 8 run HIT under Java 21, so the block atlas used the wrong rectangles (`BlocksAtlasBatch fail-open ... rect=-1,-1`).
+* **Fix 1:** `StitchLayoutCache.isEnabled()` returns false on Java 9+ (`StitchCacheJavaGuard`). No JVM argument is needed. Java 8 is unchanged and cache files are kept. Kill-switch: `-Dakashic.stitchCacheJavaGuard.disable=true`.
+* **Problem 2:** joining a saved world ended in "Connection Lost" with `AbstractMethodError: ...Jm12NbtOps.getBooleanValue`. GTNHLib's DataFixerUpper-J8 10.0.21 overrides JourneyMap 6.0.2's embedded DFU, and in it `DynamicOps.getBooleanValue` is abstract.
+* **Fix 2:** `JourneyMapBooleanOpsTransformer` runs on the client and the server. It adds the missing method to `Jm12NbtOps` with the old default's behaviour. Kill-switch: `-Dakashic.journeyMapBooleanOps.disable=true`.
+* **Gates (offline, PASS):** deterministic build, exact JAR delta, `javap` comparison of both edited methods, and runtime gates with `-Xverify:all` on Java 8 and Java 21 (cache on/off by Java version and flags; JourneyMap stub reproduces the `AbstractMethodError`, then answers correctly once patched, on both DataResult shapes).
+* **Live status:** TEOF 7.4 MANUAL on Java 21 (lwjgl3ify 3.1.2, Xvfb + llvmpipe) with no `-Dakashic.*` argument, the original JourneyMap JAR and the Java 8 cache file present. Result: `StitchLayoutCache MISS sprites=21465 fingerprint=13621781e244`, textured blocks, saved world joined, `JourneyMap getBooleanValue fix applied`. A test on a player's PC is pending.
 
 ## 1.1.0-beta.55 - CreativeTabIconGuard - 2026-12-05
 *Replaces beta.54 in the client.* SHA-256 `93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837` - 433811 B - 199 entries.

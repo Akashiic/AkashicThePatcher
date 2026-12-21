@@ -1715,5 +1715,35 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "d25e414fd3f439027059cf86e20a31be24f70e53a053e7efdebda227b1d3958a",
   "note": "Preserves the original beta.54-ChromaShadowGuard build and adds a client mixin that skips invalid creative tab icons."
+ },
+ {
+  "id": "1.1.0-beta.56",
+  "kind": "mainline",
+  "sha256": "cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2",
+  "size": 439581,
+  "entries": 202,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.56",
+  "impl_version": "1.1.0-beta.56",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+   "dev/akashic/asynciconcompat/cache/StitchLayoutCache.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/java21/JourneyMapBooleanOps.class",
+   "com/akashic/thepatcher/module/java21/JourneyMapBooleanOpsTransformer.class",
+   "com/akashic/thepatcher/module/java21/StitchCacheJavaGuard.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.56-Java21StitchCacheJourneyMap",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar",
+  "date": "2026-12-21T12:00:00-03:00",
+  "declared_base_sha256": "93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837",
+  "note": "Java 21 without JVM arguments: the stitch layout cache stays off on Java 9+ (a layout cached by a Java 8 run gave teal untextured blocks under Java 21 + Angelica), and JourneyMap 6.0.2's Jm12NbtOps gets the getBooleanValue that GTNHLib's DataFixerUpper-J8 10.x made abstract (AbstractMethodError, Connection Lost when joining a saved world); built by build.py"
  }
 ]
