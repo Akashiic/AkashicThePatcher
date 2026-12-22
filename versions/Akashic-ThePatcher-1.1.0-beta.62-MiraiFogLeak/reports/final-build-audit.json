@@ -1,0 +1,38 @@
+{
+  "version": "1.1.0-beta.62",
+  "status": "release candidate, not released",
+  "base": {
+    "path": "releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar",
+    "sha256": "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.62-MiraiFogLeak.jar",
+    "sha256": "1e24ef7cff2491c5f785c15b20194418b7017053852782fd2fcddf101e63cf57",
+    "bytes": 501923,
+    "entries": 228,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/mirai/MiraiFogLeakTransformer.class"
+  ],
+  "removed": [],
+  "inherited_identical": 223,
+  "kill_switches": [
+    "-Dakashic.miraiFogLeak.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "bytecode_plugin_register_only": "PASS",
+    "java8_leak_reproduced_and_fixed": "PASS",
+    "java21_leak_reproduced_and_fixed": "PASS",
+    "real_mirai_render_helper_accepted": "PASS"
+  },
+  "live_test": "PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in two clients. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; invisible on black in the End). With the fix it was off and the HUD was drawn normally in both places. At y = 80 the fog was off in both clients. The inventory screen looked the same in both. Not tested: Windows, a real GPU, a server, Distant Horizons' rendering enabled, shaders."
+}
