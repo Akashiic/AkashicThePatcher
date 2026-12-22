@@ -1,0 +1,36 @@
+{
+  "version": "1.1.0-beta.57",
+  "base": {
+    "path": "releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar",
+    "sha256": "cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.57-FasterStartup.jar",
+    "sha256": "00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e",
+    "bytes": 455859,
+    "entries": 211,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/startupspeed/ClassPoolScan.class",
+    "com/akashic/thepatcher/module/startupspeed/GatedTransformer$Nested.class",
+    "com/akashic/thepatcher/module/startupspeed/GatedTransformer.class",
+    "com/akashic/thepatcher/module/startupspeed/ScalaEngineStub$1.class",
+    "com/akashic/thepatcher/module/startupspeed/ScalaEngineStub.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupNet$1.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupNet.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupScanGate.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupWaitTransformer.class"
+  ],
+  "removed": [],
+  "inherited_identical": 198,
+  "gates": {
+    "deterministic_rebuild": "PASS (same bytes as the JAR tested on 2026-12-21)"
+  }
+}

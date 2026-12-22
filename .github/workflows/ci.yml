@@ -187,11 +187,31 @@ jobs:
             "$RUNNER_TEMP/beta55.jar" "$RUNNER_TEMP/beta56.jar"
           cmp "$RUNNER_TEMP/beta56.jar" "releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar"
 
+      - name: Rebuild beta.57 to beta.59 (start-up builds) and compare
+        run: |
+          python3 versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/build.py --jdk21 "${{ steps.jdk21.outputs.path }}" --libs ~/thepatcher-libs \
+            --base "$RUNNER_TEMP/beta56.jar" --out "$RUNNER_TEMP/beta57.jar"
+          python3 versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/build.py --jdk21 "${{ steps.jdk21.outputs.path }}" --libs ~/thepatcher-libs \
+            --base "$RUNNER_TEMP/beta57.jar" --out "$RUNNER_TEMP/beta58.jar"
+          python3 versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/build.py --jdk21 "${{ steps.jdk21.outputs.path }}" --libs ~/thepatcher-libs \
+            --base "$RUNNER_TEMP/beta58.jar" --out "$RUNNER_TEMP/beta59.jar" \
+            --forge-patches ~/thepatcher-libs/lwjgl3ify-3.1.2-forgePatches.jar --unimixins ~/thepatcher-libs/+unimixins-all-1.7.10-0.3.1.jar
+          cmp "$RUNNER_TEMP/beta57.jar" "releases/v1.1.0-beta.57-FasterStartup/!Akashic-ThePatcher-1.1.0-beta.57-FasterStartup.jar"
+          cmp "$RUNNER_TEMP/beta58.jar" "releases/v1.1.0-beta.58-FasterStartup2/!Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2.jar"
+          cmp "$RUNNER_TEMP/beta59.jar" "releases/v1.1.0-beta.59-ClassVault/!Akashic-ThePatcher-1.1.0-beta.59-ClassVault.jar"
+
       - name: Rebuild beta.60 and run its Java 8 / Java 21 gates
         run: |
           bash versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/check.sh \
             "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs "$RUNNER_TEMP/beta60.jar"
           cmp "$RUNNER_TEMP/beta60.jar" "releases/v1.1.0-beta.60-AngelicaRgb257/!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar"
+
+      - name: Rebuild beta.61 from beta.60 and run its Java 8 / Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/check.sh \
+            "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs \
+            "$RUNNER_TEMP/beta60.jar" "$RUNNER_TEMP/beta61.jar"
+          cmp "$RUNNER_TEMP/beta61.jar" "releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar"
 
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |

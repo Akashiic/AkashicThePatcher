@@ -1,0 +1,33 @@
+{
+  "version": "1.1.0-beta.58",
+  "base": {
+    "path": "releases/v1.1.0-beta.57-FasterStartup/!Akashic-ThePatcher-1.1.0-beta.57-FasterStartup.jar",
+    "sha256": "00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2.jar",
+    "sha256": "11a35d94ad28a175cd42c7183aff1fe095a419d7fc267425862d7d78c9f81eab",
+    "bytes": 470032,
+    "entries": 216,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/module/startupspeed/GatedTransformer.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupScanGate.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/startupspeed/ClassPathIndex.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassPrefetch.class",
+    "com/akashic/thepatcher/module/startupspeed/GatedTransformer$Mark.class",
+    "com/akashic/thepatcher/module/startupspeed/GatedTransformer$Rewriter.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupSampler.class"
+  ],
+  "removed": [],
+  "inherited_identical": 206,
+  "gates": {
+    "deterministic_rebuild": "PASS (same bytes as the JAR tested on 2026-12-21)"
+  }
+}

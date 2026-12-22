@@ -1,0 +1,32 @@
+{
+  "version": "1.1.0-beta.61",
+  "base": {
+    "path": "releases/v1.1.0-beta.60-AngelicaRgb257/!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar",
+    "sha256": "272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar",
+    "sha256": "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a",
+    "bytes": 498852,
+    "entries": 227,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/hologramfastpath/HologramFastPath.class",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "inherited_identical": 223,
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java8_crash_reproduced_with_beta60_class": "PASS",
+    "java8_wrong_types": "PASS",
+    "java21_crash_reproduced_with_beta60_class": "PASS",
+    "java21_wrong_types": "PASS"
+  },
+  "live_test": "PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Xvfb + llvmpipe, a single-player world with 300 HolographicDisplays-style lines and one of them given a `Short` in slot 0 every 40 ticks. beta.59 crashed on the first bad packet with the reported stack; beta.61 took 8, logged 5, kept drawing the lines, and finished the run without a crash. Not tested: Windows, the real server."
+}
