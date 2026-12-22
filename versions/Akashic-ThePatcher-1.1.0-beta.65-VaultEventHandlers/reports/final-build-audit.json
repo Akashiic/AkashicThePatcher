@@ -1,0 +1,37 @@
+{
+  "version": "1.1.0-beta.65",
+  "base": {
+    "path": "releases/v1.1.0-beta.64-MiraiFogLeak/!Akashic-ThePatcher-1.1.0-beta.64-MiraiFogLeak.jar",
+    "sha256": "4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar",
+    "sha256": "c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad",
+    "bytes": 561730,
+    "entries": 238,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Entry.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Gate.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Look.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Record.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Resources.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Tail.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Transformers.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Trip.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault.class",
+    "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "inherited_identical": 226,
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java21_bug_reproduced_and_fixed": "PASS"
+  },
+  "live_test": "PASS in the cloud, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe. TEOF 7.6 MANUAL, single-player: with its own JARs (beta.58 + beta.59, relics-878ad99), holding Shift over a relic opens nothing on a start that reads the vault; with beta.65 it opens the relic screen on such a start (55,274 classes in the vault, 454 transformed). 34-mod client on a local Crucible: with beta.64 it worked on the start that recorded and failed on the next one, twice; with beta.65 it worked on both. Classes left to the transformers there: 51 with beta.64, 113 with beta.65, the 62 @EventBusSubscriber classes. Not tested: Windows, a real GPU, the real server."
+}

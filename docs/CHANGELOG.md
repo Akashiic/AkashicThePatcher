@@ -1,6 +1,6 @@
 # Changelog
 
-All 67 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 68 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,18 @@ All 67 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.65 - VaultEventHandlers - 2026-12-22
+
+*Replaces beta.64 in the client.* SHA-256 `c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad` - 561730 B - 238 entries.
+* **Base:** beta.64. 12 entries change, the other 226 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the `ClassVault` classes.
+* **Problem (beta.59 to beta.64):** from the second start on, holding Shift over a relic did nothing, and the other event handlers of Relics, Backhand, Hodgepodge and GTNHLib that use `@EventBusSubscriber` were dead too.
+* **Cause:** GTNHLib's transformer lists those handlers as the classes go by. Classes from the vault skip the transformers, so the list was empty.
+* **Fix:** classes with that annotation stay out of the vault.
+* **Gates (offline, PASS on Java 21):** deterministic build, exact JAR delta, and `NotedGate`, which shows the bug in beta.64 and its absence here.
+* **Live status:** PASS in the cloud, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe. TEOF 7.6 MANUAL, single-player: with its own JARs (beta.58 + beta.59, relics-878ad99), holding Shift over a relic opens nothing on a start that reads the vault; with beta.65 it opens the relic screen on such a start (55,274 classes in the vault, 454 transformed). 34-mod client on a local Crucible: with beta.64 it worked on the start that recorded and failed on the next one, twice; with beta.65 it worked on both. Classes left to the transformers there: 51 with beta.64, 113 with beta.65, the 62 @EventBusSubscriber classes. Not tested: Windows, a real GPU, the real server.
+
 ## 1.1.0-beta.64 - MiraiFogLeak - 2026-12-22
-*Replaces beta.63 in the client.* SHA-256 `4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a` - 561608 B - 238 entries.
+*Superseded by beta.65.* SHA-256 `4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a` - 561608 B - 238 entries.
 * **Base:** beta.63. 4 entries change, 1 is added, the other 233 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the loading plugin (one register call); `MiraiFogLeakTransformer` is new.
 * **Problem (TEOF 7.6):** above the clouds the HUD was washed out in the fog colour and the screen got darker; in the End the HUD was black. Angelica was suspected and is not at fault.
 * **Cause:** Mirai's mixin calls `RenderHelper.enableFog()` at the start of every `EntityRenderer.setupFog`, even with its rendering disabled. Above the clouds, `renderCloudsCheck` is the last thing drawn before the HUD: it turns the fog off and then calls `setupFog(1)`, which turned it on again. The End's clouds are at y = 8, so nearly the whole dimension is above them.
