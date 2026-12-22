@@ -1,6 +1,6 @@
 # Changelog
 
-All 68 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 69 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,9 +17,18 @@ All 68 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.66 - FrameRate - 2026-12-22
+*Replaces beta.65 in the client.* SHA-256 `fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51` - 584145 B - 253 entries.
+* **Base:** beta.65. 3 entries change, 15 are added, the other 235 are byte-identical: the manifest, `mcmod.info` and the mod class (version); the Mixin config `mixins.akashicframerate.json`, its mixins and their classes are new.
+* **Problem:** in TEOF the client thread limits the frame rate (about 20 FPS on a laptop, with the GPU mostly idle).
+* **Change:** entities and block entities that solid blocks cover are not drawn; animated textures nobody draws sleep and catch up when drawn; particles in free air skip the collision search. The sea, the largest single cost, is fixed in OceanWaves itself.
+* **Kill-switches:** `-Dakashic.occlusionCulling.disable=true`, `-Dakashic.occlusionCulling.blockEntities.disable=true`, `-Dakashic.lazyTextureAnimation.disable=true`, `-Dakashic.particleMove.disable=true`.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, and `FrameRateGate`: the mixins apply to the real classes with and without Angelica, nothing applies on a server, and a texture that slept ends on the same frame as one that did not.
+* **Live status:** PASS in the cloud: TEOF 7.6, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, 4 cores, single-player, render distance 4, CPU time of the client thread. Alternating each change on and off in one session: occlusion culling 17.0 ms per frame against 19.6 ms (18.4 against 21.3 in a second session; no difference inside a small house), lazy animations 3.7 ms per tick against 4.3 ms, particle movement 4.1 against 4.3 ms and 3.9 against 4.1 ms. Culling checked with depth queries while the camera circled a house with a door and windows: of 9,288 checks of hidden objects, 5 still showed a part, a few pixels through a narrow gap. 80,000 particle moves equal to the original. The mixins also apply on the start that reads the class vault. Not tested: Windows, a real GPU, a server, shaders. These measurements were made with the same classes on top of beta.64. beta.66 itself has not been opened in the game: its 15 added entries are byte-identical to the ones measured, and the rest is beta.65.
+
 ## 1.1.0-beta.65 - VaultEventHandlers - 2026-12-22
 
-*Replaces beta.64 in the client.* SHA-256 `c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad` - 561730 B - 238 entries.
+*Superseded by beta.66.* SHA-256 `c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad` - 561730 B - 238 entries.
 * **Base:** beta.64. 12 entries change, the other 226 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the `ClassVault` classes.
 * **Problem (beta.59 to beta.64):** from the second start on, holding Shift over a relic did nothing, and the other event handlers of Relics, Backhand, Hodgepodge and GTNHLib that use `@EventBusSubscriber` were dead too.
 * **Cause:** GTNHLib's transformer lists those handlers as the classes go by. Classes from the vault skip the transformers, so the list was empty.

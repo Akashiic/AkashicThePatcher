@@ -1,0 +1,53 @@
+{
+  "version": "1.1.0-beta.66",
+  "base": {
+    "path": "releases/v1.1.0-beta.65-VaultEventHandlers/!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar",
+    "sha256": "c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.66-FrameRate.jar",
+    "sha256": "fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51",
+    "bytes": 584145,
+    "entries": 253,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/framerate/LazyAnimations.class",
+    "com/akashic/thepatcher/module/framerate/LazySprite.class",
+    "com/akashic/thepatcher/module/framerate/OcclusionCulling.class",
+    "com/akashic/thepatcher/module/framerate/OcclusionState$Holder.class",
+    "com/akashic/thepatcher/module/framerate/OcclusionState.class",
+    "com/akashic/thepatcher/module/framerate/ParticleMove.class",
+    "dev/akashic/framerate/mixins/MixinEntityFXMove.class",
+    "dev/akashic/framerate/mixins/MixinEntityOcclusionState.class",
+    "dev/akashic/framerate/mixins/MixinRenderGlobalOcclusion.class",
+    "dev/akashic/framerate/mixins/MixinRenderManagerOcclusion.class",
+    "dev/akashic/framerate/mixins/MixinTextureAtlasSpriteLazy.class",
+    "dev/akashic/framerate/mixins/MixinTextureMapLazy.class",
+    "dev/akashic/framerate/mixins/MixinTileEntityDispatcherOcclusion.class",
+    "dev/akashic/framerate/mixins/MixinTileEntityOcclusionState.class",
+    "mixins.akashicframerate.json"
+  ],
+  "removed": [],
+  "inherited_identical": 235,
+  "kill_switches": [
+    "-Dakashic.occlusionCulling.disable=true",
+    "-Dakashic.occlusionCulling.blockEntities.disable=true",
+    "-Dakashic.lazyTextureAnimation.disable=true",
+    "-Dakashic.particleMove.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java8_mixins_apply_with_and_without_angelica": "PASS",
+    "java21_mixins_apply_with_and_without_angelica": "PASS",
+    "server_applies_nothing": "PASS",
+    "animation_catch_up_equals_original": "PASS"
+  },
+  "live_test": "PASS in the cloud: TEOF 7.6, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, 4 cores, single-player, render distance 4, CPU time of the client thread. Alternating each change on and off in one session: occlusion culling 17.0 ms per frame against 19.6 ms (18.4 against 21.3 in a second session; no difference inside a small house), lazy animations 3.7 ms per tick against 4.3 ms, particle movement 4.1 against 4.3 ms and 3.9 against 4.1 ms. Culling checked with depth queries while the camera circled a house with a door and windows: of 9,288 checks of hidden objects, 5 still showed a part, a few pixels through a narrow gap. 80,000 particle moves equal to the original. The mixins also apply on the start that reads the class vault. Not tested: Windows, a real GPU, a server, shaders. These measurements were made with the same classes on top of beta.64. beta.66 itself has not been opened in the game: its 15 added entries are byte-identical to the ones measured, and the rest is beta.65."
+}

@@ -2037,5 +2037,45 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a",
   "note": "The class vault leaves GTNHLib's @EventBusSubscriber classes to the transformers, so their event handlers are registered on every start (Relics' Shift key); built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.66",
+  "kind": "mainline",
+  "sha256": "fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51",
+  "size": 584145,
+  "entries": 253,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.66",
+  "impl_version": "1.1.0-beta.66",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/framerate/LazyAnimations.class",
+   "com/akashic/thepatcher/module/framerate/LazySprite.class",
+   "com/akashic/thepatcher/module/framerate/OcclusionCulling.class",
+   "com/akashic/thepatcher/module/framerate/OcclusionState$Holder.class",
+   "com/akashic/thepatcher/module/framerate/OcclusionState.class",
+   "com/akashic/thepatcher/module/framerate/ParticleMove.class",
+   "dev/akashic/framerate/mixins/MixinEntityFXMove.class",
+   "dev/akashic/framerate/mixins/MixinEntityOcclusionState.class",
+   "dev/akashic/framerate/mixins/MixinRenderGlobalOcclusion.class",
+   "dev/akashic/framerate/mixins/MixinRenderManagerOcclusion.class",
+   "dev/akashic/framerate/mixins/MixinTextureAtlasSpriteLazy.class",
+   "dev/akashic/framerate/mixins/MixinTextureMapLazy.class",
+   "dev/akashic/framerate/mixins/MixinTileEntityDispatcherOcclusion.class",
+   "dev/akashic/framerate/mixins/MixinTileEntityOcclusionState.class",
+   "mixins.akashicframerate.json"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.66-FrameRate",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.66-FrameRate.jar",
+  "date": "2026-12-22T20:00:00-03:00",
+  "declared_base_sha256": "c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad",
+  "note": "Less client work per frame: entities and block entities behind solid blocks are not drawn, animated textures nobody draws sleep, particles in free air skip the collision search; built by build.py"
  }
 ]

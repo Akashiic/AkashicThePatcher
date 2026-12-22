@@ -1283,7 +1283,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Claude Code session 2026-12-22	18382	613a5e44b8d3c6bec3a8dfd6367beadf4e7abb8bc6d5f8a379838b223716450c
+.github/workflows/ci.yml	Claude Code session 2026-12-22	18846	91e6170328aefdad6d70b1559a1a7fea8e0e46b78722cd3bda03eed3fcd8f16f
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
@@ -1822,3 +1822,24 @@ versions/Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers/test/check.sh	Claud
 versions/Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers/test/gtnhlib-shape/com/gtnewhorizon/gtnhlib/eventbus/EventBusSubscriber.java	Claude Code session 2026-12-22	373	32b1a0eaa3bfb050647070f9d26fabf07d923266ea6715925b46011133a173ad
 releases/v1.1.0-beta.64-MiraiFogLeak/!Akashic-ThePatcher-1.1.0-beta.64-MiraiFogLeak.jar	Claude Code session 2026-12-22	561608	4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a
 releases/v1.1.0-beta.65-VaultEventHandlers/!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar	Claude Code session 2026-12-22	561730	c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/README.md	Claude Code session 2026-12-22	3711	24e5e7c0c4816cf8c0e00fc88b2877511514250036ce3556720c268acd9302f8
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/build.py	Claude Code session 2026-12-22	6618	ff1356dd95c05e2a04162446bbd661ac9e4c86db121bddff9d51114a80071dc9
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/reports/final-build-audit.json	Claude Code session 2026-12-22	3197	44e873b25ca9aebd9057b6f5b4c448f9a7ec205df4c1730ec69148bf9ee230d6
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/resources/mixins.akashicframerate.json	Claude Code session 2026-12-22	521	ed67e77db2552944dbdcd98061d52882662d74ff857348e254d4c11fff6b215b
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/com/akashic/thepatcher/module/framerate/LazyAnimations.java	Claude Code session 2026-12-22	5214	12e6f6ee528410099143a6a2ad3214b0e0a4edd51826e693a3c44c526735b9a8
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/com/akashic/thepatcher/module/framerate/LazySprite.java	Claude Code session 2026-12-22	592	7a4689159439c464e3974b640ac042ae3ed18ba960e0a793ef06e03db47f94d9
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/com/akashic/thepatcher/module/framerate/OcclusionCulling.java	Claude Code session 2026-12-22	21539	a5779ab193946756aae345a0a0f4ef58201012335b1551403c5ddef8b18242e0
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/com/akashic/thepatcher/module/framerate/OcclusionState.java	Claude Code session 2026-12-22	989	fe958473c180974fd4cf493d9e16ff7f3c8661112ae681463f7cd22893edc827
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/com/akashic/thepatcher/module/framerate/ParticleMove.java	Claude Code session 2026-12-22	5352	e1e31c79f35ed26b80e224a6b357daa426e791d3ee308f82e61f7e0ba9be99ca
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinEntityFXMove.java	Claude Code session 2026-12-22	1589	9927b4d5716d62a9314f9c4eaab330f79f456dc9aef7d31614696df673e2a9b1
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinEntityOcclusionState.java	Claude Code session 2026-12-22	652	112e64e5f61c8531fa070f7a193f9c71235e431216fe4edf431b14123eb9722f
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinRenderGlobalOcclusion.java	Claude Code session 2026-12-22	1262	6c849ba44bff8fe22157af2ce2566bde4f8c5d4ee021879ba83b04b0caf161fe
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinRenderManagerOcclusion.java	Claude Code session 2026-12-22	973	25599dbbbac7f0d37e236b2df7d2a05e4559abf8a47b9c121ac4eadd1281e2aa
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinTextureAtlasSpriteLazy.java	Claude Code session 2026-12-22	3237	bec17581f47512fe4e3aeb9c5fd3cea18ad9a960f2420fa03f74a05f25f18345
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinTextureMapLazy.java	Claude Code session 2026-12-22	1567	b33d54f6d9738112a4c923a3300688e73ef8c14d34054b50276aec92fbde0e6f
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinTileEntityDispatcherOcclusion.java	Claude Code session 2026-12-22	989	c7504f13f402941e963b7abcfaf3bc388acb61c34c531bfb1000b5a10a3e38c2
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/dev/akashic/framerate/mixins/MixinTileEntityOcclusionState.java	Claude Code session 2026-12-22	668	f2b0e9203bc619893ca89bfab0366016946d3e37bcb418a8a50398be842b53e8
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/test/FrameRateGate.java	Claude Code session 2026-12-22	10774	5d3a7b90c74e12aeebc4aac94d710af94d4e69212e82bb6ebc00e8cd6eb3fa61
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/test/check.sh	Claude Code session 2026-12-22	4844	72346b1c320b5ec3a0c568a2378bf5434acafbdd6ea35e8cfe560c662c62fde4
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/test/mixins.gate.angelica.json	Claude Code session 2026-12-22	308	ffe72f42f606e26946767f724d038c67703e82f92c76e6f58c6ab5058f64250e
+releases/v1.1.0-beta.66-FrameRate/!Akashic-ThePatcher-1.1.0-beta.66-FrameRate.jar	Claude Code session 2026-12-22	584145	fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51

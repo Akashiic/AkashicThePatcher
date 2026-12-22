@@ -241,6 +241,13 @@ jobs:
             ~/thepatcher-libs/+unimixins-all-1.7.10-0.3.1.jar "$RUNNER_TEMP/beta64.jar" "$RUNNER_TEMP/beta65.jar"
           cmp "$RUNNER_TEMP/beta65.jar" "releases/v1.1.0-beta.65-VaultEventHandlers/!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar"
 
+      - name: Rebuild beta.66 from beta.65 and run its Java 8 / Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/test/check.sh \
+            "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs \
+            "$RUNNER_TEMP/beta65.jar" "$RUNNER_TEMP/beta66.jar"
+          cmp "$RUNNER_TEMP/beta66.jar" "releases/v1.1.0-beta.66-FrameRate/!Akashic-ThePatcher-1.1.0-beta.66-FrameRate.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \
