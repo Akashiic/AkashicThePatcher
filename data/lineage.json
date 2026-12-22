@@ -1747,6 +1747,111 @@
   "note": "Java 21 without JVM arguments: the stitch layout cache stays off on Java 9+ (a layout cached by a Java 8 run gave teal untextured blocks under Java 21 + Angelica), and JourneyMap 6.0.2's Jm12NbtOps gets the getBooleanValue that GTNHLib's DataFixerUpper-J8 10.x made abstract (AbstractMethodError, Connection Lost when joining a saved world); built by build.py"
  },
  {
+  "id": "1.1.0-beta.57",
+  "kind": "mainline",
+  "sha256": "00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e",
+  "size": 455859,
+  "entries": 211,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.57",
+  "impl_version": "1.1.0-beta.57",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/startupspeed/ClassPoolScan.class",
+   "com/akashic/thepatcher/module/startupspeed/GatedTransformer$Nested.class",
+   "com/akashic/thepatcher/module/startupspeed/GatedTransformer.class",
+   "com/akashic/thepatcher/module/startupspeed/ScalaEngineStub$1.class",
+   "com/akashic/thepatcher/module/startupspeed/ScalaEngineStub.class",
+   "com/akashic/thepatcher/module/startupspeed/StartupNet$1.class",
+   "com/akashic/thepatcher/module/startupspeed/StartupNet.class",
+   "com/akashic/thepatcher/module/startupspeed/StartupScanGate.class",
+   "com/akashic/thepatcher/module/startupspeed/StartupWaitTransformer.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.57-FasterStartup",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.57-FasterStartup.jar",
+  "date": "2026-12-21T17:00:00-03:00",
+  "declared_base_sha256": "cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2",
+  "note": "Faster client start-up: DragonAPI, RotaryCraft and Inventory Tweaks transformers only parse classes they could change (StartupScanGate), and small downloads and CustomNPC+'s Scala test leave the loading thread (StartupWaitTransformer); built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.58",
+  "kind": "mainline",
+  "sha256": "11a35d94ad28a175cd42c7183aff1fe095a419d7fc267425862d7d78c9f81eab",
+  "size": 470032,
+  "entries": 216,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.58",
+  "impl_version": "1.1.0-beta.58",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/module/startupspeed/GatedTransformer.class",
+   "com/akashic/thepatcher/module/startupspeed/StartupScanGate.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/startupspeed/ClassPathIndex.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassPrefetch.class",
+   "com/akashic/thepatcher/module/startupspeed/GatedTransformer$Mark.class",
+   "com/akashic/thepatcher/module/startupspeed/GatedTransformer$Rewriter.class",
+   "com/akashic/thepatcher/module/startupspeed/StartupSampler.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.58-FasterStartup2",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2.jar",
+  "date": "2026-12-21T18:00:00-03:00",
+  "declared_base_sha256": "00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e",
+  "note": "Second start-up round: classpath index, class prefetch on a second thread and interface checks only on edited classes; built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.59",
+  "kind": "mainline",
+  "sha256": "112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826",
+  "size": 496899,
+  "entries": 227,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.59",
+  "impl_version": "1.1.0-beta.59",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassPrefetch.class",
+   "com/akashic/thepatcher/module/startupspeed/StartupScanGate.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$1.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Entry.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Gate.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Look.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Record.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Resources.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Tail.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Transformers.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Trip.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault.class",
+   "com/akashic/thepatcher/module/startupspeed/VaultKey.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.59-ClassVault",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.59-ClassVault.jar",
+  "date": "2026-12-21T20:00:00-03:00",
+  "declared_base_sha256": "11a35d94ad28a175cd42c7183aff1fe095a419d7fc267425862d7d78c9f81eab",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "11a35d94ad28a175cd42c7183aff1fe095a419d7fc267425862d7d78c9f81eab",
+  "note": "Third start-up round, Java 21 only: the finished classes of a start are kept in cache/akashic-thepatcher/class-vault-v1.bin and reused while the pack stays the same; built by build.py"
+ },
+ {
   "id": "1.1.0-beta.60",
   "kind": "mainline",
   "sha256": "272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0",
@@ -1772,6 +1877,31 @@
   "declared_base_sha256": "112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826",
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826",
-  "note": "Angelica 2.2.57: RGB text again reaches Angelica's renderer (getListMode moved to GLSMDraws) and struck-through spaces are drawn; built by build.py on the beta.59-ClassVault JAR of TEOF 7.6 (beta.57 to beta.59 are not recorded here)"
+  "note": "Angelica 2.2.57: RGB text again reaches Angelica's renderer (getListMode moved to GLSMDraws) and struck-through spaces are drawn; built by build.py on the beta.59-ClassVault JAR of TEOF 7.6"
+ },
+ {
+  "id": "1.1.0-beta.61",
+  "kind": "mainline",
+  "sha256": "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a",
+  "size": 498852,
+  "entries": 227,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.61",
+  "impl_version": "1.1.0-beta.61",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/hologramfastpath/HologramFastPath.class",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "tag": "v1.1.0-beta.61-HologramWatcherGuard",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar",
+  "date": "2026-12-22T12:30:00-03:00",
+  "declared_base_sha256": "272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0",
+  "note": "A hologram line whose synced data has a value of the wrong type (a Short in the entity flags, sent by a server) no longer stops the client with ClassCastException in HologramFastPath.renderLines; built by build.py"
  }
 ]

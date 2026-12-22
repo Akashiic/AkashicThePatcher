@@ -1283,10 +1283,10 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Claude Code session 2026-12-22	14470	da20cc478404beccc34fccddadd6fcf6d2a32345ac6b5427e2c15c199c8ea471
+.github/workflows/ci.yml	Claude Code session 2026-12-22	16274	6fcd981cea39388cc25af165520e6500725e3b4e2493e493a021322d2d44632f
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
-tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5412	b6f234314efb7ebb43408a29f768e07fe8282e0c8604c7ae52c05978cd4005fe
+tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
 tools/ci/make_artifacts.py	claude-code session 2026-10-25	7221	1c4ee39ad5cc1bc353bf1330140e403bdb476fc5b16370d4c67b6ae9064d4317
 tools/ci/publish_releases.py	claude-code session 2026-10-31	6406	1b80d0093dca8b421267b07816656c91eaa61d6515aaa2aee3e2d67924001b39
 versions/Akashic-ThePatcher-1.1.0-beta.40-ItemsAtlasAngelicaGuard/CHECKPOINT-BETA40-ITEMS-ATLAS-ANGELICA-GUARD-2026-10-25.md	claude-code session 2026-10-25	5262	9e44258eb585fc7cb1ae6b935205de09b5086a4a8a7a5b8d37da7a736903581e
@@ -1721,7 +1721,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/test/journ
 versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/test/mc-stubs/net/minecraft/client/renderer/texture/Stitcher.java	Claude Code session 2026-12-21	265	9e25e7dc273f0b55c7ca2b54e1a144db75e596b11101747f97eebd7c8bdef793
 versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/tools/PatchBeta56.java	Claude Code session 2026-12-21	8297	74b27b3287bbe8d8685c24a507165e3248cb763c298dded89c774db10ffc9fe9
 releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar	Claude Code session 2026-12-21	439581	cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2
-versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/README.md	Claude Code session 2026-12-22	2919	f3ae3d6132203fded21ec5a4fe865e93e786dd22f9fe15caf58688b361230284
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/README.md	Claude Code session 2026-12-22	2850	1fec1b49b2436ba6c3e09940300b3035d5ceaa83280a85736d842d1e0b540b78
 versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/base/!Akashic-ThePatcher-1.1.0-beta.59-ClassVault.jar	TEOF 7.6 MANUAL (mods/)	496899	112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826
 versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/build.py	Claude Code session 2026-12-22	5737	3c0f9f0048cf56757cca71c1e4496c5e7b4243bd238f0b2e29c0911a4146b34b
 versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/reports/final-build-audit.json	Claude Code session 2026-12-22	1578	f878aef96698c301cbc2c2600724279ab4b10ce36736739eb8811e11738fcf56
@@ -1733,3 +1733,49 @@ versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/angelica-stubs/com
 versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/angelica-stubs/com/gtnewhorizons/angelica/glsm/GLStateManager.java	Claude Code session 2026-12-22	137	d6943f8b3ce382e84a1e29a10fe2e25ede55c7f742640815660ebeef441aed8e
 versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/check.sh	Claude Code session 2026-12-22	3857	dbeb75b043b48328d09e09163003d602d9663a1ca52f5ecb5bf6d4f02c4ed7a5
 releases/v1.1.0-beta.60-AngelicaRgb257/!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar	Claude Code session 2026-12-22	497848	272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/README.md	Claude Code session 2026-12-22	2377	ad7032e45af7c1847eed40361cbf21b662e4572a19d87c5a997838bbe7f8155f
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/build.py	Claude Code session 2026-12-22	7108	b6c32c32a122e10183274c0bc241da4d73b8286ef9364fd6d2949f56bc358373
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/reports/final-build-audit.json	Claude Code session 2026-12-22	1512	e52060d8ad2d969a10673e2e11657a92bcd072ab2971d766908a1ee848902558
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/src/com/akashic/thepatcher/module/startupspeed/ClassPoolScan.java	Claude Code session 2026-12-22	5163	1aa5c1b1a4a59d5e7dbd39cab8a6ae036694702335d0b468cfcd5e970fe0a445
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/src/com/akashic/thepatcher/module/startupspeed/GatedTransformer.java	Claude Code session 2026-12-22	1708	afb5c93205925eeaec1548d349b517e7c2b5380eb6f29bac9d8de4750982889d
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/src/com/akashic/thepatcher/module/startupspeed/ScalaEngineStub.java	Claude Code session 2026-12-22	1393	d7b960ff5301c1f8150934a52ef78f87704f651ec169f7196813f3c3a9ab646a
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/src/com/akashic/thepatcher/module/startupspeed/StartupNet.java	Claude Code session 2026-12-22	4739	87ea35b87a74dfd80dc3d2b99379260c163098e33b74080430f646e5dde5692f
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/src/com/akashic/thepatcher/module/startupspeed/StartupScanGate.java	Claude Code session 2026-12-22	5592	bf682111bf79a0fadd84780c510ad6569fecf2d85c12448d19d0a79554f4aa62
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/src/com/akashic/thepatcher/module/startupspeed/StartupWaitTransformer.java	Claude Code session 2026-12-22	9968	476682e8821c9af3bfd14687e511e8b0bcb636019f2ad56d365ec86731211424
+versions/Akashic-ThePatcher-1.1.0-beta.57-FasterStartup/tools/PatchBeta57.java	Claude Code session 2026-12-22	6026	9c60eb80d94867dd17e9ecd52f3b8fafe584164efd56edd9e4bd1f86ceb98ac8
+releases/v1.1.0-beta.57-FasterStartup/!Akashic-ThePatcher-1.1.0-beta.57-FasterStartup.jar	Claude Code session 2026-12-22	455859	00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/README.md	Claude Code session 2026-12-22	1989	e8e3b59a3c7384fce7a9aaa71a288f770d9e0ccd18d97c19980c68aa3dc281af
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/build.py	Claude Code session 2026-12-22	6652	b90c44b88390afd9f8982ddfd27d5a8f45b5fa491d6148a361c6a86b43c6d6be
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/reports/final-build-audit.json	Claude Code session 2026-12-22	1274	aaa5e65dfa3ec496b62afabf4fefda09cf017d91bbff2887e7753ef53d923ecd
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/src/com/akashic/thepatcher/module/startupspeed/ClassPathIndex.java	Claude Code session 2026-12-22	13620	8e8ac3a30444b068d5e8353c8515f1c09c26d5d80587d7fff91a23c84e9bc0dc
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/src/com/akashic/thepatcher/module/startupspeed/ClassPrefetch.java	Claude Code session 2026-12-22	8338	309edd137fdf7ade755648497f2369f34a8f70846695783ed8d1705ac9d7bc40
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/src/com/akashic/thepatcher/module/startupspeed/GatedTransformer.java	Claude Code session 2026-12-22	2863	845c690ec498c8a1d628d918775642d35fd4ea5221712d7d5c3336ce4ef443b6
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/src/com/akashic/thepatcher/module/startupspeed/StartupSampler.java	Claude Code session 2026-12-22	2570	4dd97d258d05dd2e1628f660d4a64d924fed84a143138f978f589ffca369b7dc
+versions/Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2/src/com/akashic/thepatcher/module/startupspeed/StartupScanGate.java	Claude Code session 2026-12-22	6752	ada7f9e22f13134971b67d5942800ccc7be6bfc5295b88de7a9f9064bebc28ab
+releases/v1.1.0-beta.58-FasterStartup2/!Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2.jar	Claude Code session 2026-12-22	470032	11a35d94ad28a175cd42c7183aff1fe095a419d7fc267425862d7d78c9f81eab
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/README.md	Claude Code session 2026-12-22	3649	cfe2da10d04ff00e393c38b86fd4d2f47e4409f1b95e71f3995ce2d2794336f1
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/build.py	Claude Code session 2026-12-22	7480	d12020626a8358ec97149d6c7a42c5c862a4c954eaca3bdb165d410b73278d7a
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/reports/final-build-audit.json	Claude Code session 2026-12-22	1690	b43ea25f852ad70456d358c259b676f133013801245a97d4868f4a444d892d77
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/src/com/akashic/thepatcher/module/startupspeed/ClassPathIndex.java	Claude Code session 2026-12-22	13620	8e8ac3a30444b068d5e8353c8515f1c09c26d5d80587d7fff91a23c84e9bc0dc
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/src/com/akashic/thepatcher/module/startupspeed/ClassPrefetch.java	Claude Code session 2026-12-22	9411	d17b66a063047ede5dd4b06f863d25b083c19c59e470aefd2ec0319a1088b246
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/src/com/akashic/thepatcher/module/startupspeed/ClassVault.java	Claude Code session 2026-12-22	33475	192a58daf8900c2b5c4be779835c9461e770146e32f5ae24b1507e7909f47079
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/src/com/akashic/thepatcher/module/startupspeed/GatedTransformer.java	Claude Code session 2026-12-22	2863	845c690ec498c8a1d628d918775642d35fd4ea5221712d7d5c3336ce4ef443b6
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/src/com/akashic/thepatcher/module/startupspeed/StartupSampler.java	Claude Code session 2026-12-22	2570	4dd97d258d05dd2e1628f660d4a64d924fed84a143138f978f589ffca369b7dc
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/src/com/akashic/thepatcher/module/startupspeed/StartupScanGate.java	Claude Code session 2026-12-22	6805	db4fb4fb7962d94872c2784dd204707376c4c5e1adc4c36a474ce9cd21add16e
+versions/Akashic-ThePatcher-1.1.0-beta.59-ClassVault/src/com/akashic/thepatcher/module/startupspeed/VaultKey.java	Claude Code session 2026-12-22	5847	390655111d568b2371ac58fa0e3ef10ed098b0abe32ab6aa5e50fdef886de722
+releases/v1.1.0-beta.59-ClassVault/!Akashic-ThePatcher-1.1.0-beta.59-ClassVault.jar	Claude Code session 2026-12-22	496899	112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/README.md	Claude Code session 2026-12-22	3765	7f9824dea75c278911767d6d9efd344a98f24fa89146ae9a1ef6d8fc88015f54
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/build.py	Claude Code session 2026-12-22	6431	0051698c6e8c8c61454bc75f81e3e332dac2445b0d9403fc476b9ad3dd0f095d
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/reports/final-build-audit.json	Claude Code session 2026-12-22	1394	a45933ba7579fc4a43b77a5b441225f475f0a092012b8b7fd48ab4e3e1f1e857
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/src/com/akashic/hologramfastpath/HologramFastPath.java	Claude Code session 2026-12-22	19785	46716e31a3c072950cbf5e47506443745a542942cbd579e54657bc77bad68e7a
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/stubs/net/minecraft/entity/DataWatcher.java	Claude Code session 2026-12-22	428	74da3325f3204846f31c4059cb2bd47c0540dfe77b8abe8adad7969a78214218
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/stubs/net/minecraft/entity/Entity.java	Claude Code session 2026-12-22	668	699ba0c9150e4df4a39c13e4a994225d24742ae94d7e5252c6f9926473f1c833
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/WatcherGate.java	Claude Code session 2026-12-22	4990	cb0c843677fcae75a06df5854b51e17909971faa023956ff71bf18ced27f6246
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/check.sh	Claude Code session 2026-12-22	3082	5425a84a50ecded8b69373adaa6cb630b38ce1e000b58fed91532a93da74e37f
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/mc-shape/net/minecraft/entity/DataWatcher.java	Claude Code session 2026-12-22	1355	f992b8572408ca2338cbd44ce1074b241ae5c9b9507fed464baa793a32a7f460
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/mc-shape/net/minecraft/entity/Entity.java	Claude Code session 2026-12-22	1350	0e2f2581e943855c1b5f49180b5f3939bb8499d5280ac542865e80ef51f65b12
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/mc-shape/net/minecraft/entity/passive/EntityHorse.java	Claude Code session 2026-12-22	760	0b27edb4b8f90c24479a61243f6487e68f8c3de76e6ba1075090859b521c2d70
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/mc-shape/org/lwjgl/opengl/GL11.java	Claude Code session 2026-12-22	881	2c83e845d21cb1e8d930d4587f4a1696415ea66877ded6645a22ac764bf031a1
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/tools/srg-members.txt	Claude Code session 2026-12-22	5453	2cbfaccb943a6f87a92a5912550f8d279aba64f3f4e6fa896519ac65495968bd
+versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/tools/wrong-type-test/WrongTypeTest.java	Claude Code session 2026-12-22	2417	2d72012930a966b17b28a542ad0d4978d367953ca1237ec5ac9cb8ab11f31ef1
+releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar	Claude Code session 2026-12-22	498852	2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a

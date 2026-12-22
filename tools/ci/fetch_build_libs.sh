@@ -44,5 +44,6 @@ BaublesExpanded-2.2.22-GTNH.jar beb573d425a583c8cec1ee6e19815cdcff44d1e8982fc2ed
 BaublesExpanded-2.2.26-GTNH.jar 554624dd865489d852dd463abe17cebc546961f1a288a78f5712aeb6d8253d8d $GTNH/Baubles-Expanded/2.2.26-GTNH/Baubles-Expanded-2.2.26-GTNH.jar
 gtnhlib-0.11.54.jar 61340948f200ce52f210380ec00ec763fe867fac10c6342743e04c1688e85039 $GTNH/GTNHLib/0.11.54/GTNHLib-0.11.54.jar
 joml-1.10.5.jar cac9f22f83a7aa33eebda73c16ff5261e3cb4911b6bafcf4c79ea486099d0c9a $CENTRAL/org/joml/joml/1.10.5/joml-1.10.5.jar
+lwjgl3ify-3.1.2-forgePatches.jar f2d6c5ea99db1dce1644548bd59ecda4eb6724a4489e20305453675ab39b597a https://github.com/GTNewHorizons/lwjgl3ify/releases/download/3.1.2/lwjgl3ify-3.1.2-forgePatches.jar
 LIST
 echo "FETCH_BUILD_LIBS OK $(ls "$DIR" | wc -l) files in $DIR"

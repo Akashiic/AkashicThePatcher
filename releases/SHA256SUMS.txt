@@ -57,4 +57,8 @@ c0b533a9756eb7b26b3ba050226dbc2a4c953d7ad9d222a7016ce14963fd2fef  releases/v1.1.
 d25e414fd3f439027059cf86e20a31be24f70e53a053e7efdebda227b1d3958a  releases/v1.1.0-beta.54-ChromaShadowGuard/!Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard.jar
 93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837  releases/v1.1.0-beta.55-CreativeTabIconGuard/!Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard.jar
 cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2  releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar
+00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e  releases/v1.1.0-beta.57-FasterStartup/!Akashic-ThePatcher-1.1.0-beta.57-FasterStartup.jar
+11a35d94ad28a175cd42c7183aff1fe095a419d7fc267425862d7d78c9f81eab  releases/v1.1.0-beta.58-FasterStartup2/!Akashic-ThePatcher-1.1.0-beta.58-FasterStartup2.jar
+112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826  releases/v1.1.0-beta.59-ClassVault/!Akashic-ThePatcher-1.1.0-beta.59-ClassVault.jar
 272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0  releases/v1.1.0-beta.60-AngelicaRgb257/!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar
+2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a  releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar

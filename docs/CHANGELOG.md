@@ -1,6 +1,6 @@
 # Changelog
 
-All 60 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 64 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,15 +17,36 @@ All 60 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.61 - HologramWatcherGuard - 2026-12-22
+*Replaces beta.60 in the client.* SHA-256 `2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a` - 498852 B - 227 entries.
+* **Base:** beta.60. 4 entries change, 0 are added, the other 223 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and `HologramFastPath`.
+* **Problem:** crash on a server on 2026-12-21, `ClassCastException: Short cannot be cast to Byte` in `DataWatcher.getWatchableObjectByte` <- `Entity.isInvisible` <- DragonAPI's `EntityInvisibilityDeRenderEvent` <- `HologramFastPath.renderLines`. The horse of one hologram line had a `Short` in slot 0 of its data watcher (the entity flags). The client keeps whatever type a metadata packet carries. No class in the mods of TEOF 7.6 writes a `Short` there by a constant slot number, so the server is the likely source; that is not confirmed.
+* **Fix:** the line's flags are checked every tick and before it is drawn; a wrong type is reset to 0, so other mods can read them too. A wrong type in the line's other data (name, name shown, age) skips that line until the right value arrives. The first five cases are logged with every value received (`Hologram fast path: wrong data type on hologram line ...`).
+* **Limit:** covers hologram text lines, not other entities.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, and `WatcherGate`, which reproduces the crash with the class shipped until beta.60 and passes with the new one.
+* **Live status:** PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Xvfb + llvmpipe, a single-player world with 300 HolographicDisplays-style lines and one of them given a `Short` in slot 0 every 40 ticks. beta.59 crashed on the first bad packet with the reported stack; beta.61 took 8, logged 5, kept drawing the lines, and finished the run without a crash. Not tested: Windows, the real server.
+
 ## 1.1.0-beta.60 - AngelicaRgb257 - 2026-12-22
-*Replaces beta.59 in the client.* SHA-256 `272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0` - 497848 B - 227 entries.
-* **Base:** the beta.59-ClassVault JAR shipped by TEOF 7.6, stored in the version folder. beta.57 to beta.59 are not recorded in this repository. Seven entries change: the manifest, `mcmod.info`, the mod class and the four classes of `RgbFontBridge` and `AngelicaDecorationPostProcessor`. The other 220 are byte-identical.
+*Superseded by beta.61.* SHA-256 `272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0` - 497848 B - 227 entries.
+* **Base:** the beta.59-ClassVault JAR shipped by TEOF 7.6, stored in the version folder. Seven entries change: the manifest, `mcmod.info`, the mod class and the four classes of `RgbFontBridge` and `AngelicaDecorationPostProcessor`. The other 220 are byte-identical.
 * **Problem 1 (TEOF 7.6, Angelica 2.2.57):** every RGB colour was drawn with the nearest legacy colour. Angelica moved `getListMode()` out of `GLStateManager`, so the RGB bridge used its 16-colour fallback for all text.
 * **Fix 1:** the bridge also looks in `GLSMDraws` and `DisplayListManager`.
 * **Problem 2:** struck-through spaces were invisible (`unsupported drawString fingerprint 6c03...`).
 * **Fix 2:** decoration profile of Angelica 2.2.57.
 * **Gates (offline, PASS):** deterministic build, exact JAR delta, the RGB bridge and both decoration gates with `-Xverify:all` on Java 8 and 21, on the real Angelica 2.2.57 and 2.2.40.
 * **Live status:** TEOF 7.6 MANUAL on Java 21 (Xvfb + llvmpipe): RGB and separator lines drawn in a test screen and in a local copy of the lobby. A test on a player's PC is pending.
+
+## 1.1.0-beta.59 - ClassVault - 2026-12-21
+*Superseded by beta.60.* SHA-256 `112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826` - 496899 B - 227 entries.
+* **Base:** beta.58. 5 entries change, 11 are added, the other 211 are byte-identical. Java 21 only: `ClassVault` keeps the finished classes of a start and reuses them while the pack stays the same. Kill-switch: `-Dakashic.classVault.disable=true`. Timings and checks: the build's README.
+
+## 1.1.0-beta.58 - FasterStartup2 - 2026-12-21
+*Superseded by beta.59.* SHA-256 `11a35d94ad28a175cd42c7183aff1fe095a419d7fc267425862d7d78c9f81eab` - 470032 B - 216 entries.
+* **Base:** beta.57. 5 entries change, 5 are added, the other 206 are byte-identical. `ClassPathIndex`, `ClassPrefetch` and `StartupSampler`; interface checks only on edited classes. Switches, timings and checks: the build's README.
+
+## 1.1.0-beta.57 - FasterStartup - 2026-12-21
+*Superseded by beta.58.* SHA-256 `00c5d355af3fbba465afe25b26e2ea8f908ed182ebca207984b845108518cb3e` - 455859 B - 211 entries.
+* **Base:** beta.56. 4 entries change, 9 are added, the other 198 are byte-identical. `StartupScanGate` (kill-switch `-Dakashic.startupScanGate.disable=true`) and `StartupWaitTransformer` (`-Dakashic.startupWait.disable=true`). Timings and checks: the build's README.
 
 ## 1.1.0-beta.56 - Java21StitchCacheJourneyMap - 2026-12-21
 *Replaces beta.55 in the client and the server.* SHA-256 `cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2` - 439581 B - 202 entries.

@@ -18,7 +18,7 @@ TEOF 7.6 runs Angelica 2.2.57 on Java 21. Two text features of ThePatcher silent
 
 ## Build
 
-The base is the beta.59-ClassVault JAR that TEOF 7.6 ships, kept in `base/` (SHA-256 `112aad25…0826`). beta.57, beta.58 and beta.59 were never recorded in this repository. Seven entries change: the manifest, `mcmod.info`, the mod class (version) and the four classes of the two sources in `src/`. Those sources were decompiled from beta.59 with Vineflower and then edited, because the originals are not recorded.
+The base is the beta.59-ClassVault JAR that TEOF 7.6 ships, kept in `base/` (SHA-256 `112aad25…0826`). Seven entries change: the manifest, `mcmod.info`, the mod class (version) and the four classes of the two sources in `src/`. Those sources were decompiled from beta.59 with Vineflower and then edited, because the originals are not recorded.
 
 ```bash
 bash versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/check.sh \
