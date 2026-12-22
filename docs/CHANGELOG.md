@@ -1,6 +1,6 @@
 # Changelog
 
-All 59 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 60 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -16,6 +16,16 @@ All 59 recorded builds of AkashicThePatcher, **newest first**. For the same list
 * "Inherited regression 16/16" is the 16-gate offline suite created for beta.8 (RGB / Hodgepodge text-format work); it is re-run for every build until beta.28.
 
 ---
+
+## 1.1.0-beta.60 - AngelicaRgb257 - 2026-12-22
+*Replaces beta.59 in the client.* SHA-256 `272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0` - 497848 B - 227 entries.
+* **Base:** the beta.59-ClassVault JAR shipped by TEOF 7.6, stored in the version folder. beta.57 to beta.59 are not recorded in this repository. Seven entries change: the manifest, `mcmod.info`, the mod class and the four classes of `RgbFontBridge` and `AngelicaDecorationPostProcessor`. The other 220 are byte-identical.
+* **Problem 1 (TEOF 7.6, Angelica 2.2.57):** every RGB colour was drawn with the nearest legacy colour. Angelica moved `getListMode()` out of `GLStateManager`, so the RGB bridge used its 16-colour fallback for all text.
+* **Fix 1:** the bridge also looks in `GLSMDraws` and `DisplayListManager`.
+* **Problem 2:** struck-through spaces were invisible (`unsupported drawString fingerprint 6c03...`).
+* **Fix 2:** decoration profile of Angelica 2.2.57.
+* **Gates (offline, PASS):** deterministic build, exact JAR delta, the RGB bridge and both decoration gates with `-Xverify:all` on Java 8 and 21, on the real Angelica 2.2.57 and 2.2.40.
+* **Live status:** TEOF 7.6 MANUAL on Java 21 (Xvfb + llvmpipe): RGB and separator lines drawn in a test screen and in a local copy of the lobby. A test on a player's PC is pending.
 
 ## 1.1.0-beta.56 - Java21StitchCacheJourneyMap - 2026-12-21
 *Replaces beta.55 in the client and the server.* SHA-256 `cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2` - 439581 B - 202 entries.

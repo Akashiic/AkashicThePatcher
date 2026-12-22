@@ -1745,5 +1745,33 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837",
   "note": "Java 21 without JVM arguments: the stitch layout cache stays off on Java 9+ (a layout cached by a Java 8 run gave teal untextured blocks under Java 21 + Angelica), and JourneyMap 6.0.2's Jm12NbtOps gets the getBooleanValue that GTNHLib's DataFixerUpper-J8 10.x made abstract (AbstractMethodError, Connection Lost when joining a saved world); built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.60",
+  "kind": "mainline",
+  "sha256": "272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0",
+  "size": 497848,
+  "entries": 227,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.60",
+  "impl_version": "1.1.0-beta.60",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/module/rgb/AngelicaDecorationPostProcessor.class",
+   "com/akashic/thepatcher/module/rgb/RgbFontBridge$1.class",
+   "com/akashic/thepatcher/module/rgb/RgbFontBridge$Mode.class",
+   "com/akashic/thepatcher/module/rgb/RgbFontBridge.class",
+   "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "tag": "v1.1.0-beta.60-AngelicaRgb257",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar",
+  "date": "2026-12-22T12:00:00-03:00",
+  "declared_base_sha256": "112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826",
+  "note": "Angelica 2.2.57: RGB text again reaches Angelica's renderer (getListMode moved to GLSMDraws) and struck-through spaces are drawn; built by build.py on the beta.59-ClassVault JAR of TEOF 7.6 (beta.57 to beta.59 are not recorded here)"
  }
 ]
