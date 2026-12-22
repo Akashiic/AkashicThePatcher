@@ -23,13 +23,13 @@ import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
 
 /**
- * Offline-only edit of the binary-only AkashicThePatcherLoadingPlugin for beta.63: getASMTransformerClass also calls
+ * Offline-only edit of the binary-only AkashicThePatcherLoadingPlugin for beta.64: getASMTransformerClass also calls
  * MiraiFogLeakTransformer.register(list), right after beta.56's JourneyMapBooleanOpsTransformer.register(list).
  * No branch or stack map frame is added; the rest of the class is unchanged.
  *
- *   PatchBeta63 base.jar plugin-output.class
+ *   PatchBeta64 base.jar plugin-output.class
  */
-public final class PatchBeta63 {
+public final class PatchBeta64 {
 
     static final String PLUGIN = "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class";
     static final String ANCHOR_OWNER = "com/akashic/thepatcher/module/java21/JourneyMapBooleanOpsTransformer";
@@ -49,7 +49,7 @@ public final class PatchBeta63 {
         }
         final byte[] patchedPlugin = patchPlugin(plugin);
         write(Paths.get(args[1]), patchedPlugin);
-        System.out.println("BETA63_PATCH PASS plugin=" + patchedPlugin.length);
+        System.out.println("BETA64_PATCH PASS plugin=" + patchedPlugin.length);
     }
 
     static byte[] patchPlugin(byte[] original) throws Exception {
@@ -116,5 +116,5 @@ public final class PatchBeta63 {
         return out.toByteArray();
     }
 
-    private PatchBeta63() {}
+    private PatchBeta64() {}
 }

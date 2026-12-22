@@ -1,0 +1,37 @@
+{
+  "version": "1.1.0-beta.64",
+  "base": {
+    "path": "releases/v1.1.0-beta.63-WorldEntryAhead/!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar",
+    "sha256": "ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.64-MiraiFogLeak.jar",
+    "sha256": "4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a",
+    "bytes": 561608,
+    "entries": 238,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/mirai/MiraiFogLeakTransformer.class"
+  ],
+  "removed": [],
+  "inherited_identical": 233,
+  "kill_switches": [
+    "-Dakashic.miraiFogLeak.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "bytecode_plugin_register_only": "PASS",
+    "java8_leak_reproduced_and_fixed": "PASS",
+    "java21_leak_reproduced_and_fixed": "PASS",
+    "real_mirai_render_helper_accepted": "PASS"
+  },
+  "live_test": "Pending for this build. The same transformer passed on beta.62 (see the pull request)."
+}

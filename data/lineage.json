@@ -1944,28 +1944,38 @@
  {
   "id": "1.1.0-beta.63",
   "kind": "mainline",
-  "sha256": "e1295d89a6324883b10caef039c3980283deffc1c9168ce89a007d5dbf13d0f1",
-  "size": 554666,
-  "entries": 238,
+  "sha256": "ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc",
+  "size": 558538,
+  "entries": 237,
   "max_class_major": 52,
   "mcmod_version": "1.1.0-beta.63",
   "impl_version": "1.1.0-beta.63",
   "changed": [
    "META-INF/MANIFEST.MF",
+   "assets/akashicthepatcher/world-entry.txt.gz",
    "com/akashic/thepatcher/AkashicThePatcherMod.class",
-   "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassPrefetch.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Entry.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Gate.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Look.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Record.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Resources.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Tail.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Transformers.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Trip.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault.class",
+   "com/akashic/thepatcher/module/worldentry/GameAccess.class",
+   "com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.class",
    "mcmod.info"
   ],
-  "added": [
-   "com/akashic/thepatcher/module/mirai/MiraiFogLeakTransformer.class"
-  ],
+  "added": [],
   "removed": [],
-  "tag": "v1.1.0-beta.63-MiraiFogLeak",
-  "jar": "!Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak.jar",
+  "tag": "v1.1.0-beta.63-WorldEntryAhead",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar",
   "date": "2026-12-22T15:00:00-03:00",
   "declared_base_sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926",
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926",
-  "note": "The fog that Mirai (Distant Horizons) turns on in every setupFog call no longer stays on for the HUD above the clouds and in the End; built by build.py"
+  "note": "First world entry prepared before the menu: the class vault also keeps the world entry's classes, so they load during the start-up, and Java's TLS and cipher classes load at the menu; built by build.py"
  }
 ]

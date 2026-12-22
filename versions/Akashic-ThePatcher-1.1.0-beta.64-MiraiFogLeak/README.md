@@ -1,6 +1,6 @@
-# Akashic-ThePatcher 1.1.0-beta.63 — MiraiFogLeak
+# Akashic-ThePatcher 1.1.0-beta.64 — MiraiFogLeak
 
-Fixes the HUD painted in the fog colour above the clouds and in the End. Client only. It is beta.62 plus one transformer.
+Fixes the HUD painted in the fog colour above the clouds and in the End. Client only. It is beta.63 plus one transformer.
 
 ## The bug
 
@@ -25,18 +25,18 @@ The same one-line change in Mirai's `RenderHelper.enableFog()` would fix it at t
 From the repository root, with Java 8 and 21 JDKs and the libraries from `tools/ci/fetch_build_libs.sh`:
 
 ```bash
-bash versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/check.sh \
+bash versions/Akashic-ThePatcher-1.1.0-beta.64-MiraiFogLeak/test/check.sh \
   /path/to/jdk8 /path/to/jdk21 /path/to/thepatcher-libs \
-  'releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar' /path/to/new.jar
+  'releases/v1.1.0-beta.63-WorldEntryAhead/!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar' /path/to/new.jar
 ```
 
 An optional sixth argument, the Mirai JAR of the pack, also checks its real `RenderHelper`.
 
 ## Gates (`test/check.sh`)
 
-* Deterministic double build. Exact delta against beta.62: the manifest, `mcmod.info`, the mod class (version) and the loading plugin (one register call) change; `MiraiFogLeakTransformer` is added.
+* Deterministic double build. Exact delta against beta.63: the manifest, `mcmod.info`, the mod class (version) and the loading plugin (one register call) change; `MiraiFogLeakTransformer` is added.
 * `FogLeakGate`, `-Xverify:all`, Java 8 and 21: reproduces the leak with Mirai's original methods, passes with the fix, and gives the same result as before when Distant Horizons hides the vanilla fog. Kill-switch and second pass covered.
 
 ## Live test (cloud)
 
-PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in two runs. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; black in the End). With the fix it was off and the HUD was drawn normally in both places. At y = 80 the fog was off in both runs. Not tested: Windows, a real GPU, a server, Distant Horizons rendering enabled, shaders.
+Pending for this build. The same transformer passed on beta.62 (see the pull request).

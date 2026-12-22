@@ -25,7 +25,7 @@ import com.akashic.thepatcher.core.RuntimeSide;
 import com.akashic.thepatcher.util.BundleLog;
 
 /**
- * Akashic: Horizons of The Mirai leaves the fog on above the clouds (beta.63). Client only.
+ * Akashic: Horizons of The Mirai leaves the fog on above the clouds (beta.64). Client only.
  *
  * Mirai's MixinEntityRenderer calls RenderHelper.enableFog() at the head of EntityRenderer.setupFog, which turns GL_FOG
  * on every time, also when Distant Horizons draws nothing. When the camera is above the clouds the last thing
