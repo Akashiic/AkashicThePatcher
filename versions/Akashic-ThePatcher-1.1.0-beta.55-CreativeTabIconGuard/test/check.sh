@@ -11,7 +11,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 while read -r filename checksum url; do
-    curl --fail --silent --show-error --location --retry 3 "$url" -o "$work/$filename"
+    # Maven Central answers 429 to busy CI addresses: try its Google mirror next (any other URL gets a second round).
+    for source in "$url" "${url/repo.maven.apache.org/maven-central.storage-download.googleapis.com}"; do
+        curl --fail --silent --show-error --location --retry 3 "$source" -o "$work/$filename" && break
+    done
     echo "$checksum  $work/$filename" | sha256sum -c --quiet
 done <<LIST
 minecraft.jar a4fc2284657544e0f4bcc964f927c2fda3e3a205178ed1d5d58883aaf9780cce https://launcher.mojang.com/v1/objects/e80d9b3bf5085002218d4be59e668bac718abbc6/client.jar
