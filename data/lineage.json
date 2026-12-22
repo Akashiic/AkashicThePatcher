@@ -2004,5 +2004,38 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc",
   "note": "The fog that Mirai (Distant Horizons) turns on in every setupFog call no longer stays on for the HUD above the clouds and in the End; built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.65",
+  "kind": "mainline",
+  "sha256": "c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad",
+  "size": 561730,
+  "entries": 238,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.65",
+  "impl_version": "1.1.0-beta.65",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Entry.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Gate.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Look.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Record.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Resources.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Tail.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Transformers.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Trip.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault.class",
+   "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "tag": "v1.1.0-beta.65-VaultEventHandlers",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar",
+  "date": "2026-12-22T18:00:00-03:00",
+  "declared_base_sha256": "4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a",
+  "note": "The class vault leaves GTNHLib's @EventBusSubscriber classes to the transformers, so their event handlers are registered on every start (Relics' Shift key); built by build.py"
  }
 ]

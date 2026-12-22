@@ -23,7 +23,7 @@ Written 2026-10-24 from a filesystem snapshot. Read [HISTORY.md](HISTORY.md) fir
 3. Keep the previous JAR somewhere as rollback (every checkpoint lists its rollback set).
 4. Start, then read `logs/latest.log` for the lines listed under the build's "acceptance gates" in the CHANGELOG / its checkpoint.
 
-Current: `!Akashic-ThePatcher-1.1.0-beta.64-MiraiFogLeak.jar`, SHA-256 `4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a` (TEOF 7.6: Java 21 with lwjgl3ify 3.1.2, Angelica 2.2.57). Keep only one ThePatcher JAR in `mods/`; TEOF 7.6 ships beta.58 and beta.59 together. On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
+Current: `!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar`, SHA-256 `c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad` (TEOF 7.6: Java 21 with lwjgl3ify 3.1.2, Angelica 2.2.57). Keep only one ThePatcher JAR in `mods/`; TEOF 7.6 ships beta.58 and beta.59 together. On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
 
 ## 3. Pack-side requirements that are NOT in the JAR
 
