@@ -1940,5 +1940,42 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a",
   "note": "Faster world entry: classes and textures of the first entry load while the menu is open, NEI's first item list waits for the world and leaves cores free, and TC4Tweaks' item hash only walks ranged keys; built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.63",
+  "kind": "mainline",
+  "sha256": "ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc",
+  "size": 558538,
+  "entries": 237,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.63",
+  "impl_version": "1.1.0-beta.63",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "assets/akashicthepatcher/world-entry.txt.gz",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassPrefetch.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Entry.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Gate.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Look.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Record.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Resources.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Tail.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Transformers.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault$Trip.class",
+   "com/akashic/thepatcher/module/startupspeed/ClassVault.class",
+   "com/akashic/thepatcher/module/worldentry/GameAccess.class",
+   "com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.class",
+   "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "tag": "v1.1.0-beta.63-WorldEntryAhead",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar",
+  "date": "2026-12-22T15:00:00-03:00",
+  "declared_base_sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926",
+  "note": "First world entry prepared before the menu: the class vault also keeps the world entry's classes, so they load during the start-up, and Java's TLS and cipher classes load at the menu; built by build.py"
  }
 ]

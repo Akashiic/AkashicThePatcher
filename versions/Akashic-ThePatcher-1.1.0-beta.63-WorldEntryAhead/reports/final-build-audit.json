@@ -1,0 +1,41 @@
+{
+  "version": "1.1.0-beta.63",
+  "base": {
+    "path": "releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar",
+    "sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar",
+    "sha256": "ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc",
+    "bytes": 558538,
+    "entries": 237,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "assets/akashicthepatcher/world-entry.txt.gz",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassPrefetch.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Entry.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Gate.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Look.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Record.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Resources.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Tail.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Transformers.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault$Trip.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassVault.class",
+    "com/akashic/thepatcher/module/worldentry/GameAccess.class",
+    "com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.class",
+    "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "inherited_identical": 221,
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java21_entry_gate": "PASS"
+  },
+  "live_test": "Cloud, TEOF on OpenJDK 21, lwjgl3ify 3.1.2, Xvfb + llvmpipe, Velocity with a lobby, first world entry of the session, click 2 to 4 s after the menu opens. Client held to 2 cores: longest freeze 5.9 s with beta.61, 1.7 s with beta.62, 1.4 and 1.9 s with beta.63; the last freeze over 0.7 s ends 13.8, 3.7, and 3.6 and 2.8 s after the click. On the start that records the vault: 1.7 s with beta.62, 1.8 s with beta.63. With 4 cores: 5.0 s with beta.61, 1.9 s with beta.62, 1.4 and 1.7 s with beta.63. So the gain over beta.61 is large and the one over beta.62 is within the variation between runs. Thaumcraft's table, NEI's item information and handlers match beta.61, and 858 of 52,874 kept classes differ from fresh ones, only in names made up at each start (and EntityPigZombie's hook order, random before the vault too). Rejoining, the modded server and a new local world worked. Not tested: Windows, a real GPU, the real server."
+}

@@ -1,6 +1,6 @@
 # Changelog
 
-All 65 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 66 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,18 @@ All 65 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.63 - WorldEntryAhead - 2026-12-22
+*Replaces beta.62 in the client.* SHA-256 `ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc` - 558538 B - 237 entries.
+* **Base:** beta.62. 16 entries change, none are added, the other 221 are byte-identical: the manifest, `mcmod.info`, the mod class (version), `ClassPrefetch`, `ClassVault` and its inner classes, `GameAccess`, `WorldEntryWarmup`, and the list of classes (reordered).
+* **Problem:** beta.62 prepared the first world only while the menu was idle, for about 7 s. A player who clicked sooner met part of the old freeze, and the world entry's classes went through every transformer again on each start.
+* **Fix:** the class vault goes on recording until the warm-up has loaded its classes and adds about 4,900 to the finished file. Later starts load them before the menu, without a transformer. The list follows the order of first use. Java's TLS and cipher classes load at the menu. One log line gives the time of each step of the entry.
+* **Kill-switches:** the ones of beta.62, and `-Dakashic.classVault.disable=true` for the vault.
+* **Limit:** the first start after the JAR or a mod changes records the vault, so it prepares less. Connecting and the chunk sending rate depend on the server.
+* **Gates (offline, PASS on Java 21):** deterministic build, exact JAR delta, and beta.62's `EntryGate`.
+* **Live status:** Cloud, TEOF on OpenJDK 21, lwjgl3ify 3.1.2, Xvfb + llvmpipe, Velocity with a lobby, first world entry of the session, click 2 to 4 s after the menu opens. Client held to 2 cores: longest freeze 5.9 s with beta.61, 1.7 s with beta.62, 1.4 and 1.9 s with beta.63; the last freeze over 0.7 s ends 13.8, 3.7, and 3.6 and 2.8 s after the click. On the start that records the vault: 1.7 s with beta.62, 1.8 s with beta.63. With 4 cores: 5.0 s with beta.61, 1.9 s with beta.62, 1.4 and 1.7 s with beta.63. So the gain over beta.61 is large and the one over beta.62 is within the variation between runs. Thaumcraft's table, NEI's item information and handlers match beta.61, and 858 of 52,874 kept classes differ from fresh ones, only in names made up at each start (and EntityPigZombie's hook order, random before the vault too). Rejoining, the modded server and a new local world worked. Not tested: Windows, a real GPU, the real server.
+
 ## 1.1.0-beta.62 - WorldEntryWarmup - 2026-12-22
-*Replaces beta.61 in the client.* SHA-256 `dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926` - 551582 B - 237 entries.
+*Superseded by beta.63.* SHA-256 `dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926` - 551582 B - 237 entries.
 * **Base:** beta.61. 5 entries change, 10 are added, the other 222 are byte-identical: the manifest, `mcmod.info`, the mod class (version), `ClassPrefetch` (starts the warm-up) and `StartupWaitTransformer` (registers the new transformer).
 * **Problem:** after the click on the play button, terrain and a steady frame rate took long. The first world entry of a session loaded about 3,500 classes and 50 textures on the client thread, NEI built its item list on every core, and TC4Tweaks hashed Thaumcraft's item table for over a minute.
 * **Fix:** those classes and textures load at the menu, on one low priority thread that pauses when a connection opens. NEI's work uses half the cores or fewer at the lowest priority, and its first list waits up to 8 s or until a screen with slots opens. TC4Tweaks' hash only walks the ranged keys (68 s to 0.9 s). omniconfig's file watcher polls every 50 ms, and a repeated SuperTic tooltip exception is printed once.
