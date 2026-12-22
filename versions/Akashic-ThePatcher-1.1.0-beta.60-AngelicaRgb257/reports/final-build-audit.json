@@ -1,0 +1,41 @@
+{
+  "version": "1.1.0-beta.60",
+  "base": {
+    "path": "versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/base/!Akashic-ThePatcher-1.1.0-beta.59-ClassVault.jar",
+    "sha256": "112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar",
+    "sha256": "272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0",
+    "bytes": 497848,
+    "entries": 227,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/module/rgb/AngelicaDecorationPostProcessor.class",
+    "com/akashic/thepatcher/module/rgb/RgbFontBridge$1.class",
+    "com/akashic/thepatcher/module/rgb/RgbFontBridge$Mode.class",
+    "com/akashic/thepatcher/module/rgb/RgbFontBridge.class",
+    "mcmod.info"
+  ],
+  "added": [],
+  "removed": [],
+  "inherited_identical": 220,
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "angelica_2_2_57_layout": "PASS",
+    "java8_verify_all_rgb_mode": "PASS",
+    "java21_verify_all_rgb_mode": "PASS",
+    "java8_verify_all_decoration_2_2_57_and_2_2_40": "PASS",
+    "java21_verify_all_decoration_2_2_57_and_2_2_40": "PASS"
+  },
+  "live_test": {
+    "pack": "TEOF-7.6 MANUAL, Forge 10.13.4.1614",
+    "runtime": "OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + Mesa llvmpipe",
+    "result": "RGB and struck-through spaces drawn in a test screen and in a local copy of the lobby",
+    "status": "PASS (cloud); player PC pending"
+  }
+}

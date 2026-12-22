@@ -1283,10 +1283,10 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Codex session 2026-12-05	14044	f7d5d93052b1885580d4dc9e64b091e189c2dd436639efdae7b7294766a282c0
+.github/workflows/ci.yml	Claude Code session 2026-12-22	14470	da20cc478404beccc34fccddadd6fcf6d2a32345ac6b5427e2c15c199c8ea471
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
-tools/ci/fetch_build_libs.sh	claude-code session 2026-10-26	5285	10f15d0f70346acfa9ed9c41e3319f28a4e487d3eb2602a5692394da6c95bbc7
+tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5412	b6f234314efb7ebb43408a29f768e07fe8282e0c8604c7ae52c05978cd4005fe
 tools/ci/make_artifacts.py	claude-code session 2026-10-25	7221	1c4ee39ad5cc1bc353bf1330140e403bdb476fc5b16370d4c67b6ae9064d4317
 tools/ci/publish_releases.py	claude-code session 2026-10-31	6406	1b80d0093dca8b421267b07816656c91eaa61d6515aaa2aee3e2d67924001b39
 versions/Akashic-ThePatcher-1.1.0-beta.40-ItemsAtlasAngelicaGuard/CHECKPOINT-BETA40-ITEMS-ATLAS-ANGELICA-GUARD-2026-10-25.md	claude-code session 2026-10-25	5262	9e44258eb585fc7cb1ae6b935205de09b5086a4a8a7a5b8d37da7a736903581e
@@ -1721,3 +1721,15 @@ versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/test/journ
 versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/test/mc-stubs/net/minecraft/client/renderer/texture/Stitcher.java	Claude Code session 2026-12-21	265	9e25e7dc273f0b55c7ca2b54e1a144db75e596b11101747f97eebd7c8bdef793
 versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/tools/PatchBeta56.java	Claude Code session 2026-12-21	8297	74b27b3287bbe8d8685c24a507165e3248cb763c298dded89c774db10ffc9fe9
 releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar	Claude Code session 2026-12-21	439581	cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/README.md	Claude Code session 2026-12-22	2919	f3ae3d6132203fded21ec5a4fe865e93e786dd22f9fe15caf58688b361230284
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/base/!Akashic-ThePatcher-1.1.0-beta.59-ClassVault.jar	TEOF 7.6 MANUAL (mods/)	496899	112aad257857134164403c7ff073987d3c5a6e7e12a2d9ec771916393ee20826
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/build.py	Claude Code session 2026-12-22	5737	3c0f9f0048cf56757cca71c1e4496c5e7b4243bd238f0b2e29c0911a4146b34b
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/reports/final-build-audit.json	Claude Code session 2026-12-22	1578	f878aef96698c301cbc2c2600724279ab4b10ce36736739eb8811e11738fcf56
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/src/com/akashic/thepatcher/module/rgb/AngelicaDecorationPostProcessor.java	Claude Code session 2026-12-22	13294	d40ed48f2901a4bd9487026f8f90862c63acc2cbe3710d97f6f92c123944baf7
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/src/com/akashic/thepatcher/module/rgb/RgbFontBridge.java	Claude Code session 2026-12-22	5086	deaf8f7e12d00f6c623ca9d6ff283c1aa8e55aee7e1750972eea22059d0d7e7a
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/RgbModeGate.java	Claude Code session 2026-12-22	1672	27d870da57f738da300800ecd06edb6d0ce5b0c98c6a065feb80e27ff336acd3
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/angelica-stubs/com/gtnewhorizons/angelica/config/AngelicaConfig.java	Claude Code session 2026-12-22	132	63da4983ef94cfd6d0ae36f16bf7a3042d0dcc87069fcf92a9c5b2ceec34f63e
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/angelica-stubs/com/gtnewhorizons/angelica/glsm/GLSMDraws.java	Claude Code session 2026-12-22	177	e3b1ecaa757e9324bc2f37a8bdb8d70c1a69829db6a4557148c8133327d6ac45
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/angelica-stubs/com/gtnewhorizons/angelica/glsm/GLStateManager.java	Claude Code session 2026-12-22	137	d6943f8b3ce382e84a1e29a10fe2e25ede55c7f742640815660ebeef441aed8e
+versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/check.sh	Claude Code session 2026-12-22	3857	dbeb75b043b48328d09e09163003d602d9663a1ca52f5ecb5bf6d4f02c4ed7a5
+releases/v1.1.0-beta.60-AngelicaRgb257/!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar	Claude Code session 2026-12-22	497848	272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0

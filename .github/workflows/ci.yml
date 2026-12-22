@@ -187,6 +187,12 @@ jobs:
             "$RUNNER_TEMP/beta55.jar" "$RUNNER_TEMP/beta56.jar"
           cmp "$RUNNER_TEMP/beta56.jar" "releases/v1.1.0-beta.56-Java21StitchCacheJourneyMap/!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar"
 
+      - name: Rebuild beta.60 and run its Java 8 / Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257/test/check.sh \
+            "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs "$RUNNER_TEMP/beta60.jar"
+          cmp "$RUNNER_TEMP/beta60.jar" "releases/v1.1.0-beta.60-AngelicaRgb257/!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \

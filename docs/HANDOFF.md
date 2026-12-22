@@ -23,7 +23,7 @@ Written 2026-10-24 from a filesystem snapshot. Read [HISTORY.md](HISTORY.md) fir
 3. Keep the previous JAR somewhere as rollback (every checkpoint lists its rollback set).
 4. Start, then read `logs/latest.log` for the lines listed under the build's "acceptance gates" in the CHANGELOG / its checkpoint.
 
-Current: `!Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap.jar`, SHA-256 `cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2` (Angelica 2.2.40, Hodgepodge 2.7.219 in the pack; on Java 21 with lwjgl3ify, Angelica 2.2.47). On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
+Current: `!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar`, SHA-256 `272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0` (TEOF 7.6: Java 21 with lwjgl3ify 3.1.2, Angelica 2.2.57). Keep only one ThePatcher JAR in `mods/`; TEOF 7.6 ships beta.58 and beta.59 together. On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
 
 ## 3. Pack-side requirements that are NOT in the JAR
 
