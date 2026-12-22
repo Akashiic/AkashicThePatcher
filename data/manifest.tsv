@@ -1822,9 +1822,9 @@ versions/Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers/test/check.sh	Claud
 versions/Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers/test/gtnhlib-shape/com/gtnewhorizon/gtnhlib/eventbus/EventBusSubscriber.java	Claude Code session 2026-12-22	373	32b1a0eaa3bfb050647070f9d26fabf07d923266ea6715925b46011133a173ad
 releases/v1.1.0-beta.64-MiraiFogLeak/!Akashic-ThePatcher-1.1.0-beta.64-MiraiFogLeak.jar	Claude Code session 2026-12-22	561608	4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a
 releases/v1.1.0-beta.65-VaultEventHandlers/!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar	Claude Code session 2026-12-22	561730	c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad
-versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/README.md	Claude Code session 2026-12-22	3711	24e5e7c0c4816cf8c0e00fc88b2877511514250036ce3556720c268acd9302f8
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/README.md	Claude Code session 2026-12-22	3802	ae2ad19d01af103d408f9bc366a010ef85aa1dc2b6f70e35b99105a97511d403
 versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/build.py	Claude Code session 2026-12-22	6618	ff1356dd95c05e2a04162446bbd661ac9e4c86db121bddff9d51114a80071dc9
-versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/reports/final-build-audit.json	Claude Code session 2026-12-22	3197	44e873b25ca9aebd9057b6f5b4c448f9a7ec205df4c1730ec69148bf9ee230d6
+versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/reports/final-build-audit.json	Claude Code session 2026-12-22	3288	a29c35b6728d9e19a4c543b9d14d4db20708c7686b35fd78551cbdeb7a014e59
 versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/resources/mixins.akashicframerate.json	Claude Code session 2026-12-22	521	ed67e77db2552944dbdcd98061d52882662d74ff857348e254d4c11fff6b215b
 versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/com/akashic/thepatcher/module/framerate/LazyAnimations.java	Claude Code session 2026-12-22	5214	12e6f6ee528410099143a6a2ad3214b0e0a4edd51826e693a3c44c526735b9a8
 versions/Akashic-ThePatcher-1.1.0-beta.66-FrameRate/src/com/akashic/thepatcher/module/framerate/LazySprite.java	Claude Code session 2026-12-22	592	7a4689159439c464e3974b640ac042ae3ed18ba960e0a793ef06e03db47f94d9
