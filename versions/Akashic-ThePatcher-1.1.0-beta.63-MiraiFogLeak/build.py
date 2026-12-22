@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build Akashic-ThePatcher beta.62 from the beta.61-HologramWatcherGuard JAR.
+"""Build Akashic-ThePatcher beta.63 from the beta.62-WorldEntryWarmup JAR.
 
-    python3 build.py --base <beta.61 jar> --out <new jar> --jdk21 <jdk21 home> --libs <fetch_build_libs.sh dir>
+    python3 build.py --base <beta.62 jar> --out <new jar> --jdk21 <jdk21 home> --libs <fetch_build_libs.sh dir>
 
-beta.62 = beta.61 + MiraiFogLeakTransformer (client): the fog that Mirai (Distant Horizons) leaves on above the clouds no
+beta.63 = beta.62 + MiraiFogLeakTransformer (client): the fog that Mirai (Distant Horizons) leaves on above the clouds no
 longer reaches the HUD (see README.md). AkashicThePatcherLoadingPlugin.getASMTransformerClass gets one register call
-(tools/PatchBeta62.java). Version metadata updated.
+(tools/PatchBeta63.java). Version metadata updated.
 """
 
 import argparse
@@ -20,10 +20,10 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 VERSION_TOOL = HERE.parent / "Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard/tools/PatchThePatcherVersion.java"
-PATCH_TOOL = HERE / "tools/PatchBeta62.java"
-BASE_VERSION = "1.1.0-beta.61"
-BASE_SHA256 = "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a"
-OUTPUT_VERSION = "1.1.0-beta.62"
+PATCH_TOOL = HERE / "tools/PatchBeta63.java"
+BASE_VERSION = "1.1.0-beta.62"
+BASE_SHA256 = "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926"
+OUTPUT_VERSION = "1.1.0-beta.63"
 STAMP = (2026, 12, 22, 12, 0, 0)
 
 PKG = "com/akashic/thepatcher/module/mirai/"
@@ -63,7 +63,7 @@ def main():
     if args.out.exists() or args.out.resolve() == args.base.resolve():
         parser.error("--out must be a new path")
     if hashlib.sha256(args.base.read_bytes()).hexdigest() != BASE_SHA256:
-        parser.error("beta.62 requires the released beta.61-HologramWatcherGuard JAR")
+        parser.error("beta.63 requires the beta.62-WorldEntryWarmup JAR")
     for name, expected in LIBS_SHA256.items():
         if hashlib.sha256((args.libs / name).read_bytes()).hexdigest() != expected:
             parser.error("unexpected %s; use tools/ci/fetch_build_libs.sh" % name)
@@ -76,7 +76,7 @@ def main():
         if any(re.fullmatch(r"META-INF/[^/]+\.(?:SF|RSA|DSA|EC)", n, re.IGNORECASE) for n in names):
             parser.error("cannot modify a signed base JAR")
         if any(n == PKG + s + ".class" for n in names for s in SOURCES):
-            parser.error("base JAR already contains the beta.62 classes")
+            parser.error("base JAR already contains the beta.63 classes")
         work = Path(folder)
 
         # New class: Java 8 bytecode. It uses only ASM tree/analysis API present since ASM 5 (LaunchWrapper's
@@ -99,7 +99,7 @@ def main():
         tool_cp = os.pathsep.join((str(tools), asm9))
         subprocess.run([java, "-Xverify:all", "-cp", tool_cp, "com.akashic.compatlab.tools.PatchThePatcherVersion",
                         str(args.base), BASE_VERSION, OUTPUT_VERSION, str(work / "mod.class")], check=True, env=env)
-        subprocess.run([java, "-Xverify:all", "-cp", tool_cp, "com.akashic.compatlab.tools.PatchBeta62",
+        subprocess.run([java, "-Xverify:all", "-cp", tool_cp, "com.akashic.compatlab.tools.PatchBeta63",
                         str(args.base), str(work / "plugin.class")], check=True, env=env)
 
         replacements = {
@@ -111,7 +111,7 @@ def main():
         if sorted(replacements) != CHANGED:
             parser.error("unexpected replacement set")
 
-        built = work / "beta62.jar"
+        built = work / "beta63.jar"
         with zipfile.ZipFile(built, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as out:
             for entry in base.infolist():
                 payload = replacements[entry.filename] if entry.filename in replacements else base.read(entry)

@@ -1,6 +1,6 @@
-# Akashic-ThePatcher 1.1.0-beta.62 — MiraiFogLeak
+# Akashic-ThePatcher 1.1.0-beta.63 — MiraiFogLeak
 
-**Release candidate, not released yet.** Fixes the HUD painted in the fog colour above the clouds and in the End. Client only. It is beta.61 plus one transformer.
+**Release candidate, not released yet.** Fixes the HUD painted in the fog colour above the clouds and in the End. Client only. It is beta.62 plus one transformer.
 
 ## The bug
 
@@ -25,16 +25,16 @@ The same one-line change in Mirai's `RenderHelper.enableFog()` would fix it at t
 From the repository root, with Java 8 and 21 JDKs and the libraries from `tools/ci/fetch_build_libs.sh`:
 
 ```bash
-bash versions/Akashic-ThePatcher-1.1.0-beta.62-MiraiFogLeak/test/check.sh \
+bash versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/check.sh \
   /path/to/jdk8 /path/to/jdk21 /path/to/thepatcher-libs \
-  'releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar' /path/to/new.jar
+  'releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar' /path/to/new.jar
 ```
 
 An optional sixth argument, the Mirai JAR of the pack, also checks its real `RenderHelper`.
 
 ## Gates (`test/check.sh`)
 
-* Deterministic double build. Exact delta against beta.61: the manifest, `mcmod.info`, the mod class (version) and the loading plugin (one register call) change; `MiraiFogLeakTransformer` is added.
+* Deterministic double build. Exact delta against beta.62: the manifest, `mcmod.info`, the mod class (version) and the loading plugin (one register call) change; `MiraiFogLeakTransformer` is added.
 * `FogLeakGate`, `-Xverify:all`, Java 8 and 21: reproduces the leak with Mirai's original methods, passes with the fix, and gives the same result as before when Distant Horizons hides the vanilla fog. Kill-switch and second pass covered.
 
 ## Live test (cloud)

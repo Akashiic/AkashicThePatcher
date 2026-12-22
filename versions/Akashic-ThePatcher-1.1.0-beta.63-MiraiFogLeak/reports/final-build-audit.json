@@ -1,12 +1,12 @@
 {
-  "version": "1.1.0-beta.62",
+  "version": "1.1.0-beta.63",
   "status": "release candidate, not released",
   "base": {
-    "path": "releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar",
-    "sha256": "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a"
+    "path": "releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar",
+    "sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926"
   },
   "output": {
-    "name": "!Akashic-ThePatcher-1.1.0-beta.62-MiraiFogLeak.jar",
+    "name": "!Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak.jar",
     "sha256": "1e24ef7cff2491c5f785c15b20194418b7017053852782fd2fcddf101e63cf57",
     "bytes": 501923,
     "entries": 228,
