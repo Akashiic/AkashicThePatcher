@@ -1283,7 +1283,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Claude Code session 2026-12-22	16274	6fcd981cea39388cc25af165520e6500725e3b4e2493e493a021322d2d44632f
+.github/workflows/ci.yml	Claude Code session 2026-12-22	16818	2349e483c6596da455e9560c4588600a4fac736c2ffd4e9e498528d91db34774
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
@@ -1779,3 +1779,16 @@ versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/test/mc-shape/org
 versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/tools/srg-members.txt	Claude Code session 2026-12-22	5453	2cbfaccb943a6f87a92a5912550f8d279aba64f3f4e6fa896519ac65495968bd
 versions/Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard/tools/wrong-type-test/WrongTypeTest.java	Claude Code session 2026-12-22	2417	2d72012930a966b17b28a542ad0d4978d367953ca1237ec5ac9cb8ab11f31ef1
 releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar	Claude Code session 2026-12-22	498852	2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/README.md	Claude Code session 2026-12-22	2630	e44d7546e0dfd8b583a17443d9a2ffdd0554a9ca680a92b62ce0c258305d93ac
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/build.py	Claude Code session 2026-12-22	7342	60d0be15f00dd83e5a3d51e582fc1711d2f36a4ee4a16dea25bb2b82da0989fb
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/reports/final-build-audit.json	Claude Code session 2026-12-22	2321	26824ef63907b90772f4f3122d02dab8d59dc6cfe78f44f381bea09aefc4a916
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/resources/assets/akashicthepatcher/world-entry.txt.gz	Claude Code session 2026-12-22	33289	d74e982694ff30a2e982647e1e1382caa210fcea651d16fcebddd66df3ef6df1
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/src/com/akashic/thepatcher/module/startupspeed/ClassPrefetch.java	Claude Code session 2026-12-22	9590	f15b554271341b450facd998f863aad92c684d74be9ab800f159b9231ba6c968
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/src/com/akashic/thepatcher/module/startupspeed/StartupWaitTransformer.java	Claude Code session 2026-12-22	10093	4288a4f2270695d9f7652b8d26853a08198373923b08bda3291ba870f4cda9e3
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/src/com/akashic/thepatcher/module/worldentry/Background.java	Claude Code session 2026-12-22	5389	9759d1ef8993076f1181a5126f3691859c8883b3d0e32980f6d4e0ebea91057b
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/src/com/akashic/thepatcher/module/worldentry/GameAccess.java	Claude Code session 2026-12-22	6652	f4ccc86f9185d5470b7e3dad48e5541273d636d9dfe3e30cac1330b1a24f679e
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/src/com/akashic/thepatcher/module/worldentry/WorldEntryTransformer.java	Claude Code session 2026-12-22	8111	0ba6b20a9750ce4792a44eab12173f8ffd8db95e8876073b294c6623a996e312
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/src/com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.java	Claude Code session 2026-12-22	11723	934d32221541b9ea15791a3fc6f437dc9097ad00c5e0be7f17e326c9b233c765
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/test/EntryGate.java	Claude Code session 2026-12-22	2889	e3925a2d0d7ef82779190aaa2ffed3b65d6d9e9dfb768c220aae5623a867550f
+versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/test/check.sh	Claude Code session 2026-12-22	2619	ee2411e8fb2377cef97d92b189bdf945b85e8a45987470e9b58b8cf0ceb391f4
+releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar	Claude Code session 2026-12-22	551582	dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926

@@ -1,0 +1,41 @@
+{
+  "version": "1.1.0-beta.62",
+  "base": {
+    "path": "releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar",
+    "sha256": "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar",
+    "sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926",
+    "bytes": 551582,
+    "entries": 237,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/module/startupspeed/ClassPrefetch.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupWaitTransformer.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "assets/akashicthepatcher/world-entry.txt.gz",
+    "com/akashic/thepatcher/module/worldentry/Background$Later.class",
+    "com/akashic/thepatcher/module/worldentry/Background$Ranged.class",
+    "com/akashic/thepatcher/module/worldentry/Background$Soon.class",
+    "com/akashic/thepatcher/module/worldentry/Background.class",
+    "com/akashic/thepatcher/module/worldentry/GameAccess.class",
+    "com/akashic/thepatcher/module/worldentry/WorldEntryTransformer$Editor$1.class",
+    "com/akashic/thepatcher/module/worldentry/WorldEntryTransformer$Editor.class",
+    "com/akashic/thepatcher/module/worldentry/WorldEntryTransformer.class",
+    "com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.class"
+  ],
+  "removed": [],
+  "inherited_identical": 222,
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java21_entry_gate": "PASS"
+  },
+  "live_test": "Cloud, TEOF on OpenJDK 21, lwjgl3ify 3.1.2, Xvfb + llvmpipe, 4 cores, Velocity with a lobby and a modded server, two runs each, alternated. Lobby: longest freeze 5.2 and 5.1 s with beta.61, 1.7 and 1.2 s with beta.62; the last freeze over 0.7 s ends 13.6 and 11.2 s after the click, now 2.5 and 1.9 s. Modded server: longest freeze 3.3 and 1.8 s, now 1.2 and 2.1 s. FPS still dips between about 10 and 20 s in the lobby, while NEI builds its list. Thaumcraft's table, NEI's item information and the kinds of log errors match beta.61. Rejoining, a new local world and a click as soon as the menu opens worked. Not tested: Windows, a real GPU, the real server."
+}
