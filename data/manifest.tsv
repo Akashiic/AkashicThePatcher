@@ -1288,7 +1288,7 @@ tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
 tools/ci/make_artifacts.py	claude-code session 2026-10-25	7221	1c4ee39ad5cc1bc353bf1330140e403bdb476fc5b16370d4c67b6ae9064d4317
-tools/ci/publish_releases.py	claude-code session 2026-10-31	6406	1b80d0093dca8b421267b07816656c91eaa61d6515aaa2aee3e2d67924001b39
+tools/ci/publish_releases.py	claude-code session 2026-10-31	6851	c18d30e3ebc8599bc848cb509dbdb0faba96da2a6c97998496f75b39513cf697
 versions/Akashic-ThePatcher-1.1.0-beta.40-ItemsAtlasAngelicaGuard/CHECKPOINT-BETA40-ITEMS-ATLAS-ANGELICA-GUARD-2026-10-25.md	claude-code session 2026-10-25	5262	9e44258eb585fc7cb1ae6b935205de09b5086a4a8a7a5b8d37da7a736903581e
 versions/Akashic-ThePatcher-1.1.0-beta.40-ItemsAtlasAngelicaGuard/reports/final-build-audit.json	claude-code session 2026-10-25	2776	e8dfe34f8c33bdf7da3d792c5d74e0738229117d2731f6ac22e45522fb1665a2
 versions/Akashic-ThePatcher-1.1.0-beta.40-ItemsAtlasAngelicaGuard/reports/real-client/b40-angelica-2.2.18-t147.jpg	claude-code session 2026-10-25	25316	425ee5da83e94162b748a224fe07f76bd43ce13f21b110c75112391b0718deaf
@@ -1703,7 +1703,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard/reports/final-bui
 versions/Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard/resources/mixins.akashiccreativetabicon.json	Codex session 2026-12-05	298	2626878018d02b008290bc5471d8e7f6f872e020c8c77c576dbb3e3292315900
 versions/Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard/src/com/akashic/thepatcher/module/creativetab/mixin/MixinGuiContainerCreativeIcon.java	Codex session 2026-12-05	2996	c2d16323c29e2edc428e3ed5579623e294c0a55446a32eb80d6a19241b4c90af
 versions/Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard/test/CreativeTabIconGate.java	Codex session 2026-12-05	5004	083698543c33890637508633b1cd480633522a7c6d6d4b556bb1961b7cbcaac0
-versions/Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard/test/check.sh	Codex session 2026-12-05	3656	4102ca85121be567b34a912bdde870b6adb33af90691abed731182784223f479
+versions/Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard/test/check.sh	Codex session 2026-12-05	3905	9364ddd596c191927625700afe9fc75be9dfa472d3ba3c99649460a6afde09f9
 releases/v1.1.0-beta.55-CreativeTabIconGuard/!Akashic-ThePatcher-1.1.0-beta.55-CreativeTabIconGuard.jar	Codex session 2026-12-05	433811	93c302c3e12c9210b9b8679f98f4529de665cb7a5480907ed0d98e1a906d6837
 versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/README.md	Claude Code session 2026-12-21	5657	c5b3b5e6ce3f448e83def2b2f9c213d2e5b29d4394cab7f03d28d60caafbe9da
 versions/Akashic-ThePatcher-1.1.0-beta.56-Java21StitchCacheJourneyMap/build.py	Claude Code session 2026-12-21	7397	507f3400110d9fe503e42dd43345ad6e7e72a88b4f20967931ac928ca8db9dfc
