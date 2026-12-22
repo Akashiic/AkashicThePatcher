@@ -1,15 +1,14 @@
 {
   "version": "1.1.0-beta.63",
-  "status": "release candidate, not released",
   "base": {
     "path": "releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar",
     "sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926"
   },
   "output": {
     "name": "!Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak.jar",
-    "sha256": "1e24ef7cff2491c5f785c15b20194418b7017053852782fd2fcddf101e63cf57",
-    "bytes": 501923,
-    "entries": 228,
+    "sha256": "e1295d89a6324883b10caef039c3980283deffc1c9168ce89a007d5dbf13d0f1",
+    "bytes": 554666,
+    "entries": 238,
     "max_class_major": 52
   },
   "changed": [
@@ -22,7 +21,7 @@
     "com/akashic/thepatcher/module/mirai/MiraiFogLeakTransformer.class"
   ],
   "removed": [],
-  "inherited_identical": 223,
+  "inherited_identical": 233,
   "kill_switches": [
     "-Dakashic.miraiFogLeak.disable=true"
   ],
@@ -34,5 +33,5 @@
     "java21_leak_reproduced_and_fixed": "PASS",
     "real_mirai_render_helper_accepted": "PASS"
   },
-  "live_test": "PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in two clients. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; invisible on black in the End). With the fix it was off and the HUD was drawn normally in both places. At y = 80 the fog was off in both clients. The inventory screen looked the same in both. Not tested: Windows, a real GPU, a server, Distant Horizons' rendering enabled, shaders."
+  "live_test": "PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in two runs. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; black in the End). With the fix it was off and the HUD was drawn normally in both places. At y = 80 the fog was off in both runs. Not tested: Windows, a real GPU, a server, Distant Horizons rendering enabled, shaders."
 }

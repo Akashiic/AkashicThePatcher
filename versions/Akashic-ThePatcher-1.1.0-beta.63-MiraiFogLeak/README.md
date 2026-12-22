@@ -1,6 +1,6 @@
 # Akashic-ThePatcher 1.1.0-beta.63 — MiraiFogLeak
 
-**Release candidate, not released yet.** Fixes the HUD painted in the fog colour above the clouds and in the End. Client only. It is beta.62 plus one transformer.
+Fixes the HUD painted in the fog colour above the clouds and in the End. Client only. It is beta.62 plus one transformer.
 
 ## The bug
 
@@ -39,4 +39,4 @@ An optional sixth argument, the Mirai JAR of the pack, also checks its real `Ren
 
 ## Live test (cloud)
 
-PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in two clients. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; invisible on black in the End). With the fix it was off and the HUD was drawn normally in both places. At y = 80 the fog was off in both clients. The inventory screen looked the same in both. Not tested: Windows, a real GPU, a server, Distant Horizons' rendering enabled, shaders.
+PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in two runs. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; black in the End). With the fix it was off and the HUD was drawn normally in both places. At y = 80 the fog was off in both runs. Not tested: Windows, a real GPU, a server, Distant Horizons rendering enabled, shaders.

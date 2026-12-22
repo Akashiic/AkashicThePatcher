@@ -1,6 +1,6 @@
 # Changelog
 
-All 65 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 66 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,18 @@ All 65 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.63 - MiraiFogLeak - 2026-12-22
+*Replaces beta.62 in the client.* SHA-256 `e1295d89a6324883b10caef039c3980283deffc1c9168ce89a007d5dbf13d0f1` - 554666 B - 238 entries.
+* **Base:** beta.62. 4 entries change, 1 is added, the other 233 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the loading plugin (one register call); `MiraiFogLeakTransformer` is new.
+* **Problem (TEOF 7.6):** above the clouds the HUD was washed out in the fog colour and the screen got darker; in the End the HUD was black. Angelica was suspected and is not at fault.
+* **Cause:** Mirai's mixin calls `RenderHelper.enableFog()` at the start of every `EntityRenderer.setupFog`, even with its rendering disabled. Above the clouds, `renderCloudsCheck` is the last thing drawn before the HUD: it turns the fog off and then calls `setupFog(1)`, which turned it on again. The End's clouds are at y = 8, so nearly the whole dimension is above them.
+* **Fix:** `enableFog()` does nothing unless Mirai is hiding the vanilla fog (`cancelFog()`), the only case its own `disableFogDuringSetup()` acts on. Any other shape of the class is left alone.
+* **Kill-switch:** `-Dakashic.miraiFogLeak.disable=true`.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, `javap` comparison of the plugin, and `FogLeakGate`, which reproduces the leak with Mirai's methods and passes with the fix.
+* **Live status:** PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in two runs. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; black in the End). With the fix it was off and the HUD was drawn normally in both places. At y = 80 the fog was off in both runs. Not tested: Windows, a real GPU, a server, Distant Horizons rendering enabled, shaders.
+
 ## 1.1.0-beta.62 - WorldEntryWarmup - 2026-12-22
-*Replaces beta.61 in the client.* SHA-256 `dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926` - 551582 B - 237 entries.
+*Superseded by beta.63.* SHA-256 `dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926` - 551582 B - 237 entries.
 * **Base:** beta.61. 5 entries change, 10 are added, the other 222 are byte-identical: the manifest, `mcmod.info`, the mod class (version), `ClassPrefetch` (starts the warm-up) and `StartupWaitTransformer` (registers the new transformer).
 * **Problem:** after the click on the play button, terrain and a steady frame rate took long. The first world entry of a session loaded about 3,500 classes and 50 textures on the client thread, NEI built its item list on every core, and TC4Tweaks hashed Thaumcraft's item table for over a minute.
 * **Fix:** those classes and textures load at the menu, on one low priority thread that pauses when a connection opens. NEI's work uses half the cores or fewer at the lowest priority, and its first list waits up to 8 s or until a screen with slots opens. TC4Tweaks' hash only walks the ranged keys (68 s to 0.9 s). omniconfig's file watcher polls every 50 ms, and a repeated SuperTic tooltip exception is printed once.

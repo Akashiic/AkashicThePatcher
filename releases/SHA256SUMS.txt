@@ -63,3 +63,4 @@ cbf6cf47e3885c3ffb496b9d51a8f33656d5eebce5e9efd4903d1dae145ad1f2  releases/v1.1.
 272e415eda42562a13be4a889a2240fbaaf7dac678d5021b8d23b37dc0a041d0  releases/v1.1.0-beta.60-AngelicaRgb257/!Akashic-ThePatcher-1.1.0-beta.60-AngelicaRgb257.jar
 2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a  releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar
 dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926  releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar
+e1295d89a6324883b10caef039c3980283deffc1c9168ce89a007d5dbf13d0f1  releases/v1.1.0-beta.63-MiraiFogLeak/!Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak.jar

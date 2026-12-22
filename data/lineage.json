@@ -1940,5 +1940,32 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a",
   "note": "Faster world entry: classes and textures of the first entry load while the menu is open, NEI's first item list waits for the world and leaves cores free, and TC4Tweaks' item hash only walks ranged keys; built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.63",
+  "kind": "mainline",
+  "sha256": "e1295d89a6324883b10caef039c3980283deffc1c9168ce89a007d5dbf13d0f1",
+  "size": 554666,
+  "entries": 238,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.63",
+  "impl_version": "1.1.0-beta.63",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/mirai/MiraiFogLeakTransformer.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.63-MiraiFogLeak",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak.jar",
+  "date": "2026-12-22T15:00:00-03:00",
+  "declared_base_sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926",
+  "note": "The fog that Mirai (Distant Horizons) turns on in every setupFog call no longer stays on for the HUD above the clouds and in the End; built by build.py"
  }
 ]

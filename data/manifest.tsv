@@ -1283,7 +1283,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Claude Code session 2026-12-22	16818	2349e483c6596da455e9560c4588600a4fac736c2ffd4e9e498528d91db34774
+.github/workflows/ci.yml	Claude Code session 2026-12-22	17291	3023a843cc18cb9f56588666a32ba392b8bc164247b4b65a9dd7e4569066ed48
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
@@ -1792,3 +1792,15 @@ versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/src/com/akashic/thepa
 versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/test/EntryGate.java	Claude Code session 2026-12-22	2889	e3925a2d0d7ef82779190aaa2ffed3b65d6d9e9dfb768c220aae5623a867550f
 versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/test/check.sh	Claude Code session 2026-12-22	2619	ee2411e8fb2377cef97d92b189bdf945b85e8a45987470e9b58b8cf0ceb391f4
 releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar	Claude Code session 2026-12-22	551582	dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/README.md	Claude Code session 2026-12-22	3191	f59e81a2bdba2b58623507bd3936d81fbb46612b01a388fb6061d7d519d9839f
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/build.py	Claude Code session 2026-12-22	6682	4cb683cd4af079545bdf3c57cb234242ccb3ce7934ce1500e3e81e05ac21b14d
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/reports/final-build-audit.json	Claude Code session 2026-12-22	1659	86c4ca0b6b71ae8ad425eacaf078507122d8369778f30be1e8caa88b89928762
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/src/com/akashic/thepatcher/module/mirai/MiraiFogLeakTransformer.java	Claude Code session 2026-12-22	6981	41b17efc1ada92adbb217593291d3d41c275574ad1f3e163c260f322853a15a8
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/FogLeakGate.java	Claude Code session 2026-12-22	4075	744679a6d28bdeb039ede00f163c9147db8eed44c43b130ccdf9d3d9b2eefbd6
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/check.sh	Claude Code session 2026-12-22	3860	abff64858b72a44811f34b22c810e0cccdbad2b9dfc1daddb851c2fcf023a1fb
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/mirai-shape/com/seibel/distanthorizons/common/commonMixins/MixinVanillaFogCommon.java	Claude Code session 2026-12-22	244	b2968bcd215c19e22cbaca0f157924ba710990f20d05c3ffe7e1d7e35209b483
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/mirai-shape/com/seibel/distanthorizons/forge17/RenderHelper.java	Claude Code session 2026-12-22	587	c4aa79e5d165a834b0ae685aefeaa3d70e84721dd79c5cd04a599479ace421d3
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/mirai-shape/com/seibel/distanthorizons/lwjgl/ILWJGLService.java	Claude Code session 2026-12-22	208	87d6252d0b3e0ec59e24a1e6f35e6e93b2c44baf5b0d5e466151035a1e4164da
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/test/mirai-shape/com/seibel/distanthorizons/lwjgl/LWJGLServiceProvider.java	Claude Code session 2026-12-22	539	ab3ffa6df0b5e54e5544e95e1a755d32106444034b16976987658947cefe6c23
+versions/Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak/tools/PatchBeta63.java	Claude Code session 2026-12-22	5296	202a1a0ca57244dbb6e580695886a16e7b27ce7307a410d8f3ca74d2b5175424
+releases/v1.1.0-beta.63-MiraiFogLeak/!Akashic-ThePatcher-1.1.0-beta.63-MiraiFogLeak.jar	Claude Code session 2026-12-22	554666	e1295d89a6324883b10caef039c3980283deffc1c9168ce89a007d5dbf13d0f1
