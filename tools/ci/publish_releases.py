@@ -47,6 +47,16 @@ def tag_target(commit):
     return sh("git", "rev-parse", "HEAD").stdout.strip()
 
 
+def adding_commit(path):
+    """The commit that added the file. A plain log hides files added by a merge commit itself (beta.55): then the
+    merges are compared with each parent, and the oldest match is that merge."""
+    commit = sh("git", "log", "--diff-filter=A", "--format=%H", "-1", "--", path).stdout.strip()
+    if commit:
+        return commit
+    merges = sh("git", "log", "-m", "--topo-order", "--diff-filter=A", "--format=%H", "--", path).stdout.split()
+    return merges[-1] if merges else ""
+
+
 def changelog_section(version):
     text = (ROOT / "docs/CHANGELOG.md").read_text(encoding="utf-8")
     match = re.search(r"^## %s - .*?(?=^## |\Z)" % re.escape(version), text, re.S | re.M)
@@ -83,7 +93,7 @@ def main():
         tag, jar = entry["tag"], entry["jar"]
         path = "releases/%s/%s" % (tag, jar)
         assert sums.get(path) == entry["sha256"], "SHA256SUMS and lineage disagree for " + path
-        commit = sh("git", "log", "--diff-filter=A", "--format=%H", "-1", "--", path).stdout.strip()
+        commit = adding_commit(path)
         assert commit, "no commit added " + path
         target = tag_target(commit)
         prerelease = entry.get("note", "").lower().startswith("do not install")
