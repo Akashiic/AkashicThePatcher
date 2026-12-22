@@ -66,3 +66,4 @@ dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926  releases/v1.1.
 ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc  releases/v1.1.0-beta.63-WorldEntryAhead/!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar
 4715b3a1adefb40e1fdec6d66ad744f9460e17c08aea024b5e87054ab05a431a  releases/v1.1.0-beta.64-MiraiFogLeak/!Akashic-ThePatcher-1.1.0-beta.64-MiraiFogLeak.jar
 c8a7d3f3dd481b52d506f72b652c9adc684c0b1193306eb483314f2c9e2cdaad  releases/v1.1.0-beta.65-VaultEventHandlers/!Akashic-ThePatcher-1.1.0-beta.65-VaultEventHandlers.jar
+fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51  releases/v1.1.0-beta.66-FrameRate/!Akashic-ThePatcher-1.1.0-beta.66-FrameRate.jar

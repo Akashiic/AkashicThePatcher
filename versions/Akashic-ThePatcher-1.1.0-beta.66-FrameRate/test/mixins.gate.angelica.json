@@ -1,0 +1,9 @@
+{
+    "required": true,
+    "minVersion": "0.8.3-GTNH",
+    "target": "@env(DEFAULT)",
+    "compatibilityLevel": "JAVA_8",
+    "refmap": "mixins.angelica.refmap.json",
+    "package": "com.gtnewhorizons.angelica.mixins.early.angelica.animation",
+    "client": ["MixinTextureAtlasSprite", "MixinTextureMap"]
+}
