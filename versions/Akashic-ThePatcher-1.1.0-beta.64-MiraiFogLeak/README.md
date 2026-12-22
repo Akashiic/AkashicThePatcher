@@ -39,4 +39,4 @@ An optional sixth argument, the Mirai JAR of the pack, also checks its real `Ren
 
 ## Live test (cloud)
 
-Pending for this build. The same transformer passed on beta.62 (see the pull request).
+PASS in the cloud: TEOF 7.6 MANUAL, OpenJDK 21, lwjgl3ify 3.1.2, Angelica 2.2.57, Xvfb + llvmpipe, single-player, the same JAR in three runs. With the kill-switch, `GL_FOG` was on when the HUD started at y = 160 and in the End, and the HUD was painted in the fog colour (grey-blue; black in the End). With the fix it was off and the HUD was drawn normally in both places, on the start that records the class vault and on the next one, which reads it. At y = 80 the fog was off in all runs. Not tested: Windows, a real GPU, a server, Distant Horizons rendering enabled, shaders.
