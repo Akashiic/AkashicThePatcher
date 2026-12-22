@@ -23,7 +23,7 @@ Written 2026-10-24 from a filesystem snapshot. Read [HISTORY.md](HISTORY.md) fir
 3. Keep the previous JAR somewhere as rollback (every checkpoint lists its rollback set).
 4. Start, then read `logs/latest.log` for the lines listed under the build's "acceptance gates" in the CHANGELOG / its checkpoint.
 
-Current: `!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar`, SHA-256 `2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a` (TEOF 7.6: Java 21 with lwjgl3ify 3.1.2, Angelica 2.2.57). Keep only one ThePatcher JAR in `mods/`; TEOF 7.6 ships beta.58 and beta.59 together. On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
+Current: `!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar`, SHA-256 `ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc` (TEOF 7.6: Java 21 with lwjgl3ify 3.1.2, Angelica 2.2.57). Keep only one ThePatcher JAR in `mods/`; TEOF 7.6 ships beta.58 and beta.59 together. On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
 
 ## 3. Pack-side requirements that are NOT in the JAR
 

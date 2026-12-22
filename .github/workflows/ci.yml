@@ -213,6 +213,20 @@ jobs:
             "$RUNNER_TEMP/beta60.jar" "$RUNNER_TEMP/beta61.jar"
           cmp "$RUNNER_TEMP/beta61.jar" "releases/v1.1.0-beta.61-HologramWatcherGuard/!Akashic-ThePatcher-1.1.0-beta.61-HologramWatcherGuard.jar"
 
+      - name: Rebuild beta.62 from beta.61 and run its Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup/test/check.sh \
+            "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs ~/thepatcher-libs/lwjgl3ify-3.1.2-forgePatches.jar \
+            ~/thepatcher-libs/+unimixins-all-1.7.10-0.3.1.jar "$RUNNER_TEMP/beta61.jar" "$RUNNER_TEMP/beta62.jar"
+          cmp "$RUNNER_TEMP/beta62.jar" "releases/v1.1.0-beta.62-WorldEntryWarmup/!Akashic-ThePatcher-1.1.0-beta.62-WorldEntryWarmup.jar"
+
+      - name: Rebuild beta.63 from beta.62 and run its Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead/test/check.sh \
+            "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs ~/thepatcher-libs/lwjgl3ify-3.1.2-forgePatches.jar \
+            ~/thepatcher-libs/+unimixins-all-1.7.10-0.3.1.jar "$RUNNER_TEMP/beta62.jar" "$RUNNER_TEMP/beta63.jar"
+          cmp "$RUNNER_TEMP/beta63.jar" "releases/v1.1.0-beta.63-WorldEntryAhead/!Akashic-ThePatcher-1.1.0-beta.63-WorldEntryAhead.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \

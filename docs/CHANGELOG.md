@@ -1,6 +1,6 @@
 # Changelog
 
-All 64 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 66 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,28 @@ All 64 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.63 - WorldEntryAhead - 2026-12-22
+*Replaces beta.62 in the client.* SHA-256 `ca64d43e327b82809495ff6bb5ff9795f0d63da4f3360b0c0d316374d3a20fdc` - 558538 B - 237 entries.
+* **Base:** beta.62. 16 entries change, none are added, the other 221 are byte-identical: the manifest, `mcmod.info`, the mod class (version), `ClassPrefetch`, `ClassVault` and its inner classes, `GameAccess`, `WorldEntryWarmup`, and the list of classes (reordered).
+* **Problem:** beta.62 prepared the first world only while the menu was idle, for about 7 s. A player who clicked sooner met part of the old freeze, and the world entry's classes went through every transformer again on each start.
+* **Fix:** the class vault goes on recording until the warm-up has loaded its classes and adds about 4,900 to the finished file. Later starts load them before the menu, without a transformer. The list follows the order of first use. Java's TLS and cipher classes load at the menu. One log line gives the time of each step of the entry.
+* **Kill-switches:** the ones of beta.62, and `-Dakashic.classVault.disable=true` for the vault.
+* **Limit:** the first start after the JAR or a mod changes records the vault, so it prepares less. Connecting and the chunk sending rate depend on the server.
+* **Gates (offline, PASS on Java 21):** deterministic build, exact JAR delta, and beta.62's `EntryGate`.
+* **Live status:** Cloud, TEOF on OpenJDK 21, lwjgl3ify 3.1.2, Xvfb + llvmpipe, Velocity with a lobby, first world entry of the session, click 2 to 4 s after the menu opens. Client held to 2 cores: longest freeze 5.9 s with beta.61, 1.7 s with beta.62, 1.4 and 1.9 s with beta.63; the last freeze over 0.7 s ends 13.8, 3.7, and 3.6 and 2.8 s after the click. On the start that records the vault: 1.7 s with beta.62, 1.8 s with beta.63. With 4 cores: 5.0 s with beta.61, 1.9 s with beta.62, 1.4 and 1.7 s with beta.63. So the gain over beta.61 is large and the one over beta.62 is within the variation between runs. Thaumcraft's table, NEI's item information and handlers match beta.61, and 858 of 52,874 kept classes differ from fresh ones, only in names made up at each start (and EntityPigZombie's hook order, random before the vault too). Rejoining, the modded server and a new local world worked. Not tested: Windows, a real GPU, the real server.
+
+## 1.1.0-beta.62 - WorldEntryWarmup - 2026-12-22
+*Superseded by beta.63.* SHA-256 `dd2ac67731acad356a788340380d46ea0b0bd9b9b1e36b2fac588d6e5496e926` - 551582 B - 237 entries.
+* **Base:** beta.61. 5 entries change, 10 are added, the other 222 are byte-identical: the manifest, `mcmod.info`, the mod class (version), `ClassPrefetch` (starts the warm-up) and `StartupWaitTransformer` (registers the new transformer).
+* **Problem:** after the click on the play button, terrain and a steady frame rate took long. The first world entry of a session loaded about 3,500 classes and 50 textures on the client thread, NEI built its item list on every core, and TC4Tweaks hashed Thaumcraft's item table for over a minute.
+* **Fix:** those classes and textures load at the menu, on one low priority thread that pauses when a connection opens. NEI's work uses half the cores or fewer at the lowest priority, and its first list waits up to 8 s or until a screen with slots opens. TC4Tweaks' hash only walks the ranged keys (68 s to 0.9 s). omniconfig's file watcher polls every 50 ms, and a repeated SuperTic tooltip exception is printed once.
+* **Kill-switches:** `-Dakashic.worldEntryWarmup.disable=true` (or `.classes=false`, `.textures=false`) and `-Dakashic.worldEntryLoad.disable=true`.
+* **Limit:** connecting, the hop through the lobby and the chunk sending rate depend on the server.
+* **Gates (offline, PASS on Java 21):** deterministic build, exact JAR delta, and `EntryGate` (ranged keys, NEI's low priority loop).
+* **Live status:** Cloud, TEOF on OpenJDK 21, lwjgl3ify 3.1.2, Xvfb + llvmpipe, 4 cores, Velocity with a lobby and a modded server, two runs each, alternated. Lobby: longest freeze 5.2 and 5.1 s with beta.61, 1.7 and 1.2 s with beta.62; the last freeze over 0.7 s ends 13.6 and 11.2 s after the click, now 2.5 and 1.9 s. Modded server: longest freeze 3.3 and 1.8 s, now 1.2 and 2.1 s. FPS still dips between about 10 and 20 s in the lobby, while NEI builds its list. Thaumcraft's table, NEI's item information and the kinds of log errors match beta.61. Rejoining, a new local world and a click as soon as the menu opens worked. Not tested: Windows, a real GPU, the real server.
+
 ## 1.1.0-beta.61 - HologramWatcherGuard - 2026-12-22
-*Replaces beta.60 in the client.* SHA-256 `2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a` - 498852 B - 227 entries.
+*Superseded by beta.62.* SHA-256 `2d0c75c6ad2987f91a5fc2737baf430f25e244b9982e32d40095a9a18293261a` - 498852 B - 227 entries.
 * **Base:** beta.60. 4 entries change, 0 are added, the other 223 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and `HologramFastPath`.
 * **Problem:** crash on a server on 2026-12-21, `ClassCastException: Short cannot be cast to Byte` in `DataWatcher.getWatchableObjectByte` <- `Entity.isInvisible` <- DragonAPI's `EntityInvisibilityDeRenderEvent` <- `HologramFastPath.renderLines`. The horse of one hologram line had a `Short` in slot 0 of its data watcher (the entity flags). The client keeps whatever type a metadata packet carries. No class in the mods of TEOF 7.6 writes a `Short` there by a constant slot number, so the server is the likely source; that is not confirmed.
 * **Fix:** the line's flags are checked every tick and before it is drawn; a wrong type is reset to 0, so other mods can read them too. A wrong type in the line's other data (name, name shown, age) skips that line until the right value arrives. The first five cases are logged with every value received (`Hologram fast path: wrong data type on hologram line ...`).
