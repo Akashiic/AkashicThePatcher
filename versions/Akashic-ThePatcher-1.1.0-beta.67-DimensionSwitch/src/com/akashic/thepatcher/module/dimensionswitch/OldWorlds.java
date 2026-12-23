@@ -4,6 +4,8 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.concurrent.TimeUnit;
 
+import com.akashic.thepatcher.util.BundleLog;
+
 import net.minecraft.client.multiplayer.WorldClient;
 
 /**
@@ -18,16 +20,18 @@ public final class OldWorlds {
     private static final long WAIT = TimeUnit.SECONDS.toNanos(30);
     private static final ArrayDeque<Left> LEFT = new ArrayDeque<Left>();
 
+    private static boolean failed;
+
     private OldWorlds() {}
 
     /** What MixinChunkProviderClientForget adds to the store of a client world's chunks. */
     public interface ChunkStore {
-        void akashic$forgetChunks();
+        void akashic$forgetChunks() throws ReflectiveOperationException;
     }
 
     /** From Minecraft.loadWorld, with the world that is being left. */
     static void left(WorldClient world) {
-        if (ENABLED) {
+        if (ENABLED && !failed) {
             LEFT.add(new Left(world));
         }
     }
@@ -41,7 +45,13 @@ public final class OldWorlds {
         LEFT.remove();
         final WorldClient world = oldest.world.get();
         if (world != null && world != current && world.func_72863_F() instanceof ChunkStore) {
-            ((ChunkStore) world.func_72863_F()).akashic$forgetChunks();
+            try {
+                ((ChunkStore) world.func_72863_F()).akashic$forgetChunks();
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                failed = true;
+                LEFT.clear();
+                BundleLog.error("The chunks of old worlds stay in memory.", error);
+            }
         }
     }
 

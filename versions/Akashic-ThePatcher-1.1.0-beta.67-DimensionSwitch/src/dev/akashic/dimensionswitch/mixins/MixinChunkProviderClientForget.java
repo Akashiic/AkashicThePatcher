@@ -10,7 +10,10 @@ import com.akashic.thepatcher.module.dimensionswitch.OldWorlds;
 import net.minecraft.client.multiplayer.ChunkProviderClient;
 import net.minecraft.util.LongHashMap;
 
-/** Lets go of every chunk without unloading them one by one: nobody listens to a world that is gone. */
+/**
+ * Lets go of every chunk without unloading them one by one: nobody listens to a world that is gone. Hodgepodge and
+ * CoreTweaks put their own map here, and Hodgepodge takes the list away.
+ */
 @Mixin(value = ChunkProviderClient.class, remap = false)
 public abstract class MixinChunkProviderClientForget implements OldWorlds.ChunkStore {
 
@@ -21,8 +24,10 @@ public abstract class MixinChunkProviderClientForget implements OldWorlds.ChunkS
     private List<?> field_73237_c;
 
     @Override
-    public void akashic$forgetChunks() {
-        this.field_73236_b = new LongHashMap();
-        this.field_73237_c.clear();
+    public void akashic$forgetChunks() throws ReflectiveOperationException {
+        this.field_73236_b = this.field_73236_b.getClass().getConstructor().newInstance();
+        if (this.field_73237_c != null) {
+            this.field_73237_c.clear();
+        }
     }
 }
