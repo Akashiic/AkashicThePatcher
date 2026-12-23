@@ -37,7 +37,7 @@ done
 cmp "$out" "$work/again.jar"
 echo "BETA71_DETERMINISTIC PASS"
 
-# Exact delta against beta.70: the version, the loading plugin, the list of mixin files and three classes made again.
+# Exact delta against beta.70: the version, the loading plugin, the list of mixin files and four classes made again.
 python3 - "$base" "$out" <<'PY'
 import json
 import struct
@@ -53,6 +53,7 @@ with ZipFile(sys.argv[1]) as base, ZipFile(sys.argv[2]) as patched:
         "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
         "com/akashic/thepatcher/module/dimensionswitch/ChunkPacing.class",
         "com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.class",
+        "com/akashic/thepatcher/module/sampler/LwjglColorCapabilityProbe.class",
         "dev/akashic/dimensionswitch/mixins/MixinNetworkManagerPacing.class",
     }, changed
     added = set(patched.namelist()) - inherited
@@ -63,11 +64,11 @@ with ZipFile(sys.argv[1]) as base, ZipFile(sys.argv[2]) as patched:
         "ChunkNotes", "HorizonTickers", "PumpSources", "QuietTransformer", "SkillIndex"}, threads
     added -= threads
     others = {"mixins.akashicsteadyframes.json", "dev/akashic/steady/mixins/MixinMinecraftPacing.class",
-              "dev/akashic/steady/mixins/MixinCraftingManagerLooks.class"}
+              "dev/akashic/steady/mixins/MixinCraftingManagerLooks.class", "dev/akashic/steady/mixins/MixinGameRulesValue.class"}
     assert others < added, added
     assert all(name.startswith(module) and name.endswith(".class") for name in added - others), added
     assert {name[len(module):].split("$")[0].replace(".class", "") for name in added - others} == {
-        "FrameBudget", "MapPictures", "RecipeLooks", "ShaderVariants", "SteadyFrames", "SteadyTransformer", "Sweep", "TaskPacing", "TickPacing",
+        "FrameBudget", "MapPictures", "PacketEnds", "RecipeLooks", "ShaderVariants", "SteadyFrames", "SteadyTransformer", "Sweep", "TaskPacing", "TickPacing",
         "WebLookups", "WorldNoise"}
     for name in patched.namelist():
         if name.endswith(".class"):

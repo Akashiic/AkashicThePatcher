@@ -6,7 +6,8 @@
     "mixinPriority": 1500,
     "package": "dev.akashic.steady.mixins",
     "mixins": [
-        "MixinCraftingManagerLooks"
+        "MixinCraftingManagerLooks",
+        "MixinGameRulesValue"
     ],
     "client": [
         "MixinMinecraftPacing"

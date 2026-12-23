@@ -162,8 +162,7 @@ public final class RecipeLooks {
             known = false;
         }
         final int count = count(index, candidate);
-        if (count == NOT_KNOWN) return true;
-        return count == (candidate.getClass() == ShapelessOreRecipe.class ? slots : square);
+        return count == NOT_KNOWN || (count == LIVE ? inputs(candidate) == slots : count == square);
     }
 
     /** After the game asked it. */
@@ -202,8 +201,7 @@ public final class RecipeLooks {
         final int index = own.modNext++;
         final int count = own.count(index, candidate);
         if (count != NOT_KNOWN) {
-            return count == (candidate.getClass() == ShapelessOreRecipe.class ? own.modSlots : own.modSquare)
-                && candidate.func_77569_a(grid, world);
+            return (count == LIVE ? inputs(candidate) == own.modSlots : count == own.modSquare) && candidate.func_77569_a(grid, world);
         }
         final boolean fits = candidate.func_77569_a(grid, world);
         // The recipe of a mod may have gone through the list itself.
@@ -236,6 +234,12 @@ public final class RecipeLooks {
         System.arraycopy(sizes, 0, oldSizes, 0, SLOTS);
     }
 
+    /** The list of this kind of recipe belongs to it and can be changed by others, so it is read each time. */
+    private static int inputs(IRecipe candidate) {
+        return ((ShapelessOreRecipe) candidate).getInput().size();
+    }
+
+    /** Most answers come from here without a look at the recipe itself: 25,000 of them are spread all over the memory. */
     private int count(int index, IRecipe candidate) {
         if (index >= counted.length) {
             final int length = Math.max(1024, index + (index >> 1) + 1);
@@ -246,12 +250,10 @@ public final class RecipeLooks {
             counted[index] = candidate;
             counts[index] = (byte) ingredients(candidate);
         }
-        final int count = counts[index];
-        if (count != LIVE) return count;
-        return ((ShapelessOreRecipe) candidate).getInput().size();
+        return counts[index];
     }
 
-    /** How many full slots a grid needs for this recipe, or NOT_KNOWN: only for these very classes, not for those made from them. */
+    /** How many full slots a grid needs for this recipe, LIVE or NOT_KNOWN: only for these very classes, not for those made from them. */
     static int ingredients(IRecipe candidate) {
         if (candidate == null) return NOT_KNOWN;
         final Class<?> type = candidate.getClass();

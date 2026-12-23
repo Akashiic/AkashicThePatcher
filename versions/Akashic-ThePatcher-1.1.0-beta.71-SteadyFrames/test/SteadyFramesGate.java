@@ -37,6 +37,7 @@ import net.minecraft.item.crafting.ShapelessRecipes;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 
+import ic2.core.network.NetworkManagerClient;
 import mekanism.common.util.RecipeUtils;
 import tconstruct.tools.inventory.CraftingStationContainer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -65,7 +66,7 @@ public final class SteadyFramesGate {
         Thread.currentThread().setContextClassLoader(Launch.classLoader);
         try {
             final Class<?> gate = Class.forName(SteadyFramesGate.class.getName(), true, Launch.classLoader);
-            for (String test : new String[] {"shapes", "targets", "ticks", "budget", "sweep", "particles", "pictures", "variants", "versions", "noise", "recipes"}) {
+            for (String test : new String[] {"shapes", "targets", "ticks", "budget", "sweep", "particles", "pictures", "variants", "versions", "noise", "recipes", "errors"}) {
                 gate.getMethod(test).invoke(null);
                 System.out.println(test + " PASS");
             }
@@ -93,7 +94,8 @@ public final class SteadyFramesGate {
             "journeymap.client.texture.RegionTexture", "com.gtnewhorizons.angelica.glsm.ffp.ShaderCache",
             "net.minecraft.client.renderer.texture.SimpleTexture", "dev.rndmorris.salisarcana.notifications.Updater",
             "net.p455w0rd.wirelesscraftingterminal.handlers.VersionCheckHandler", "Reika.DragonAPI.Libraries.World.ReikaWorldHelper",
-            "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement",
+            "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement", "ic2.core.network.NetworkManagerClient",
+            "cofh.lib.util.helpers.ItemHelper",
             "some.other.Type"}) {
             check(transformer.transform(name, name, other) == other, "another shape comes back untouched: " + name);
         }
@@ -432,6 +434,57 @@ public final class SteadyFramesGate {
         final Object first = ReikaWorldHelper.noise(5);
         check(ReikaWorldHelper.noise(5) == first && ReikaWorldHelper.made == 1, "one generator for each world");
         check(ReikaWorldHelper.noise(6) != first && ReikaWorldHelper.noise(5) == first && ReikaWorldHelper.made == 2, "another world");
+    }
+
+    // Exceptions that are thrown again and again for the same answer
+
+    public static void errors() throws Exception {
+        final java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        final java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+        out.writeInt(7);
+        for (int machine = 0; machine < 3; machine++) {
+            final java.io.ByteArrayOutputStream fields = new java.io.ByteArrayOutputStream();
+            final java.io.DataOutputStream to = new java.io.DataOutputStream(fields);
+            for (int k = 0; k < machine; k++) {
+                to.writeUTF("f" + k);
+                to.writeByte(k);
+            }
+            for (int value : new int[] {machine, 64, -machine, fields.size()}) out.writeInt(value);
+            fields.writeTo(out);
+        }
+        NetworkManagerClient.read(bytes.toByteArray());
+        check(NetworkManagerClient.SEEN.toString().equals("[7:0,64,0, 7:1,64,-1 f0=0, 7:2,64,-2 f0=0 f1=1]"), "machines: " + NetworkManagerClient.SEEN);
+        check(NetworkManagerClient.ENDS.size() == 4, "four ends");
+        for (Throwable end : NetworkManagerClient.ENDS) check(end.getStackTrace().length == 0, "no list of callers");
+        // A packet cut in the middle of a number still fails as it did.
+        boolean failed = false;
+        try {
+            NetworkManagerClient.read(new byte[] {0, 0, 0, 7, 0, 0, 0, 1, 0, 0});
+        } catch (java.io.EOFException error) {
+            failed = error.getStackTrace().length > 0;
+        }
+        check(failed, "a broken packet");
+
+        final java.lang.reflect.Constructor<?> maker =
+            Class.forName("com.akashic.thepatcher.module.sampler.LwjglColorCapabilityProbe").getDeclaredConstructor(ClassLoader.class);
+        maker.setAccessible(true);
+        for (boolean known : new boolean[] {false, true}) {
+            org.lwjgl.opengl.GLContext.asked = 0;
+            org.lwjgl.opengl.GLContext.answer = known ? new UnsupportedOperationException()
+                : new IllegalStateException("No OpenGL context found in the current thread.");
+            final Object probe = maker.newInstance(SteadyFramesGate.class.getClassLoader());
+            final Method state = probe.getClass().getDeclaredMethod("state");
+            state.setAccessible(true);
+            for (int i = 0; i < 5; i++) check(state.invoke(probe).equals(known ? 3 : 2), "the same answer");
+            check(org.lwjgl.opengl.GLContext.asked == (known ? 1 : 5), "asked again only while it can change");
+        }
+
+        final ClassNode rule = new ClassNode();
+        new ClassReader(bytes("net/minecraft/world/GameRules$Value")).accept(rule, 0);
+        int texts = 0, setters = 0;
+        for (org.objectweb.asm.tree.FieldNode field : rule.fields) if (field.name.equals("field_82762_a") && field.desc.equals("Ljava/lang/String;")) texts++;
+        for (MethodNode method : rule.methods) if (method.name.equals("func_82757_a") && method.desc.equals("(Ljava/lang/String;)V")) setters++;
+        check(texts == 1 && setters == 1, "the rules of the game");
     }
 
     // Crafting

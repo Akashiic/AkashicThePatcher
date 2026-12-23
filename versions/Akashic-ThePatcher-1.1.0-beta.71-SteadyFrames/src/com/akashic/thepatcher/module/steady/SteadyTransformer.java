@@ -23,6 +23,7 @@ import org.objectweb.asm.Type;
  *   SimpleTexture.loadTexture (the game): the picture is read as in ImagePixels (beta.67), which DragonAPI's already were.
  *   ReikaWorldHelper.getOrCreateTemperatureNoise (DragonAPI): see WorldNoise.
  *   VersionCheckHandler (Wireless Crafting Terminal), Updater (Salis Arcana), SoulbindRequirement (CustomNPC+): see WebLookups.
+ *   NetworkManagerClient.processInitPacket (IndustrialCraft 2): see PacketEnds.
  *   Machines and workbenches of ten mods that go through all crafting recipes themselves: see RecipeLooks.
  *
  * A class with another shape is left as it is. Kill-switches: -Dakashic.steady.disable=true for all, or
@@ -45,6 +46,8 @@ public final class SteadyTransformer implements IClassTransformer {
 
     static final String BOUND_ITEM = "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement";
     static final String WORLD_HELPER = "Reika.DragonAPI.Libraries.World.ReikaWorldHelper";
+
+    static final String IC2_PACKETS = "ic2.core.network.NetworkManagerClient";
 
     /** The class, the method with the loop, and how many recipes it asks before the loop over the whole list. */
     static final String[][] LOOPS = {
@@ -89,6 +92,8 @@ public final class SteadyTransformer implements IClassTransformer {
                 return 3;
             case AM2_PARTICLES:
                 return 4;
+            case IC2_PACKETS:
+                return 6;
             default:
                 final String[] loop = loop(type);
                 return loop == null ? 0 : 2 + Integer.parseInt(loop[2]);
@@ -158,6 +163,8 @@ public final class SteadyTransformer implements IClassTransformer {
                     return method.equals("getOrCreate") ? new Shaders(out) : out;
                 case TEXTURE:
                     return method.equals("func_110551_a") ? new Loads(out) : out;
+                case IC2_PACKETS:
+                    return method.equals("processInitPacket") ? new Ends(out) : out;
                 case WORLD_HELPER:
                     return method.equals("getOrCreateTemperatureNoise") ? new Noise(out) : out;
                 case TERMINAL_VERSION:
@@ -188,6 +195,22 @@ public final class SteadyTransformer implements IClassTransformer {
                 if (name.equals("iterator") && (owner.equals("java/util/ArrayList") || owner.equals("java/util/List"))) {
                     edits++;
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "Sweep", "iterator", "(Ljava/util/List;)Ljava/util/Iterator;", false);
+                } else {
+                    super.visitMethodInsn(opcode, owner, name, desc, itf);
+                }
+            }
+        }
+
+        private final class Ends extends MethodVisitor {
+            Ends(MethodVisitor out) {
+                super(Opcodes.ASM5, out);
+            }
+
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals("java/io/DataInputStream") && (name.equals("readInt") || name.equals("readUTF"))) {
+                    edits++;
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "PacketEnds", name, "(L" + owner + ";" + desc.substring(1), false);
                 } else {
                     super.visitMethodInsn(opcode, owner, name, desc, itf);
                 }

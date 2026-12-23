@@ -31,6 +31,7 @@ PATCH_TOOL = HERE / "tools/PatchBeta71.java"
 PACKAGES = ("com/akashic/thepatcher/module/steady/", "com/akashic/thepatcher/module/threads/", "dev/akashic/steady/mixins/")
 REPLACED = ("com/akashic/thepatcher/module/dimensionswitch/ChunkPacing.class",
             "com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.class",
+            "com/akashic/thepatcher/module/sampler/LwjglColorCapabilityProbe.class",
             "dev/akashic/dimensionswitch/mixins/MixinNetworkManagerPacing.class")
 CONFIG = "mixins.akashicsteadyframes.json"
 MOD_CLASS = "com/akashic/thepatcher/AkashicThePatcherMod.class"
