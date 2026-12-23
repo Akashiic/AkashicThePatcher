@@ -6,6 +6,7 @@ import am2.buffs.BuffStatModifiers;
 import com.akashic.thepatcher.module.framecost.EventLanes;
 import com.akashic.thepatcher.module.framecost.FrameCostTransformer;
 import com.akashic.thepatcher.module.framecost.FrameCosts;
+import com.akashic.thepatcher.module.framecost.HerdChecks;
 import com.akashic.thepatcher.module.framecost.LightMarks;
 import com.akashic.thepatcher.module.framecost.MagnetScan;
 import com.akashic.thepatcher.module.framecost.MinimapBatch;
@@ -29,6 +30,7 @@ import cpw.mods.fml.common.eventhandler.IEventListener;
 import cpw.mods.fml.common.eventhandler.ListenerList;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import fossilsarcheology.server.entity.EntityFishBase;
+import fossilsarcheology.server.entity.EntityPrehistoric;
 import fossilsarcheology.server.entity.mob.EntityNautilus;
 import java.io.File;
 import java.lang.reflect.Field;
@@ -116,6 +118,7 @@ public final class FrameCostGate {
         fish();
         magnets();
         sounds();
+        dinosaurs();
         priorities();
         System.out.println("FRAME_COST_GATE PASS java " + System.getProperty("java.version"));
     }
@@ -395,6 +398,36 @@ public final class FrameCostGate {
         SoundReads.enabled = true;
         check(SoundCache.read.size() == 2, "no other read");
         System.out.println("SOUNDS PASS");
+    }
+
+    // ---- Dinosaurs: the same moods, one search a minute, and one place in the flock
+
+    private static void dinosaurs() {
+        final EntityPrehistoric[] was = herd(), now = herd();
+        final Random random = new Random(68);
+        for (int tick = 1; tick <= 12000; tick++) {
+            final boolean plants = random.nextBoolean(), crowded = random.nextBoolean();
+            for (int k = 0; k < 2; k++) {
+                HerdChecks.enabled = k == 1;
+                for (EntityPrehistoric dinosaur : k == 1 ? now : was) {
+                    dinosaur.field_70173_aa = tick;
+                    dinosaur.plants = plants;
+                    dinosaur.crowded = crowded;
+                    dinosaur.func_70636_d();
+                }
+            }
+            check(was[1].mood == now[1].mood && was[1].mood_noplants == now[1].mood_noplants && was[1].mood_nospace == now[1].mood_nospace,
+                "mood at tick " + tick);
+        }
+        check(now[1].looked == was[1].looked / 1200, "searches " + now[1].looked);
+        check(was[0].flockMembers.size() == 24000 && now[0].flockMembers.size() == 2, "flock " + now[0].flockMembers.size());
+        System.out.println("DINOSAURS PASS searches " + was[1].looked + " -> " + now[1].looked);
+    }
+
+    private static EntityPrehistoric[] herd() {
+        final EntityPrehistoric[] herd = { new EntityPrehistoric(), new EntityPrehistoric(), new EntityPrehistoric() };
+        herd[1].leader = herd[2].leader = herd[0];
+        return herd;
     }
 
     // ---- Fixed models: the same vertices with the same colors, in fewer draws

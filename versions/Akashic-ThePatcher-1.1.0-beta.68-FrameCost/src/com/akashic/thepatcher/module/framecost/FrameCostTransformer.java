@@ -34,6 +34,7 @@ import org.objectweb.asm.Type;
  *   Forge OBJ GroupObject: a part of a model is a buffer from its second draw on (see ModelPart).
  *   Witching Gadgets mirror: its frame, always the same, is one buffer (see MirrorFrame).
  *   Industrial Upgrade magnet: looks for another magnet in the lists of the chunks (see MagnetScan).
+ *   Fossils: searches whose answer is thrown away, and a list that grows forever (see HerdChecks).
  *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
@@ -64,6 +65,8 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String FRAME = "com/akashic/thepatcher/module/framecost/MirrorFrame";
     static final String MAGNET = "com.denfop.tiles.mechanism.TileEntityMagnet";
     private static final String SCAN = "com/akashic/thepatcher/module/framecost/MagnetScan";
+    static final String DINOSAUR = "fossilsarcheology.server.entity.EntityPrehistoric";
+    private static final String HERD = "com/akashic/thepatcher/module/framecost/HerdChecks";
     static final String SOUNDS = "org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache";
     private static final String READS = "com/akashic/thepatcher/module/framecost/SoundReads";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
@@ -134,6 +137,7 @@ public final class FrameCostTransformer implements IClassTransformer {
             case MIRROR: return 9;
             case MAGNET: return 2;
             case SOUNDS: return 1;
+            case DINOSAUR: return 3;
             case MINIMAP: return 5;
             case CREATURE: return 17;
             case FISH_KINDS + "Coelacanth": return -1;
@@ -196,6 +200,18 @@ public final class FrameCostTransformer implements IClassTransformer {
                         visitMethodInsn(Opcodes.INVOKESTATIC, MARKS, "begin", "()V", false);
                     } else if (GROUP.equals(target) && "render".equals(method) && "()V".equals(desc)) {
                         part();
+                    } else if (DINOSAUR.equals(target) && ("arePlantsNearby".equals(method) && "(I)Z".equals(desc)
+                        || "isThereNearbyTypes".equals(method) && "()Z".equals(desc))) {
+                        edits++;
+                        final Label look = new Label();
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitFieldInsn(Opcodes.GETFIELD, internal, "field_70173_aa", "I");
+                        visitMethodInsn(Opcodes.INVOKESTATIC, HERD, "due", "(I)Z", false);
+                        visitJumpInsn(Opcodes.IFNE, look);
+                        visitInsn(Opcodes.ICONST_0);
+                        visitInsn(Opcodes.IRETURN);
+                        visitLabel(look);
+                        visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                     } else if (SOUNDS.equals(target) && "getBuffer".equals(method)
                         && "(Lnet/minecraft/util/ResourceLocation;)[B".equals(desc)) {
                         edits++;
@@ -391,7 +407,11 @@ public final class FrameCostTransformer implements IClassTransformer {
                     final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
                     if (mirror && mirror(owner, called, type)) return;
                     if (MAGNET.equals(target) && "updateEntityServer".equals(method) && magnet(opcode, owner, called, type)) return;
-                    if (batched != null) {
+                    if (DINOSAUR.equals(target) && "func_70636_d".equals(method) && "java/util/List".equals(owner)
+                        && "add".equals(called) && "(Ljava/lang/Object;)Z".equals(type)) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, HERD, "join", "(Ljava/util/List;Ljava/lang/Object;)Z", false);
+                    } else if (batched != null) {
                         edits++;
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCH, batched, "(L" + owner + ";" + type.substring(1), false);
                     } else if (LIGHT.equals(target) && "processLightUpdatesForTypeInner".equals(method)
