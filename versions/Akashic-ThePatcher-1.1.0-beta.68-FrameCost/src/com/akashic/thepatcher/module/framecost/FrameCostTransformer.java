@@ -35,6 +35,7 @@ import org.objectweb.asm.Type;
  *   Witching Gadgets mirror: its frame, always the same, is one buffer (see MirrorFrame).
  *   Industrial Upgrade magnet: looks for another magnet in the lists of the chunks (see MagnetScan).
  *   Fossils: searches whose answer is thrown away, and a list that grows forever (see HerdChecks).
+ *   Mekanism models: parts that are drawn one after the other go to the graphics card together (see PartRuns).
  *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
@@ -67,6 +68,8 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String SCAN = "com/akashic/thepatcher/module/framecost/MagnetScan";
     static final String DINOSAUR = "fossilsarcheology.server.entity.EntityPrehistoric";
     private static final String HERD = "com/akashic/thepatcher/module/framecost/HerdChecks";
+    private static final String[] MODELS = { "mekanism.client.model.Model", "mekanism.generators.client.model.Model" };
+    private static final String PARTS = "com/akashic/thepatcher/module/framecost/PartRuns";
     static final String SOUNDS = "org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache";
     private static final String READS = "com/akashic/thepatcher/module/framecost/SoundReads";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
@@ -144,14 +147,20 @@ public final class FrameCostTransformer implements IClassTransformer {
             case FISH_KINDS + "Nautilus": return -1;
             case FISH_KINDS + "AlligatorGar": return -1;
             case FISH_KINDS + "Sturgeon": return -1;
-            default: return 0;
+            default: return model(name) ? -1 : 0;
         }
+    }
+
+    private static boolean model(String name) {
+        for (String models : MODELS) if (name.startsWith(models)) return true;
+        return false;
     }
 
     private static final class Editor extends ClassVisitor {
         private final String target;
         private final String internal;
         private final boolean fish;
+        private final boolean model;
         /** Type of the map of slowed entities, when the class has it. */
         private String slowed;
         int edits;
@@ -161,6 +170,7 @@ public final class FrameCostTransformer implements IClassTransformer {
             this.target = target;
             internal = target.replace('.', '/');
             fish = target.startsWith("fossilsarcheology.");
+            model = model(target);
         }
 
         @Override
@@ -367,6 +377,9 @@ public final class FrameCostTransformer implements IClassTransformer {
                         super.visitVarInsn(Opcodes.ALOAD, 1);
                         super.visitMethodInsn(Opcodes.INVOKEINTERFACE, JM_CONTEXT, "flushLayers", "()V", true);
                     }
+                    if (model && !method.startsWith("<") && opcode >= Opcodes.IRETURN && opcode <= Opcodes.RETURN) {
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
+                    }
                     super.visitInsn(opcode);
                     if (opcode == Opcodes.ARRAYLENGTH && frame == 2) {
                         edits++;
@@ -407,6 +420,15 @@ public final class FrameCostTransformer implements IClassTransformer {
                     final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
                     if (mirror && mirror(owner, called, type)) return;
                     if (MAGNET.equals(target) && "updateEntityServer".equals(method) && magnet(opcode, owner, called, type)) return;
+                    if (model && !method.startsWith("<")) {
+                        if (opcode == Opcodes.INVOKEVIRTUAL && "net/minecraft/client/model/ModelRenderer".equals(owner)
+                            && "func_78785_a".equals(called) && "(F)V".equals(type)) {
+                            edits++;
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "add", "(L" + owner + ";F)V", false);
+                            return;
+                        }
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
+                    }
                     if (DINOSAUR.equals(target) && "func_70636_d".equals(method) && "java/util/List".equals(owner)
                         && "add".equals(called) && "(Ljava/lang/Object;)Z".equals(type)) {
                         edits++;

@@ -12,6 +12,7 @@ import com.akashic.thepatcher.module.framecost.MagnetScan;
 import com.akashic.thepatcher.module.framecost.MinimapBatch;
 import com.akashic.thepatcher.module.framecost.MirrorFrame;
 import com.akashic.thepatcher.module.framecost.ModelPart;
+import com.akashic.thepatcher.module.framecost.PartRuns;
 import com.akashic.thepatcher.module.framecost.SoundReads;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
 import com.akashic.thepatcher.module.framecost.VertexWriters;
@@ -22,6 +23,7 @@ import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.DefaultVertexFormat;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat;
 import com.gtnewhorizons.angelica.glsm.DisplayListManager;
+import com.gtnewhorizons.angelica.rendering.tesr.BatchEligibility;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventBus;
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -51,7 +53,10 @@ import journeymap.client.render.backend.mc17.Mc17RenderContext;
 import journeymap.client.render.draw.DrawEntityStep;
 import journeymap.client.render.draw.DrawStep;
 import journeymap.client.ui.minimap.MiniMap;
+import mekanism.client.model.ModelMachine;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
+import net.minecraft.client.model.ModelBase;
+import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.EntityLivingBase;
@@ -119,6 +124,7 @@ public final class FrameCostGate {
         magnets();
         sounds();
         dinosaurs();
+        models();
         priorities();
         System.out.println("FRAME_COST_GATE PASS java " + System.getProperty("java.version"));
     }
@@ -428,6 +434,80 @@ public final class FrameCostGate {
         final EntityPrehistoric[] herd = { new EntityPrehistoric(), new EntityPrehistoric(), new EntityPrehistoric() };
         herd[1].leader = herd[2].leader = herd[0];
         return herd;
+    }
+
+    // ---- Models of many boxes: the same corners, colors and normals as the game's own ModelRenderer, in fewer draws
+
+    private static void models() {
+        final Random random = new Random(68);
+        final ModelMachine model = new ModelMachine();
+        for (int i = 0; i < model.body.length; i++) model.body[i] = part(model, random);
+        for (int i = 0; i < model.lamps.length; i++) model.lamps[i] = part(model, random);
+        model.door = part(model, random);
+        final int others = TessellatorManager.alive;
+        int before = 0, after = 0, buffers = 0;
+        for (int round = 0; round < 600; round++) {
+            // What a mod can do to its parts: hide one, turn one, give one another box. And what Angelica can say.
+            if (round == 150) model.body[5].field_78806_j = false;
+            if (round == 200) model.body[5].field_78806_j = true;
+            if (round == 250) model.body[7].field_78795_f += 0.3f;
+            if (round == 300) model.body[8].func_78789_a(1, 2, 3, 4, 5, 6);
+            if (round == 300) resetList(model.body[8]);
+            if (round > 400) model.door.field_78796_g += 0.1f;
+            BatchEligibility.allowed = round % 50 == 49;
+            DisplayListManager.recording = round % 11 == 5;
+            final boolean glow = round % 3 != 0;
+            GL11.glColor3d(random.nextDouble(), random.nextDouble(), random.nextDouble());
+            final double[] color = GL11.color;
+            PartRuns.enabled = false;
+            model.render(0.0625f, glow);
+            final List<double[]> was = new ArrayList<>(GL11.drawn);
+            if (round == 393) before = GL11.draws;
+            drawn();
+            GL11.color = color;
+            PartRuns.enabled = true;
+            model.render(0.0625f, glow);
+            if (round == 393) after = GL11.draws;
+            if (BatchEligibility.allowed) check(GL11.draws >= 14, "Angelica's batches left alone");
+            check(was.size() == GL11.drawn.size(), "corners in round " + round);
+            for (int i = 0; i < was.size(); i++) {
+                for (int k = 0; k < 11; k++) {
+                    check(Math.abs(was.get(i)[k] - GL11.drawn.get(i)[k]) < 1e-4, "corner " + i + ", value " + k + ", round " + round);
+                }
+            }
+            drawn();
+            buffers = Math.max(buffers, TessellatorManager.alive - others);
+        }
+        DisplayListManager.recording = BatchEligibility.allowed = false;
+        GL11.color = new double[] { 1, 1, 1 };
+        check(before >= 14 && after <= 3 && BatchEligibility.open == 0, "draws " + before + " -> " + after);
+        check(buffers <= 4, "buffers " + buffers);
+        System.out.println("MODELS PASS draws " + before + " -> " + after);
+    }
+
+    private static ModelRenderer part(ModelBase model, Random random) {
+        final ModelRenderer part = new ModelRenderer(model, random.nextInt(64), random.nextInt(32));
+        part.field_78809_i = random.nextBoolean();
+        part.func_78789_a(random.nextInt(9) - 4, random.nextInt(9) - 4, random.nextInt(9) - 4, 1 + random.nextInt(9), 1 + random.nextInt(9), 1 + random.nextInt(9));
+        part.func_78793_a(random.nextInt(9) - 4, random.nextInt(9) - 4, random.nextInt(9) - 4);
+        if (random.nextBoolean()) {
+            part.field_78795_f = random.nextFloat() * 6;
+            part.field_78796_g = random.nextFloat() * 6;
+            part.field_78808_h = random.nextFloat() * 6;
+        }
+        if (random.nextInt(4) == 0) part.field_82908_p = 0.5f;
+        return part;
+    }
+
+    /** The game compiles a part once; this one is compiled again, with its new box. */
+    private static void resetList(ModelRenderer part) {
+        try {
+            final java.lang.reflect.Field compiled = ModelRenderer.class.getDeclaredField("field_78812_q");
+            compiled.setAccessible(true);
+            compiled.setBoolean(part, false);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     // ---- Fixed models: the same vertices with the same colors, in fewer draws
