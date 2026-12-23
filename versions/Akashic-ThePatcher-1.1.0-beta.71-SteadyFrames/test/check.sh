@@ -57,6 +57,11 @@ with ZipFile(sys.argv[1]) as base, ZipFile(sys.argv[2]) as patched:
     }, changed
     added = set(patched.namelist()) - inherited
     module = "com/akashic/thepatcher/module/steady/"
+    quiet = "com/akashic/thepatcher/module/threads/"
+    threads = {name for name in added if name.startswith(quiet)}
+    assert {name[len(quiet):].split("$")[0].replace(".class", "") for name in threads} == {
+        "ChunkNotes", "HorizonTickers", "PumpSources", "QuietTransformer", "SkillIndex"}, threads
+    added -= threads
     others = {"mixins.akashicsteadyframes.json", "dev/akashic/steady/mixins/MixinMinecraftPacing.class",
               "dev/akashic/steady/mixins/MixinCraftingManagerLooks.class"}
     assert others < added, added
@@ -81,5 +86,17 @@ find "$project/test/fixtures" -name '*.java' -print0 |
         "$project/test/SteadyFramesGate.java"
 for java in "$jdk8" "$jdk21"; do
     (cd "$work" && "$java/bin/java" -Xverify:all -cp "$work/gate:$classpath" SteadyFramesGate)
+done
+
+mkdir -p "$work/quiet" "$work/lwjgl"
+# LWJGL is unpacked, because its JAR is sealed and the gate has its own GL11.
+unzip -q "$libs/lwjgl-2.9.1.jar" 'org/*' -d "$work/lwjgl"
+classpath="$libs/asm-9.7.jar:$libs/asm-tree-9.7.jar:$libs/launchwrapper-1.12.jar:$libs/log4j-api.jar:$libs/log4j-core.jar"
+classpath="$classpath:$libs/guava-17.0.jar:$libs/jopt-simple-4.5.jar:$work/commons-lang3.jar:$work/lwjgl:$work/minecraft-srg.jar:$out"
+find "$project/test/quiet-fixtures" -name '*.java' -print0 |
+    xargs -0 "$jdk8/bin/javac" -proc:none -nowarn -XDignore.symbol.file -encoding UTF-8 -cp "$classpath" -d "$work/quiet" \
+        "$project/test/QuietThreadsGate.java"
+for java in "$jdk8" "$jdk21"; do
+    (cd "$work" && "$java/bin/java" -Xverify:all -cp "$work/quiet:$classpath" QuietThreadsGate)
 done
 echo "BETA71_GATES PASS"

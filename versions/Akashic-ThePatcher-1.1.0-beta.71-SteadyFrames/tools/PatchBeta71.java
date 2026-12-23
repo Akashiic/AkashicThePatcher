@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
+import java.util.List;
 import java.util.jar.JarFile;
 
 import org.objectweb.asm.ClassReader;
@@ -24,7 +26,7 @@ import org.objectweb.asm.tree.analysis.BasicVerifier;
 
 /**
  * Offline-only edit of the loading plugin, a binary-only class, for beta.71: getASMTransformerClass also calls
- * SteadyTransformer.register(list), right after beta.70's StallTransformer.register(list). No branch or stack map
+ * SteadyTransformer.register(list) and QuietTransformer.register(list), right after beta.70's StallTransformer.register(list). No branch or stack map
  * frame is added; the rest of the class is unchanged.
  *
  *   PatchBeta71 base.jar output-directory
@@ -33,7 +35,8 @@ public final class PatchBeta71 {
 
     static final String PLUGIN = "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class";
     static final String ANCHOR_OWNER = "com/akashic/thepatcher/module/stalls/StallTransformer";
-    static final String REGISTER_OWNER = "com/akashic/thepatcher/module/steady/SteadyTransformer";
+    static final List<String> REGISTER_OWNERS = Arrays.asList(
+        "com/akashic/thepatcher/module/steady/SteadyTransformer", "com/akashic/thepatcher/module/threads/QuietTransformer");
     static final String REGISTER = "register";
     static final String REGISTER_DESC = "(Ljava/util/List;)V";
 
@@ -55,7 +58,7 @@ public final class PatchBeta71 {
         for (AbstractInsnNode insn = register.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (!(insn instanceof MethodInsnNode)) continue;
             final MethodInsnNode call = (MethodInsnNode) insn;
-            check(!REGISTER_OWNER.equals(call.owner), "already registers " + REGISTER_OWNER);
+            check(!REGISTER_OWNERS.contains(call.owner), "already registers " + call.owner);
             if (ANCHOR_OWNER.equals(call.owner) && REGISTER.equals(call.name)) {
                 check(anchor == null, "anchor call found twice");
                 anchor = call;
@@ -68,8 +71,10 @@ public final class PatchBeta71 {
         check(listLoad instanceof VarInsnNode && listLoad.getOpcode() == Opcodes.ALOAD, "unexpected anchor shape");
 
         final InsnList call = new InsnList();
-        call.add(new VarInsnNode(Opcodes.ALOAD, ((VarInsnNode) listLoad).var));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, REGISTER_OWNER, REGISTER, REGISTER_DESC, false));
+        for (String owner : REGISTER_OWNERS) {
+            call.add(new VarInsnNode(Opcodes.ALOAD, ((VarInsnNode) listLoad).var));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, owner, REGISTER, REGISTER_DESC, false));
+        }
         register.instructions.insert(anchor, call);
         new Analyzer<>(new BasicVerifier()).analyze(node.name, register);
 

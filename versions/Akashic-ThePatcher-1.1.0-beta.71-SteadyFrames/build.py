@@ -5,7 +5,7 @@
                      --minecraft-srg <vanilla 1.7.10 client with SRG names, see test/check.sh>
 
 beta.71 = beta.70 + late ticks, packets and tasks spread over frames and a lighter tick (see README.md).
-tools/PatchBeta71.java makes the loading plugin, which exists only as bytecode, register the new transformer. REPLACED
+tools/PatchBeta71.java makes the loading plugin, which exists only as bytecode, register the new transformers. REPLACED
 lists the classes of earlier versions that are compiled again. Version metadata updated; no other existing class changes.
 """
 
@@ -21,14 +21,14 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 VERSION_TOOL = HERE.parent / "Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard/tools/PatchThePatcherVersion.java"
-STUBS = (HERE / "stubs", HERE.parent / "Akashic-ThePatcher-1.1.0-beta.68-FrameCost/stubs")
+STUBS = (HERE / "stubs", HERE / "quiet-stubs", HERE.parent / "Akashic-ThePatcher-1.1.0-beta.68-FrameCost/stubs")
 BASE_VERSION = "1.1.0-beta.70"
 BASE_SHA256 = "66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652"
 OUTPUT_VERSION = "1.1.0-beta.71"
 STAMP = (2026, 12, 23, 18, 0, 0)
 
 PATCH_TOOL = HERE / "tools/PatchBeta71.java"
-PACKAGES = ("com/akashic/thepatcher/module/steady/", "dev/akashic/steady/mixins/")
+PACKAGES = ("com/akashic/thepatcher/module/steady/", "com/akashic/thepatcher/module/threads/", "dev/akashic/steady/mixins/")
 REPLACED = ("com/akashic/thepatcher/module/dimensionswitch/ChunkPacing.class",
             "com/akashic/thepatcher/module/worldentry/WorldEntryWarmup.class",
             "dev/akashic/dimensionswitch/mixins/MixinNetworkManagerPacing.class")
