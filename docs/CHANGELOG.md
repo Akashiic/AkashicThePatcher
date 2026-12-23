@@ -1,6 +1,6 @@
 # Changelog
 
-All 72 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 73 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,17 @@ All 72 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.70 - ShorterStalls - 2026-12-23
+*Replaces beta.69 in the client.* SHA-256 `66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652` - 759944 B - 362 entries.
+* **Base:** beta.69. 4 entries change, 15 are added, the other 343 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the loading plugin; the classes of `module/stalls` are new.
+* **Problem:** a player's recording in a heavy base had one freeze of 2.7 s, when ChromatiCraft worked out the elements of an item by going through every recipe of the pack for each ingredient, and many small ones, when a sound played for the first time and the game itself decoded its file. Beta.68 says that the sound thread reads those files; the queue run that Dynamic Surroundings does after each sound brought it back to the game's thread.
+* **Change:** a new sound is decoded by the thread of the sound library without its lock, and only its own commands wait. Recipes are sorted by what they make, for a second at a time. The field lookups of IndustrialCraft 2 and the nearest pylons of ChromatiCraft's HUD are kept, and idle ender pillars of Extra Utilities do not search on the client.
+* **Kill-switch:** `-Dakashic.stalls.disable=true` (all), or one for each change.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, and `ShorterStallsGate`: the real sound library with a slow codec, and the same answers as the original for recipes, fields, pylons and pillars.
+* **Live status:** in the cloud (TEOF 7.6, OpenJDK 21, single-player, no graphics card), on and off inside one game: 200 new sounds made the game wait 2.0 to 2.2 s before and 0.04 to 0.05 s after, with as many of them playing; the elements of 1,000 items took 3.5 to 3.8 s before and 0.2 to 0.5 s after. Not tried on Windows, with a real sound card or in the base where it was recorded.
+
 ## 1.1.0-beta.69 - RestoredFaces - 2026-12-23
-*Replaces beta.68 in the client.* SHA-256 `ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e` - 736603 B - 347 entries.
+*Superseded by beta.70.* SHA-256 `ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e` - 736603 B - 347 entries.
 * **Base:** beta.68. 11 entries change, 5 are added, the other 331 are byte-identical: the manifest, `mcmod.info`, the mod class (version), the loading plugin, `RendererBatches`, `PipeContents` and three classes of the debugger; `DrawStates` and `DrawStateTransformer` are new.
 * **Problem:** with beta.68, looking away from Mekanism cables in a full base left the game inside out: solid blocks vanished, the hand was seen from the inside, and the hotbar, the texts and the map were gone. Angelica saves the OpenGL state once for its queued model parts and once for its queued meshes, and closed the two in the wrong order, so the side of the faces that a cable hides stayed hidden for everything. It takes both changes of beta.68, `RendererBatches` and `PipeContents`, to show.
 * **Change:** each group closes its save when its opaque part is done. Below that, the side is put back after each creature or block that changes it and at the start of each frame, and the log names who left it. The debugger asks the graphics card for the time every 20 s, not on every frame, shows its own cost, gives the time in shared events to the mod they call, and says when Java was still compiling.

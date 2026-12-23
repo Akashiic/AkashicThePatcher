@@ -1,0 +1,54 @@
+{
+  "version": "1.1.0-beta.70",
+  "base": {
+    "path": "releases/v1.1.0-beta.69-RestoredFaces/!Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces.jar",
+    "sha256": "ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls.jar",
+    "sha256": "66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652",
+    "bytes": 759944,
+    "entries": 362,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/stalls/FieldLookups$1.class",
+    "com/akashic/thepatcher/module/stalls/FieldLookups.class",
+    "com/akashic/thepatcher/module/stalls/NearestPylons$Answer.class",
+    "com/akashic/thepatcher/module/stalls/NearestPylons.class",
+    "com/akashic/thepatcher/module/stalls/PillarScans.class",
+    "com/akashic/thepatcher/module/stalls/RecipeIndex$Entry.class",
+    "com/akashic/thepatcher/module/stalls/RecipeIndex$Made.class",
+    "com/akashic/thepatcher/module/stalls/RecipeIndex$Sorted.class",
+    "com/akashic/thepatcher/module/stalls/RecipeIndex.class",
+    "com/akashic/thepatcher/module/stalls/SoundOpens$Decoded.class",
+    "com/akashic/thepatcher/module/stalls/SoundOpens.class",
+    "com/akashic/thepatcher/module/stalls/StallTransformer$Editor$Calls.class",
+    "com/akashic/thepatcher/module/stalls/StallTransformer$Editor$Head.class",
+    "com/akashic/thepatcher/module/stalls/StallTransformer$Editor.class",
+    "com/akashic/thepatcher/module/stalls/StallTransformer.class"
+  ],
+  "removed": [],
+  "inherited_identical": 343,
+  "kill_switches": [
+    "-Dakashic.stalls.disable=true",
+    "-Dakashic.soundOpens.disable=true",
+    "-Dakashic.recipeIndex.disable=true",
+    "-Dakashic.fieldLookups.disable=true",
+    "-Dakashic.nearestPylons.disable=true",
+    "-Dakashic.pillarScans.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java8_gate": "PASS",
+    "java21_gate": "PASS"
+  },
+  "live_test": "in the cloud (TEOF 7.6, OpenJDK 21, single-player, no graphics card), on and off inside one game: 200 new sounds made the game wait 2.0 to 2.2 s before and 0.04 to 0.05 s after, with as many of them playing; the elements of 1,000 items took 3.5 to 3.8 s before and 0.2 to 0.5 s after. Not tried on Windows, with a real sound card or in the base where it was recorded."
+}
