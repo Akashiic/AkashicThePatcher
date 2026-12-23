@@ -20,10 +20,10 @@ import noppes.npcs.CustomNpcs;
 import noppes.npcs.controllers.ScriptController;
 
 /**
- * "Does this block see the sky?" and "how bright is it here?", without an event for each block.
+ * "Does this block see the sky?", "how bright is it here?" and "this block changed", without an event for each block.
  *
  * DragonAPI turns those questions of the game into Forge events, posted for every block that light, rain, plants, creatures, the sea
- * and the maps look at. In the pack two mods hear them: ChromatiCraft, for its blocks of false sky, and CustomNPC+, which hears every
+ * and the maps look at, and for each block that changes or gets another light, thousands per tick where new land is made. In the pack two mods hear them: ChromatiCraft, for its blocks of false sky, and CustomNPC+, which hears every
  * event of the game to hand it to the scripts of the world, and does nothing while there are none. As long as nobody else listens,
  * ChromatiCraft is asked directly and no event is made. Forge makes another array of listeners when somebody registers, so a new one
  * is seen on the next question, and then the event is posted as before.
@@ -49,6 +49,10 @@ public final class EventQuestions {
 
     private static final class Mixed {
         static final Ear EAR = new Ear("Client.LightVisualBrightnessEvent$LightMixedBrightnessEvent");
+    }
+
+    private static final class Blocks {
+        static final Ear EAR = new Ear("BlockUpdateEvent");
     }
 
     private static final class Audience {
@@ -147,5 +151,10 @@ public final class EventQuestions {
 
     public static boolean mixed() {
         return Mixed.EAR.silent();
+    }
+
+    /** If nobody wants to know that a block changed. */
+    public static boolean blocks() {
+        return Blocks.EAR.silent();
     }
 }

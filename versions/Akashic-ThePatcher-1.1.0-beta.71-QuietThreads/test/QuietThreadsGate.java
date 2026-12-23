@@ -2,8 +2,10 @@ import Reika.ChromatiCraft.Block.BlockFakeSky;
 import Reika.ChromatiCraft.ChromaticEventManager;
 import Reika.ChromatiCraft.Registry.Chromabilities;
 import Reika.ChromatiCraft.TileEntity.Acquisition.TileEntityTeleportationPump;
+import Reika.DragonAPI.Extras.WorldAccessHooks;
 import Reika.DragonAPI.Instantiable.Data.Immutable.DecimalPosition;
 import Reika.DragonAPI.Instantiable.Effects.TruncatedCube;
+import Reika.DragonAPI.Instantiable.Event.BlockUpdateEvent;
 import Reika.DragonAPI.Instantiable.Event.CanSeeSkyEvent;
 import Reika.DragonAPI.Instantiable.Event.Client.LightVisualBrightnessEvent;
 import Reika.DragonAPI.Libraries.World.ReikaWorldHelper;
@@ -78,7 +80,7 @@ public final class QuietThreadsGate {
         try {
             final Class<?> gate = Class.forName(QuietThreadsGate.class.getName(), true, Launch.classLoader);
             // With arguments, only those tests.
-            for (String test : args.length > 0 ? args : new String[] {"shapes", "pictures", "notes", "skills", "textures", "sky", "light", "cubes", "names", "pumps", "tickers"}) {
+            for (String test : args.length > 0 ? args : new String[] {"shapes", "pictures", "notes", "skills", "textures", "sky", "light", "blocks", "cubes", "names", "pumps", "tickers"}) {
                 gate.getMethod(test).invoke(null);
                 System.out.println(test + " PASS");
             }
@@ -102,7 +104,8 @@ public final class QuietThreadsGate {
             "net.minecraft.client.renderer.texture.TextureUtil", "journeymap.common.chunk.JMChunkCache", "am2.spell.SkillTreeManager",
             "Reika.ChromatiCraft.TileEntity.Acquisition.TileEntityTeleportationPump",
             "Reika.DragonAPI.Instantiable.Event.CanSeeSkyEvent", "Reika.ChromatiCraft.Block.BlockFakeSky$SkyCache",
-            "Reika.DragonAPI.Instantiable.Event.Client.LightVisualBrightnessEvent", "Reika.DragonAPI.Instantiable.Effects.TruncatedCube",
+            "Reika.DragonAPI.Instantiable.Event.Client.LightVisualBrightnessEvent", "Reika.DragonAPI.Extras.WorldAccessHooks",
+            "Reika.DragonAPI.Instantiable.Effects.TruncatedCube",
             "Reika.ChromatiCraft.Registry.Chromabilities", "net.tclproject.mysteriumlib.asm.fixes.MysteriumPatchesFixesMagicka",
             "journeymap.client.cartography.color.ColorManager", "journeymap.client.model.block.BlockMD$BlockMDCacheKey",
             "dev.ftb.mods.ftbchunks.client.map.BlockKeys",
@@ -210,6 +213,37 @@ public final class QuietThreadsGate {
         LightVisualBrightnessEvent.LightMixedBrightnessEvent.LISTENERS.add(3,
             event -> ((LightVisualBrightnessEvent.LightMixedBrightnessEvent) event).value += 5);
         lights(world, 2, true, "somebody changes it");
+    }
+
+    /** A block that changes is only told to somebody who wants to know. */
+    public static void blocks() {
+        final WorldAccessHooks hooks = new WorldAccessHooks(new World());
+        hooks.func_147586_a(0, 0, 0);
+        BlockUpdateEvent.LISTENERS.add(3, EventPriority.NORMAL, new ScriptForgeEventHandler());
+        CustomNpcs.server = null;
+        changes(hooks, 0, "a player on a server");
+        scripts(false);
+        changes(hooks, 0, "no script");
+        scripts(true);
+        final int heard = ScriptForgeEventHandler.heard;
+        changes(hooks, 2000, "a script");
+        check(ScriptForgeEventHandler.heard - heard == 2000, "the script hears each one");
+        scripts(false);
+        final List<String> told = new ArrayList<>();
+        BlockUpdateEvent.LISTENERS.add(3, event -> told.add(((BlockUpdateEvent) event).what));
+        changes(hooks, 2000, "somebody wants to know");
+        check(told.size() == 2000 && told.get(0).equals("0 1 2 false") && told.get(1).equals("0 1 2 true"), "and is told all of it");
+        BlockUpdateEvent.LISTENERS.removeLast(3);
+        changes(hooks, 0, "until it leaves");
+    }
+
+    private static void changes(WorldAccessHooks hooks, int events, String when) {
+        final int made = Event.made;
+        for (int n = 0; n < 1000; n++) {
+            hooks.func_147586_a(n, 1, 2);
+            hooks.func_147588_b(n, 1, 2);
+        }
+        check(Event.made - made == events, when + ": events made " + (Event.made - made));
     }
 
     private static void lights(World world, int events, boolean more, String when) {
