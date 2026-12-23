@@ -83,6 +83,7 @@ beta.20's profiler Mixin crashed ("`LoadController` loaded too early") and was r
 * **beta.66 "FrameRate"** (2026-12-22). The frame rate was low on Java 21 and Angelica's culling was suspected. A profile showed the client thread at its limit, with the time spread over the sea, particles, texture animation and entities behind walls. Lesson: check each hidden object against the real depth buffer; a culling test that only counts frames would not have shown its mistakes.
 * **beta.67 "DimensionSwitch"** (2026-12-23). Changing dimension froze the game. The time was not in the switch itself but in work around it, repeated by eight mods for every chunk, file or picture. Lesson: measure the return as well as the first visit; the first one hides behind terrain generation.
 * **beta.68 "FrameCost"** (2026-12-23). With the big costs gone, what was left was small work repeated thousands of times. A debugger that samples the client thread and names the mod behind each drop found it. Lesson: turn each change on and off inside one game, in alternating slices; two separate games differ by more than most changes gain.
+* **beta.69 "RestoredFaces"** (2026-12-23). The first defect of beta.68 that a player saw: everything inside out after looking up in a full base. Each half was right alone, and the pictures had compared each change with the machine in view. Lesson: look away too, and ask OpenGL for its state after each stage of the frame, not only for the picture.
 
 ## What the history teaches a new maintainer
 

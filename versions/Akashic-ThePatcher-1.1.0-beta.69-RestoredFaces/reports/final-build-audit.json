@@ -1,0 +1,46 @@
+{
+  "version": "1.1.0-beta.69",
+  "base": {
+    "path": "releases/v1.1.0-beta.68-FrameCost/!Akashic-ThePatcher-1.1.0-beta.68-FrameCost.jar",
+    "sha256": "b373f3ec1d43a9c13410eeb5f491a1d352c65226bf93d2dfb2e1b9affcf56615"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces.jar",
+    "sha256": "ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e",
+    "bytes": 736603,
+    "entries": 347,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "com/akashic/thepatcher/module/framecost/PipeContents.class",
+    "com/akashic/thepatcher/module/framecost/RendererBatches.class",
+    "com/akashic/thepatcher/module/profiler/GpuDelay.class",
+    "com/akashic/thepatcher/module/profiler/Owners.class",
+    "com/akashic/thepatcher/module/profiler/Report$1.class",
+    "com/akashic/thepatcher/module/profiler/Report$2.class",
+    "com/akashic/thepatcher/module/profiler/Report.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/framecost/DrawStateTransformer$Editor$1.class",
+    "com/akashic/thepatcher/module/framecost/DrawStateTransformer$Editor$2.class",
+    "com/akashic/thepatcher/module/framecost/DrawStateTransformer$Editor.class",
+    "com/akashic/thepatcher/module/framecost/DrawStateTransformer.class",
+    "com/akashic/thepatcher/module/framecost/DrawStates.class"
+  ],
+  "removed": [],
+  "inherited_identical": 331,
+  "kill_switches": [
+    "-Dakashic.drawStates.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java8_gate": "PASS",
+    "java21_gate": "PASS"
+  },
+  "live_test": "the defect was reproduced in the cloud (TEOF 7.6, OpenJDK 21, single-player, no graphics card) with 50 kinds of machine, cables and pipes: 247 wrong readings of the OpenGL state in each of 4 passes with beta.68, none in 4 passes with beta.69, two of them without the net, and none with another 300 kinds of machine. Not tried on Windows, on a real graphics card, with a shader pack or in the base where it was seen."
+}
