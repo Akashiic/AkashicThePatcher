@@ -1,0 +1,19 @@
+{
+    "required": false,
+    "minVersion": "0.8.3-GTNH",
+    "target": "@env(DEFAULT)",
+    "compatibilityLevel": "JAVA_8",
+    "mixinPriority": 1500,
+    "plugin": "com.akashic.thepatcher.module.dimensionswitch.ChunkSweepPlugin",
+    "package": "dev.akashic.dimensionswitch.mixins",
+    "mixins": [
+        "MixinCommandTimeFlag"
+    ],
+    "client": [
+        "MixinChunkHeightMap",
+        "MixinChunkProviderClientForget",
+        "MixinExtendedBlockStorageCount",
+        "MixinMinecraftSwitch",
+        "MixinNetworkManagerPacing"
+    ]
+}

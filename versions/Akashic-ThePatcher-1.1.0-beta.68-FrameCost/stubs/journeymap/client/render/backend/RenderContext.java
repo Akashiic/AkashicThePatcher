@@ -1,0 +1,1 @@
+package journeymap.client.render.backend; public interface RenderContext { void pushPose(); void popPose(); void translate(double x, double y, double z); LayerSink layer(DrawLayer layer); void flushLayers(); }

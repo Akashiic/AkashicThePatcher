@@ -43,6 +43,32 @@ Source coverage of the beta.34 jar: 30 of 104 top-level classes have sources on 
 | `akashic.occlusionCulling.blockEntities.disable` [false] | the same, block entities only | beta.66 |
 | `akashic.lazyTextureAnimation.disable` [false] | count the frames of every animated sprite each tick, drawn or not | beta.66 |
 | `akashic.particleMove.disable` [false] | full collision search for every particle | beta.66 |
+| `akashic.dimensionSwitch.disable` [false] | all the changes of beta.67 to the dimension switch off | beta.67 |
+| `akashic.chunkSweep.disable` [false] | count the blocks and heights of an arriving chunk block by block again | beta.67 |
+| `akashic.chunkPacing.disable` [false] | apply all the chunks that piled up during a switch in one frame | beta.67 |
+| `akashic.loadingScreenCache.disable` [false] | decode the images of the loading screen on every switch | beta.67 |
+| `akashic.distantTerrainLimit.disable` [false] | Mirai builds distant terrain with all its threads right after a switch | beta.67 |
+| `akashic.mapWrites.disable` [false] | FTB Chunks: the game thread waits for its turn to write a map file | beta.67 |
+| `akashic.mapSettings.disable` [false] | JourneyMap reads its settings files again on every switch | beta.67 |
+| `akashic.fastImageRead.disable` [false] | Akashic Leveza reads big textures pixel by pixel | beta.67 |
+| `akashic.oldWorlds.disable` [false] | keep the chunks of the client worlds left behind | beta.67 |
+| `akashic.timeCommandCheck.disable` [false] | Galacticraft walks the call stack to see whether `/time` set the time | beta.67 |
+| `akashic.frameCost.disable` [false] | all the class edits of beta.68 off (`akashic.frameCost.skip` takes a list of simple class names) | beta.68 |
+| `akashic.eventLanes.disable` [false] | post Forge events through the shared loop again | beta.68 |
+| `akashic.minimapBatch.disable` [false] | JourneyMap: three draws per creature on the minimap | beta.68 |
+| `akashic.modelParts.disable` [false] | Forge OBJ models: send the vertices of `renderPart` and `renderOnly` on every frame | beta.68 |
+| `akashic.mirrorFrame.disable` [false] | Witching Gadgets: draw the frame of the mirror cube by cube | beta.68 |
+| `akashic.lightMarks.disable` [false] | ArchaicFix: ask for a section again for every block whose light changed | beta.68 |
+| `akashic.magnetScan.disable` [false] | Industrial Upgrade: a magnet looks for another one position by position | beta.68 |
+| `akashic.rendererBatches.disable` [false] | DragonAPI: call the renderers outside the batches of Angelica | beta.68 |
+| `akashic.textureNames.disable` [false] | DragonAPI: bind its textures without telling Angelica which one | beta.68 |
+| `akashic.pipeContents.disable` [false] | Mekanism: put the contents of each cable and pipe together again on every frame | beta.68 |
+| `akashic.cubeFaces.disable` [false] | ChromatiCraft: draw the small cubes of the altars face by face | beta.68 |
+| `akashic.herdChecks.disable` [false] | Fossils: every dinosaur searches for plants and for its kind on every tick | beta.68 |
+| `akashic.soundReads.disable` [false] | Dynamic Surroundings: read the file of a sound on the game thread | beta.68 |
+| `akashic.vertexWriters.disable` [false] | GTNHLib: copy each vertex attribute through an interface call | beta.68 |
+| `akashic.threadPriorities.disable` [false] | leave the priorities of the game threads as they are | beta.68 |
+| `akashic.profiler.disable` [false] | no `/depurador` command | beta.68 |
 | `akashic.angelicaShaderPackFolders.disable` [false] | Angelica: stop stripping the trailing `/` of `world0/` folder names in `.zip` shader packs (Java 8) | beta.42 |
 | `akashic.hologramFastPath.disable` [false] | HolographicDisplays-style holograms: stop freezing the carriers (horse/item/slime on a wither skull) and drawing their text in one pass | beta.43 |
 | `akashic.hologramFastPath.range` [unset] | hologram text range in blocks measured from the line (unset: the vanilla 1.7 rule, viewer within 64 blocks of the horse) | beta.43 |

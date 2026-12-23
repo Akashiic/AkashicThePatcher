@@ -1,0 +1,76 @@
+{
+  "version": "1.1.0-beta.67",
+  "base": {
+    "path": "releases/v1.1.0-beta.66-FrameRate/!Akashic-ThePatcher-1.1.0-beta.66-FrameRate.jar",
+    "sha256": "fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.67-DimensionSwitch.jar",
+    "sha256": "7c7669441abbb4267e1dd2a028f165efeb9d8698aa58591437c0a952f31f92ad",
+    "bytes": 621270,
+    "entries": 286,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/module/startupspeed/StartupWaitTransformer.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/dimensionswitch/ChunkPacing.class",
+    "com/akashic/thepatcher/module/dimensionswitch/ChunkSweep$Ids.class",
+    "com/akashic/thepatcher/module/dimensionswitch/ChunkSweep.class",
+    "com/akashic/thepatcher/module/dimensionswitch/ChunkSweepPlugin.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitch.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer$Editor$1.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer$Editor$2.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer$Editor$3.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer$Editor$4.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer$Editor$5.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer$Editor$6.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer$Editor.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DimensionSwitchTransformer.class",
+    "com/akashic/thepatcher/module/dimensionswitch/DistantTerrain.class",
+    "com/akashic/thepatcher/module/dimensionswitch/ImagePixels.class",
+    "com/akashic/thepatcher/module/dimensionswitch/MapSettings$1.class",
+    "com/akashic/thepatcher/module/dimensionswitch/MapSettings$2.class",
+    "com/akashic/thepatcher/module/dimensionswitch/MapSettings.class",
+    "com/akashic/thepatcher/module/dimensionswitch/MapWrites$1.class",
+    "com/akashic/thepatcher/module/dimensionswitch/MapWrites$Turns.class",
+    "com/akashic/thepatcher/module/dimensionswitch/MapWrites.class",
+    "com/akashic/thepatcher/module/dimensionswitch/OldWorlds$ChunkStore.class",
+    "com/akashic/thepatcher/module/dimensionswitch/OldWorlds$Left.class",
+    "com/akashic/thepatcher/module/dimensionswitch/OldWorlds.class",
+    "com/akashic/thepatcher/module/dimensionswitch/TimeCommandCheck$1.class",
+    "com/akashic/thepatcher/module/dimensionswitch/TimeCommandCheck.class",
+    "dev/akashic/dimensionswitch/mixins/MixinChunkHeightMap.class",
+    "dev/akashic/dimensionswitch/mixins/MixinChunkProviderClientForget.class",
+    "dev/akashic/dimensionswitch/mixins/MixinCommandTimeFlag.class",
+    "dev/akashic/dimensionswitch/mixins/MixinExtendedBlockStorageCount.class",
+    "dev/akashic/dimensionswitch/mixins/MixinMinecraftSwitch.class",
+    "dev/akashic/dimensionswitch/mixins/MixinNetworkManagerPacing.class",
+    "mixins.akashicdimensionswitch.json"
+  ],
+  "removed": [],
+  "inherited_identical": 249,
+  "kill_switches": [
+    "-Dakashic.dimensionSwitch.disable=true",
+    "-Dakashic.chunkSweep.disable=true",
+    "-Dakashic.chunkPacing.disable=true",
+    "-Dakashic.loadingScreenCache.disable=true",
+    "-Dakashic.distantTerrainLimit.disable=true",
+    "-Dakashic.mapWrites.disable=true",
+    "-Dakashic.mapSettings.disable=true",
+    "-Dakashic.fastImageRead.disable=true",
+    "-Dakashic.oldWorlds.disable=true",
+    "-Dakashic.timeCommandCheck.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java8_gate": "PASS",
+    "java21_gate": "PASS"
+  },
+  "live_test": "played in the cloud (TEOF 7.6, OpenJDK 21, single-player, no graphics card): two games on and two off with 14 dimension switches each, average longest frame 793 to 340 ms and time in frames over 100 ms 2.9 to 1.8 s per switch. Not tried on Windows, on a real graphics card or on the real server."
+}
