@@ -122,6 +122,13 @@ public final class DimensionSwitchGate {
         if (client) {
             java.util.concurrent.Semaphore permits = (java.util.concurrent.Semaphore) loader.loadClass(edits[3][0]).getField("WRITE_PERMITS").get(null);
             check(permits.availablePermits() == 16, "map writes that can wait");
+            // Leaving a world with more regions than turns, while the thread that frees them is stuck: it ends anyway.
+            for (int region = 0; region < 18; region++) {
+                permits.acquire();
+            }
+            check(permits.availablePermits() == -2, "map writes over the limit");
+            permits.release(18);
+            check(permits.availablePermits() == 16, "map writes done");
         }
         if (client) images(loader.loadClass(edits[6][0]).getMethod("bind", java.awt.image.BufferedImage.class));
         System.out.println("TRANSFORMER PASS " + edits.length + " classes");

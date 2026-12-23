@@ -23,7 +23,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 VERSION_TOOL = HERE.parent / "Akashic-ThePatcher-1.1.0-beta.54-ChromaShadowGuard/tools/PatchThePatcherVersion.java"
 BASE_VERSION = "1.1.0-beta.67"
-BASE_SHA256 = "b1628141c5648b3f1b10cbca4887cfa0bef8cffe13bf8c6a8d81117d9aec97dd"
+BASE_SHA256 = "7c7669441abbb4267e1dd2a028f165efeb9d8698aa58591437c0a952f31f92ad"
 OUTPUT_VERSION = "1.1.0-beta.68"
 STAMP = (2026, 12, 23, 6, 0, 0)
 
