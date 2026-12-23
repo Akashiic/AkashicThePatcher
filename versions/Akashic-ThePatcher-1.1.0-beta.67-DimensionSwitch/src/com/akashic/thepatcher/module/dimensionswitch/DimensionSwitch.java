@@ -1,5 +1,7 @@
 package com.akashic.thepatcher.module.dimensionswitch;
 
+import net.minecraft.client.multiplayer.WorldClient;
+
 /** What the fixes of this package share: which thread is the game's, the current frame and when the world last changed. */
 public final class DimensionSwitch {
 
@@ -20,15 +22,22 @@ public final class DimensionSwitch {
     }
 
     /** Start of a frame, from Minecraft.runGameLoop. */
-    public static void frame() {
+    public static void frame(WorldClient current) {
         if (clientThread == null) {
             clientThread = Thread.currentThread();
         }
         frame++;
+        OldWorlds.frame(current);
     }
 
-    /** From Minecraft.loadWorld, with a world. */
-    public static void worldChanged() {
+    /** From Minecraft.loadWorld: either can be null. */
+    public static void worldChanged(WorldClient old, WorldClient world) {
+        if (old != null && old != world) {
+            OldWorlds.left(old);
+        }
+        if (world == null) {
+            return;
+        }
         changedAt = System.nanoTime();
         changed = true;
     }

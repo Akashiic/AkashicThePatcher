@@ -26,7 +26,7 @@ import org.objectweb.asm.Opcodes;
  *   FTB Chunks MapRegionData: see MapWrites.
  *   Mirai MiraiRuntimeGovernor: see DistantTerrain.
  *   Akashic Bellow DeepDataManager: see ChunkSweep.withTiles.
- *   Akashic Leveza ImageScaler: see ImagePixels.
+ *   DragonAPI ReikaTextureHelper: see ImagePixels.
  *
  * A class with another number of matches is left as it is.
  */
@@ -38,11 +38,14 @@ public final class DimensionSwitchTransformer implements IClassTransformer {
     static final String FTB_CHUNKS = "dev.ftb.mods.ftbchunks.client.map.MapRegionData";
     static final String MIRAI = "com.seibel.distanthorizons.core.util.threading.MiraiRuntimeGovernor";
     static final String BELLOW = "com.akashiic.bellow.storage.DeepDataManager";
-    static final String LEVEZA = "br.com.redeakashic.leveza.ImageScaler";
+    static final String DRAGON_API = "Reika.DragonAPI.Libraries.IO.ReikaTextureHelper";
     private static final String PKG = "com/akashic/thepatcher/module/dimensionswitch/";
     private static final String SECTION = "Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
+    private static final String IMAGE = "Ljava/awt/image/BufferedImage;";
     private static final String SEMAPHORE = "Ljava/util/concurrent/Semaphore;";
 
+    /** Every place that matches, at least one. */
+    private static final int ANY = -1;
     /** Class, then how many edits it takes. */
     private static final Map<String, Integer> EDITS = new HashMap<String, Integer>();
     static {
@@ -52,7 +55,7 @@ public final class DimensionSwitchTransformer implements IClassTransformer {
         EDITS.put(FTB_CHUNKS, 1);
         EDITS.put(MIRAI, 2);
         EDITS.put(BELLOW, 1);
-        EDITS.put(LEVEZA, 2);
+        EDITS.put(DRAGON_API, ANY);
     }
 
     /** Called by StartupWaitTransformer.register. */
@@ -75,9 +78,9 @@ public final class DimensionSwitchTransformer implements IClassTransformer {
             final ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
             final Editor editor = new Editor(writer, transformedName);
             reader.accept(editor, 0);
-            if (editor.edits != expected) {
+            if (expected == ANY ? editor.edits == 0 : editor.edits != expected) {
                 BundleLog.info("Dimension switch fix not applied to " + transformedName + ": unexpected shape ("
-                    + editor.edits + " of " + expected + ").");
+                    + editor.edits + " places).");
                 return bytes;
             }
             BundleLog.info("Dimension switch fix applied: " + transformedName + ".");
@@ -133,17 +136,17 @@ public final class DimensionSwitchTransformer implements IClassTransformer {
                     }
                 };
             }
-            if (LEVEZA.equals(target)) {
+            if (DRAGON_API.equals(target)) {
                 return new MethodVisitor(Opcodes.ASM5, out) {
                     @Override
                     public void visitMethodInsn(int opcode, String owner, String called, String type, boolean onInterface) {
-                        if ("java/awt/image/BufferedImage".equals(owner) && "getRGB".equals(called) && "(IIII[III)[I".equals(type)) {
+                        // The picture is the last argument, so it is on top of the stack. Leveza works inside the called method.
+                        if ("Reika/DragonAPI/IO/ReikaTextureBinder".equals(owner) && "allocateAndSetupTexture".equals(called)
+                            && ("(" + IMAGE + ")I").equals(type)) {
                             edits++;
-                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PKG + "ImagePixels", "read",
-                                "(Ljava/awt/image/BufferedImage;IIII[III)[I", false);
-                        } else {
-                            super.visitMethodInsn(opcode, owner, called, type, onInterface);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PKG + "ImagePixels", "fast", "(" + IMAGE + ")" + IMAGE, false);
                         }
+                        super.visitMethodInsn(opcode, owner, called, type, onInterface);
                     }
                 };
             }

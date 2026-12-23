@@ -9,21 +9,32 @@ import java.awt.image.PixelInterleavedSampleModel;
 import java.awt.image.WritableRaster;
 
 /**
- * BufferedImage.getRGB for a block of pixels, with the same result. Java converts each pixel through its color model,
- * about 60 ns each for the PNG files that ImageIO reads. Akashic Leveza reads whole textures this way to reduce them the
- * first time they are drawn, so the 4096x4096 clouds of ChromatiCraft's dimension froze the game for over a second.
- * Pictures with 8 bits per channel, or 256 colors, are read straight from their bytes; the others as before.
+ * A picture whose blocks of pixels are read straight from its bytes, with the same result. Java converts each pixel
+ * through its color model, about 25 to 60 ns each for the PNG files that ImageIO reads. Akashic Leveza (to reduce it) and
+ * DragonAPI (to upload it) read whole textures this way the first time that they are drawn, so the 4096x4096 clouds of
+ * ChromatiCraft's dimension froze the game for over a second. It shares the bytes and colors of the original. Only
+ * pictures with 8 bits per channel, or 256 colors, are read this way.
  */
-public final class ImagePixels {
+public final class ImagePixels extends BufferedImage {
 
     static final boolean ENABLED = DimensionSwitch.enabled("fastImageRead");
 
-    private ImagePixels() {}
+    private ImagePixels(BufferedImage image) {
+        super(image.getColorModel(), image.getRaster(), image.isAlphaPremultiplied(), null);
+    }
 
-    /** Same arguments as BufferedImage.getRGB. */
-    public static int[] read(BufferedImage image, int x, int y, int width, int height, int[] to, int offset, int scan) {
-        return ENABLED && to != null && direct(image, x, y, width, height, to, offset, scan) ? to
-            : image.getRGB(x, y, width, height, to, offset, scan);
+    /** From ReikaTextureHelper, on its way to be reduced and uploaded. */
+    public static BufferedImage fast(BufferedImage image) {
+        // ImageIO's pictures only: another class, or one that is a part of a bigger picture, stays as it is.
+        return ENABLED && image != null && image.getClass() == BufferedImage.class && image.getRaster().getParent() == null
+            ? new ImagePixels(image) : image;
+    }
+
+    @Override
+    public int[] getRGB(int x, int y, int width, int height, int[] to, int offset, int scan) {
+        final int[] pixels = to == null ? new int[offset + height * scan] : to;
+        return direct(this, x, y, width, height, pixels, offset, scan) ? pixels
+            : super.getRGB(x, y, width, height, to, offset, scan);
     }
 
     static boolean direct(BufferedImage image, int x, int y, int width, int height, int[] to, int offset, int scan) {
