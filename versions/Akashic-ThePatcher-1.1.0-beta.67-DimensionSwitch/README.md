@@ -34,3 +34,31 @@ bash versions/Akashic-ThePatcher-1.1.0-beta.67-DimensionSwitch/test/check.sh \
 
 * Deterministic double build. Exact delta against beta.66: the manifest, `mcmod.info`, the mod class (version) and `StartupWaitTransformer` (registers the new transformer) change; the Mixin config and its classes are added.
 * `DimensionSwitchGate`, `-Xverify:all`, Java 8 and 21, client and server: Mixin applies every mixin to the real 1.7.10 classes. The transformer edits classes with the names and shapes of the seven it targets (`test/fixtures`), they load and run, and a class of another shape comes back untouched. The fast image read equals `BufferedImage.getRGB` for 21 kinds of picture (and, outside the gate, for the 94 big textures of ChromatiCraft, in 0.34 s instead of 2.4 s).
+
+## Live test (cloud)
+
+TEOF 7.6, OpenJDK 21, Xvfb + llvmpipe, 4 cores, single-player, terrain already generated. Four whole games with the same jar, alternating all fixes on and off, 14 switches in each; every number is the mean of two games.
+
+| Mean of 14 switches | Off | On |
+| --- | --- | --- |
+| Longest frame | 793 ms | 340 ms |
+| Time in frames over 100 ms | 2.9 s | 1.8 s |
+| Client thread, per frame | 22.4 ms | 20.5 ms |
+| FPS at the end of the 10 to 14 s after the switch | 37 | 40 |
+
+| Longest frame, both games | Off | On |
+| --- | --- | --- |
+| Overworld to Nether, first visit | 1321 / 2754 ms | 468 / 564 ms |
+| to Twilight Forest, first visit | 648 / 747 ms | 314 / 226 ms |
+| to the Moon, first visit | 970 / 857 ms | 451 / 375 ms |
+| to ChromatiCraft, first visit | 1446 / 1617 ms | 1367 / 1202 ms |
+| to the Nether, second visit | 938 / 946 ms | 235 / 187 ms |
+| to the Moon, second visit | 245 / 351 ms | 437 / 351 ms |
+
+* The second visit to the Moon did not improve, and the FPS after the switch differs little between the two (some places up, some down): the gain is in the freeze.
+* What is left on the first visit to ChromatiCraft is decoding and reducing one 4096x4096 picture, once per game.
+* Results equal to the original loops in 289 chunks of each of five dimensions (block counts, tile entities, heights).
+* After 13 switches, the old worlds that mods still hold have 0 to 2 chunks each instead of 289.
+* 327 FTB Chunks map files saved with the fixes on, none broken.
+* Not tested: Windows, a real GPU, a real server (chunks arrive over the network there), shaders.
+* `/time set` fails in this pack with or without the fixes: Hodgepodge's `fixTimeCommandWithGC` calls `WorldProviderSpace.setWorldTimeCommand`, which the pack's Galacticraft does not have.
