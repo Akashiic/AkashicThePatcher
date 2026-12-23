@@ -1,0 +1,406 @@
+import Reika.DragonAPI.Libraries.World.ReikaWorldHelper;
+import com.akashic.thepatcher.module.steady.FrameBudget;
+import com.akashic.thepatcher.module.steady.MapPictures;
+import com.akashic.thepatcher.module.steady.ShaderVariants;
+import com.akashic.thepatcher.module.steady.SteadyTransformer;
+import com.akashic.thepatcher.module.steady.Sweep;
+import com.akashic.thepatcher.module.steady.TickPacing;
+import dev.rndmorris.salisarcana.notifications.Updater;
+import forestry.apiculture.render.ParticleRenderer;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.net.URL;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Random;
+import kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement;
+import journeymap.client.texture.RegionTexture;
+import net.minecraft.launchwrapper.Launch;
+import net.minecraft.launchwrapper.LaunchClassLoader;
+import net.p455w0rd.wirelesscraftingterminal.handlers.VersionCheckHandler;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/** The rules that decide what waits, against a clock that the gate moves, and the edited loops of the mods against the plain ones. */
+public final class SteadyFramesGate {
+
+    private static final long MS = 1000000L;
+
+    public static void main(String[] args) throws Exception {
+        final List<URL> path = new ArrayList<>();
+        for (String entry : System.getProperty("java.class.path").split(File.pathSeparator)) path.add(new File(entry).toURI().toURL());
+        Launch.classLoader = new LaunchClassLoader(path.toArray(new URL[0]));
+        Launch.blackboard = new HashMap<>();
+        Launch.classLoader.registerTransformer(SteadyTransformer.class.getName());
+        Thread.currentThread().setContextClassLoader(Launch.classLoader);
+        try {
+            final Class<?> gate = Class.forName(SteadyFramesGate.class.getName(), true, Launch.classLoader);
+            for (String test : new String[] {"shapes", "targets", "ticks", "budget", "sweep", "particles", "pictures", "variants", "versions", "noise"}) {
+                gate.getMethod(test).invoke(null);
+                System.out.println(test + " PASS");
+            }
+            System.out.println("STEADY_FRAMES_GATE PASS java " + System.getProperty("java.version"));
+        } catch (InvocationTargetException e) {
+            e.getCause().printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+
+    private static byte[] bytes(String name) throws Exception {
+        try (InputStream in = Launch.classLoader.getResourceAsStream(name + ".class")) {
+            final java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+            for (int one; (one = in.read()) >= 0;) all.write(one);
+            return all.toByteArray();
+        }
+    }
+
+    public static void shapes() throws Exception {
+        final SteadyTransformer transformer = new SteadyTransformer();
+        final byte[] other = bytes("net/minecraft/util/Timer");
+        for (String name : new String[] {"Reika.DragonAPI.Instantiable.Rendering.ParticleEngine$ParticleList",
+            "forestry.apiculture.render.ParticleRenderer", "ic2.core.util.ParticleRenderer", "am2.particles.ParticleRenderer",
+            "journeymap.client.texture.RegionTexture", "com.gtnewhorizons.angelica.glsm.ffp.ShaderCache",
+            "net.minecraft.client.renderer.texture.SimpleTexture", "dev.rndmorris.salisarcana.notifications.Updater",
+            "net.p455w0rd.wirelesscraftingterminal.handlers.VersionCheckHandler", "Reika.DragonAPI.Libraries.World.ReikaWorldHelper",
+            "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement",
+            "some.other.Type"}) {
+            check(transformer.transform(name, name, other) == other, "another shape comes back untouched: " + name);
+        }
+        for (String name : new String[] {"com.gtnewhorizons.angelica.glsm.ffp.ShaderCache", "net.minecraft.client.renderer.texture.SimpleTexture"}) {
+            final byte[] real = bytes(name.replace('.', '/'));
+            check(transformer.transform(name, name, real) != real, "edits " + name);
+        }
+        // Java checks the edited method.
+        check(Class.forName("net.minecraft.client.renderer.texture.SimpleTexture").getDeclaredMethods().length > 0, "loads");
+    }
+
+    /** The places that the mixins name, in the game itself: each exactly once. */
+    public static void targets() throws Exception {
+        final ClassNode game = new ClassNode();
+        new ClassReader(bytes("net/minecraft/client/Minecraft")).accept(game, 0);
+        int loops = 0, tasks = 0, heads = 0;
+        for (MethodNode method : game.methods) {
+            if (method.name.equals("func_71411_J")) heads++;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (method.name.equals("func_71411_J") && insn instanceof FieldInsnNode && ((FieldInsnNode) insn).name.equals("field_74280_b")) loops++;
+                if (method.name.equals("func_71407_l") && insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.equals("java/util/Queue")
+                    && ((MethodInsnNode) insn).name.equals("isEmpty")) tasks++;
+            }
+        }
+        check(heads == 1 && loops == 1 && tasks == 1, "one loop over ticks and one over tasks: " + loops + " " + tasks);
+    }
+
+    // Ticks
+
+    /** The game: a clock that owes a tick every 50 ms and forgets what is more than 10 late, and one loop per frame. */
+    private static final class Game {
+        final Method limit;
+        long now = 1000 * MS;
+        double partial;
+        long lastFrame = now;
+        int owed, ran, mostInFrame, frames;
+        long longest;
+        double tick, draw;
+
+        Game() throws Exception {
+            limit = TickPacing.class.getDeclaredMethod("limit", int.class, long.class);
+            limit.setAccessible(true);
+            final Method off = TickPacing.class.getDeclaredMethod("off", int.class);
+            off.setAccessible(true);
+            off.invoke(null, 0);
+        }
+
+        void frame(double extra) throws Exception {
+            final long began = now;
+            partial += (now - lastFrame) / 50e6;
+            lastFrame = now;
+            int elapsed = (int) partial;
+            partial -= elapsed;
+            if (elapsed > 10) elapsed = 10;
+            owed += elapsed;
+            TickPacing.frame();
+            int count = 0;
+            for (int i = 0; i < (Integer) limit.invoke(null, elapsed, now); i++) {
+                now += (long) (tick * MS);
+                count++;
+            }
+            ran += count;
+            mostInFrame = Math.max(mostInFrame, count);
+            now += (long) ((draw + extra) * MS);
+            frames++;
+            longest = Math.max(longest, now - began);
+        }
+
+        void frames(double seconds) throws Exception {
+            for (long end = now + (long) (seconds * 1000 * MS); now < end;) frame(0);
+        }
+
+        void reset() {
+            owed = ran = mostInFrame = frames = 0;
+            longest = 0;
+        }
+    }
+
+    public static void ticks() throws Exception {
+        // Normal play: every tick runs in the frame in which it is due.
+        final Game normal = new Game();
+        normal.tick = 10;
+        normal.draw = 8;
+        normal.frames(5);
+        check(normal.ran == normal.owed && normal.ran >= 99, "20 ticks per second: " + normal.ran + " of " + normal.owed);
+
+        // A freeze of half a second: the late ticks all run, spread over frames.
+        normal.reset();
+        normal.frame(500);
+        normal.reset();
+        normal.frames(2);
+        check(normal.longest < 45 * MS, "no long frame after a freeze: " + normal.longest / MS);
+        check(normal.mostInFrame <= 2, "few ticks per frame: " + normal.mostInFrame);
+        check(normal.ran == normal.owed && normal.ran >= 48, "no tick lost: " + normal.ran + " of " + normal.owed);
+
+        // A base whose tick takes 45 ms: before, one freeze was enough to have 10 ticks in every frame from then on.
+        final Game base = new Game();
+        base.tick = 45;
+        base.draw = 18;
+        base.frames(2);
+        base.frame(2000);
+        base.reset();
+        base.frames(5);
+        check(base.longest < 120 * MS, "the picture keeps moving: " + base.longest / MS);
+        check(base.frames >= 60, "about 15 frames per second: " + base.frames / 5.0);
+        check(base.ran >= 60, "about 15 ticks per second: " + base.ran / 5.0);
+
+        // Slow drawing with cheap ticks: the game keeps its speed.
+        final Game slow = new Game();
+        slow.tick = 12;
+        slow.draw = 130;
+        slow.frames(3);
+        slow.reset();
+        slow.frames(10);
+        check(slow.ran >= slow.owed - 1 && slow.ran >= 195, "full speed at 5 frames per second: " + slow.ran);
+
+        // Never more than the game would run, whatever happens.
+        final Random random = new Random(7);
+        final Game any = new Game();
+        for (int i = 0; i < 20000; i++) {
+            any.tick = random.nextInt(10) == 0 ? random.nextInt(80) : random.nextInt(15);
+            any.draw = random.nextInt(30);
+            any.frame(random.nextInt(50) == 0 ? random.nextInt(1500) : 0);
+            check(any.ran <= any.owed, "no tick too many");
+        }
+
+        // With no world, or paused, nothing waits.
+        for (int i = 0; i < 5; i++) check(TickPacing.limit(7, false) == 7, "as the game counted");
+    }
+
+    public static void budget() throws Exception {
+        final FrameBudget budget = new FrameBudget();
+        long now = 5 * MS;
+        int frame = 0, left = 100, frames = 0;
+        // 100 entries of 6 ms with 20 ms per frame and 10 ms of drawing: at least one in each frame, and at most 26 ms and an
+        // eighth of the time since the first.
+        final long first = now;
+        while (left > 0) {
+            final long start = now;
+            int done = 0;
+            while (left > 0 && !budget.wait(frame, now, 20 * MS)) {
+                now += 6 * MS;
+                left--;
+                done++;
+            }
+            check(done >= 1 && now - start <= 26 * MS + (now - first) / 8, "one frame: " + done + " " + (now - start) / MS);
+            now += 10 * MS;
+            frame++;
+            frames++;
+        }
+        budget.empty(now);
+        check(frames > 8 && frames < 30, "spread: " + frames);
+        // Time between the last entry and the next look at the queue is not the entry's.
+        check(!budget.wait(frame, now, 20 * MS), "first");
+        budget.empty(now + MS);
+        check(!budget.wait(frame, now + 100 * MS, 20 * MS), "only 1 ms used so far");
+        // A loop that waits for the queue inside one frame gets there.
+        long inside = now + 200 * MS;
+        int waits = 0;
+        while (budget.wait(frame, inside, 20 * MS)) {
+            inside += 50 * MS;
+            waits++;
+        }
+        check(waits > 0 && waits < 100, "not for ever: " + waits);
+    }
+
+    // Particles
+
+    public static void sweep() {
+        final Random random = new Random(3);
+        for (int round = 0; round < 3000; round++) {
+            final List<Integer> plain = new ArrayList<>(), ours = new ArrayList<>();
+            final int size = random.nextInt(40);
+            for (int i = 0; i < size; i++) plain.add(i);
+            ours.addAll(plain);
+            final boolean[] dead = new boolean[size];
+            for (int i = 0; i < size; i++) dead[i] = random.nextInt(3) == 0;
+            final List<Integer> seen = new ArrayList<>();
+            for (Iterator<Integer> it = Sweep.iterator(ours); it.hasNext();) {
+                final Integer one = it.next();
+                seen.add(one);
+                if (dead[one]) it.remove();
+            }
+            check(seen.equals(plain), "each one once and in order");
+            for (Iterator<Integer> it = plain.iterator(); it.hasNext();) if (dead[it.next()]) it.remove();
+            check(plain.equals(ours), "the same ones stay: " + plain + " " + ours);
+        }
+        // Added during the loop: kept, and visited.
+        final List<Integer> grows = new ArrayList<>(Arrays.asList(1, 2, 3));
+        int visits = 0;
+        for (Iterator<Integer> it = Sweep.iterator(grows); it.hasNext();) {
+            final int one = it.next();
+            visits++;
+            if (one == 2) grows.add(9);
+            if (one < 3) it.remove();
+        }
+        check(visits == 4 && grows.equals(Arrays.asList(3, 9)), "added: " + grows);
+        // Emptied during the loop, as when a world unloads.
+        final List<Integer> emptied = new ArrayList<>(Arrays.asList(1, 2, 3, 4));
+        for (Iterator<Integer> it = Sweep.iterator(emptied); it.hasNext();) if (it.next() == 3) emptied.clear();
+        check(emptied.isEmpty(), "stays empty");
+        // Asking twice changes nothing, and other lists keep their own iterator.
+        final List<Integer> twice = new ArrayList<>(Arrays.asList(1, 2));
+        final Iterator<Integer> it = Sweep.iterator(twice);
+        it.next();
+        it.remove();
+        check(it.hasNext() && it.hasNext() && it.next() == 2 && !it.hasNext() && !it.hasNext() && twice.equals(Arrays.asList(2)), "twice");
+        check(!(Sweep.iterator(new LinkedList<Integer>()) instanceof Sweep), "only ArrayList");
+    }
+
+    public static void particles() throws Exception {
+        final ParticleRenderer renderer = new ParticleRenderer();
+        for (int i = 0; i < 1000; i++) renderer.particles.add(new ParticleRenderer.Particle(1 + i % 7));
+        final List<ParticleRenderer.Particle> all = new ArrayList<>(renderer.particles);
+        for (int tick = 1; tick <= 7; tick++) {
+            renderer.run();
+            int alive = 0;
+            for (ParticleRenderer.Particle one : all) if (one.left > 0) alive++;
+            check(renderer.particles.size() == alive, "alive after " + tick);
+        }
+        for (int i = 0; i < 1000; i++) check(all.get(i).updates == 1 + i % 7, "each updated once per tick until it dies");
+        check(renderer.iterator.equals(Sweep.class.getName()), "Forestry uses it: " + renderer.iterator);
+
+        final Method make = Class.forName("Reika.DragonAPI.Instantiable.Rendering.ParticleEngine").getMethod("list");
+        final Object list = make.invoke(null);
+        final java.lang.reflect.Field field = list.getClass().getField("particles"), iterator = list.getClass().getField("iterator");
+        final Method run = list.getClass().getMethod("run");
+        for (java.lang.reflect.AccessibleObject one : new java.lang.reflect.AccessibleObject[] {field, iterator, run}) one.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        final List<int[]> particles = (List<int[]>) field.get(list);
+        for (int i = 0; i < 50; i++) particles.add(new int[] {i});
+        run.invoke(list);
+        check(particles.size() == 48 && particles.get(0)[0] == 1, "DragonAPI: " + particles.size());
+        check(iterator.get(list).equals(Sweep.class.getName()), "DragonAPI uses it");
+    }
+
+    // Pictures of the map
+
+    public static void pictures() {
+        final Random random = new Random(5);
+        for (int type : new int[] {BufferedImage.TYPE_INT_ARGB, BufferedImage.TYPE_INT_RGB, BufferedImage.TYPE_4BYTE_ABGR}) {
+            final BufferedImage image = new BufferedImage(512, 512, type);
+            for (int i = 0; i < 512 * 512; i++) image.setRGB(i & 511, i >> 9, random.nextInt());
+            same(image, type != BufferedImage.TYPE_4BYTE_ABGR);
+            for (int i = 0; i < 20; i++) {
+                final BufferedImage part = image.getSubimage(random.nextInt(31) * 16, random.nextInt(31) * 16, 16, 16);
+                same(part, type != BufferedImage.TYPE_4BYTE_ABGR);
+                same(part.getSubimage(3, 5, 7, 9), type != BufferedImage.TYPE_4BYTE_ABGR);
+            }
+            same(new BufferedImage(1024, 700, type), type != BufferedImage.TYPE_4BYTE_ABGR);
+        }
+    }
+
+    private static void same(BufferedImage image, boolean ours) {
+        final ByteBuffer bytes = RegionTexture.bytes(image);
+        check(RegionTexture.own != ours, "who converted it");
+        check(bytes.position() == 0 && bytes.remaining() == image.getWidth() * image.getHeight() * 4 && bytes.isDirect(), "size");
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                final int argb = image.getRGB(x, y);
+                final int got = (bytes.get() & 255) << 16 | (bytes.get() & 255) << 8 | bytes.get() & 255 | (bytes.get() & 255) << 24;
+                if (argb != got) throw new AssertionError(x + "," + y + " " + Integer.toHexString(argb) + " " + Integer.toHexString(got));
+            }
+        }
+        check(ours ? MapPictures.rgba(image) != null : MapPictures.rgba(image) == null, "kind");
+    }
+
+    // Programs of the graphics card
+
+    @SuppressWarnings("unchecked")
+    public static void variants() throws Exception {
+        final Method read = ShaderVariants.class.getDeclaredMethod("read", File.class);
+        final Method write = ShaderVariants.class.getDeclaredMethod("write", File.class, List.class);
+        final Method layout = ShaderVariants.class.getDeclaredMethod("layout");
+        for (Method one : new Method[] {read, write, layout}) one.setAccessible(true);
+        final String keys = (String) layout.invoke(null);
+        check(keys.matches("keys [0-9a-f]+") && !keys.equals("keys 0"), "reads the keys of Angelica: " + keys);
+        final File file = new File(Files.createTempDirectory("variants").toFile(), "a/list.txt");
+        check(((List<String>) read.invoke(null, file)).isEmpty(), "no list yet");
+        write.invoke(null, file, Arrays.asList(keys, "51000 4000", "damaged", "f0000000000000ff 1 2 3 4", "1 2 3 4 5 6", "10000 0"));
+        check(read.invoke(null, file).equals(Arrays.asList("51000 4000", "f0000000000000ff 1 2 3 4", "10000 0")), "" + read.invoke(null, file));
+        write.invoke(null, file, Arrays.asList("keys 123", "51000 4000"));
+        check(((List<String>) read.invoke(null, file)).isEmpty(), "another Angelica");
+    }
+
+    // Questions to web sites
+
+    public static void versions() throws Exception {
+        final VersionCheckHandler terminal = new VersionCheckHandler();
+        final long start = System.nanoTime();
+        terminal.tick();
+        check(System.nanoTime() - start < 200 * MS && !terminal.done, "the tick does not wait");
+        for (int i = 0; i < 100 && !terminal.done; i++) {
+            Thread.sleep(20);
+            terminal.tick();
+        }
+        check(terminal.done && "player".equals(terminal.told) && terminal.asks == 1, "told once the answer is there");
+        check(terminal.asked != Thread.currentThread(), "asked on another thread");
+
+        final Updater updater = new Updater();
+        final Object event = new Object();
+        updater.onLogin(event);
+        for (int i = 0; i < 100 && updater.told == null; i++) Thread.sleep(20);
+        final SoulbindRequirement binding = new SoulbindRequirement();
+        final long shown = System.nanoTime();
+        check("...".equals(binding.getTooltipValue("a")) && "...".equals(binding.getTooltipValue("a")), "says that it does not know yet");
+        check("...".equals(binding.getTooltipValue("nobody")), "nor this one");
+        check(System.nanoTime() - shown < 200 * MS, "drawing does not wait");
+        for (int i = 0; i < 100 && "...".equals(binding.getTooltipValue("a")); i++) Thread.sleep(20);
+        Thread.sleep(400);
+        check("name of a".equals(binding.getTooltipValue("a")) && "...".equals(binding.getTooltipValue("nobody")), "the answer");
+        check(binding.asks.get() == 2, "each asked once: " + binding.asks);
+        check(updater.told == event && updater.asked != Thread.currentThread(), "asked on another thread, with the same event");
+    }
+
+    // Temperatures
+
+    public static void noise() {
+        final Object first = ReikaWorldHelper.noise(5);
+        check(ReikaWorldHelper.noise(5) == first && ReikaWorldHelper.made == 1, "one generator for each world");
+        check(ReikaWorldHelper.noise(6) != first && ReikaWorldHelper.noise(5) == first && ReikaWorldHelper.made == 2, "another world");
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}
