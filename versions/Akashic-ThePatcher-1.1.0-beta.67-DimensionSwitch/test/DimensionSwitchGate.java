@@ -58,6 +58,7 @@ public final class DimensionSwitchGate {
         hook("net.minecraft.client.Minecraft", "func_71411_J", "akashic$countFrame", client);
         hook("net.minecraft.client.Minecraft", "func_71353_a", "akashic$worldChanged", client);
         hook("net.minecraft.network.NetworkManager", "func_74428_b", "akashic$paceChunks", client);
+        check(has(node("net.minecraft.client.multiplayer.ChunkProviderClient"), "akashic$forgetChunks") == client, "old chunks");
         hook("net.minecraft.world.chunk.Chunk", "func_76590_a", "akashic$heightsFromIds", client);
         hook("net.minecraft.world.chunk.storage.ExtendedBlockStorage", "func_76672_e", "akashic$countFromIds", client);
         hook("net.minecraft.command.CommandTime", "<init>", "akashic$created", true);
@@ -88,7 +89,7 @@ public final class DimensionSwitchGate {
             {"dev.ftb.mods.ftbchunks.client.map.MapRegionData", "MapWrites", "permits", "1"},
             {"com.seibel.distanthorizons.core.util.threading.MiraiRuntimeGovernor", "DistantTerrain", "limit", "2"},
             {"com.akashiic.bellow.storage.DeepDataManager", "ChunkSweep", "withTiles", "1"},
-            {"br.com.redeakashic.leveza.ImageScaler", "ImagePixels", "read", "2"},
+            {"Reika.DragonAPI.Libraries.IO.ReikaTextureHelper", "ImagePixels", "fast", "2"},
         };
         java.lang.reflect.Constructor<?> make = Class.forName(
             "com.akashic.thepatcher.module.dimensionswitch.DimensionSwitchTransformer").getConstructor();
@@ -122,11 +123,11 @@ public final class DimensionSwitchGate {
             java.util.concurrent.Semaphore permits = (java.util.concurrent.Semaphore) loader.loadClass(edits[3][0]).getField("WRITE_PERMITS").get(null);
             check(permits.availablePermits() == 16, "map writes that can wait");
         }
-        if (client) images(loader.loadClass(edits[6][0]).getMethod("read", java.awt.image.BufferedImage.class, int.class));
+        if (client) images(loader.loadClass(edits[6][0]).getMethod("bind", java.awt.image.BufferedImage.class));
         System.out.println("TRANSFORMER PASS " + edits.length + " classes");
     }
 
-    /** Pictures of every kind that ImageIO can return, read by the edited class and by Java. */
+    /** Pictures of every kind that ImageIO can return, as they reach the binder and as Java reads them. */
     private static void images(Method read) throws Exception {
         java.util.Random random = new java.util.Random(67);
         java.awt.color.ColorSpace rgb = java.awt.color.ColorSpace.getInstance(java.awt.color.ColorSpace.CS_sRGB);
@@ -148,12 +149,13 @@ public final class DimensionSwitchGate {
         }
         for (java.awt.image.BufferedImage image : images) {
             for (int y = 0; y < 29; y++) for (int x = 0; x < 37; x++) image.setRGB(x, y, random.nextInt());
-            for (java.awt.image.BufferedImage part : new java.awt.image.BufferedImage[] {image, image.getSubimage(5, 3, 20, 17)}) {
-                int width = part.getWidth();
-                int[] got = (int[]) read.invoke(null, part, 2);
-                int[] wanted = part.getRGB(0, 2, width, part.getHeight() - 2, null, 0, width);
-                check(java.util.Arrays.equals(got, wanted), "pixels of " + part);
-            }
+            java.awt.image.BufferedImage fast = (java.awt.image.BufferedImage) read.invoke(null, image);
+            check(fast != image, "wrapped");
+            int[] wanted = image.getRGB(3, 2, 31, 25, null, 5, 40);
+            check(java.util.Arrays.equals(fast.getRGB(3, 2, 31, 25, null, 5, 40), wanted), "pixels of " + image);
+            check(java.util.Arrays.equals(fast.getRGB(3, 2, 31, 25, new int[wanted.length], 5, 40), wanted), "again " + image);
+            java.awt.image.BufferedImage part = image.getSubimage(5, 3, 20, 17);
+            check(read.invoke(null, part) == part, "a part stays as it is");
         }
         System.out.println("IMAGES PASS " + images.size() + " kinds");
     }
