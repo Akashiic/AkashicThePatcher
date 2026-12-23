@@ -49,6 +49,8 @@ public final class RendererBatches {
             // The colors of the rainbow and the shadow of the model come from OpenGL's state.
             "wanion.avaritiaddons.block.chest.RendererAvaritiaddonsChest", "fox.spiteful.avaritia.compat.botania.RenderTileInfinitato",
             "mglucas0123.blocks.trophys.RenderTrophys", "vazkii.botania.client.render.tile.RenderTileSkullOverride",
+            "DelirusCrux.Netherlicious.Client.Render.Entity.Monster.RayWarpedRender",
+            "fossilsarcheology.client.render.entity.RenderPigBoss", "fossilsarcheology.client.render.entity.RenderDeadAnu",
             // Parts that hide one another, in the order they are drawn.
             "mekanism.client.render.tileentity.RenderLaserAmplifier", "mekanism.client.render.tileentity.RenderLaserTractorBeam",
             "tb.client.render.tile.RenderOverchanter",

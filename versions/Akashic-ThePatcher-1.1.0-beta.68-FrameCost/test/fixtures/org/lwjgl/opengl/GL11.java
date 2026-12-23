@@ -10,6 +10,8 @@ public final class GL11 {
     public static int draws;
     public static double[] color = { 1, 1, 1 };
 
+    public static void glBindTexture(int target, int texture) {}
+
     public static void glColor3d(double red, double green, double blue) {
         color = new double[] { red, green, blue };
     }

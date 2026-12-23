@@ -38,6 +38,7 @@ import org.objectweb.asm.Type;
  *   Fossils: searches whose answer is thrown away, and a list that grows forever (see HerdChecks).
  *   DragonAPI TileEntityRenderEvent and EntityRenderEvent: call the renderers through Angelica again (see RendererBatches).
  *   ModelRenderer and the ModelPartBatcher of Angelica: a part keeps the scale of its first draw (RendererBatches.listScale).
+ *   DragonAPI ReikaTextureHelper: its textures get names, which Angelica needs to group what uses them (see TextureNames).
  *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
@@ -73,6 +74,8 @@ public final class FrameCostTransformer implements IClassTransformer {
     static final String TILE_EVENT = "Reika.DragonAPI.Instantiable.Event.Client.TileEntityRenderEvent";
     static final String ENTITY_EVENT = "Reika.DragonAPI.Instantiable.Event.Client.EntityRenderEvent";
     private static final String BATCHES = "com/akashic/thepatcher/module/framecost/RendererBatches";
+    static final String TEXTURES = "Reika.DragonAPI.Libraries.IO.ReikaTextureHelper";
+    private static final String NAMES = "com/akashic/thepatcher/module/framecost/TextureNames";
     static final String MODEL = "net.minecraft.client.model.ModelRenderer";
     static final String PARTS = "com.gtnewhorizons.angelica.rendering.tesr.ModelPartBatcher";
     private static final String LIST = "com/akashic/thepatcher/module/framecost/PartList";
@@ -153,6 +156,7 @@ public final class FrameCostTransformer implements IClassTransformer {
             case SOUNDS: return 1;
             case TILE_EVENT: return 1;
             case ENTITY_EVENT: return 1;
+            case TEXTURES: return 5;
             case MODEL: return 1;
             case PARTS: return 1;
             case DINOSAUR: return 3;
@@ -479,6 +483,11 @@ public final class FrameCostTransformer implements IClassTransformer {
                     final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
                     if (mirror && mirror(owner, called, type)) return;
                     if (MAGNET.equals(target) && "updateEntityServer".equals(method) && magnet(opcode, owner, called, type)) return;
+                    if (TEXTURES.equals(target) && "glBindTexture".equals(called) && "(II)V".equals(type)) {
+                        edits++;
+                        super.visitInsn(Opcodes.DUP);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, NAMES, "bound", "(I)V", false);
+                    }
                     if (TILE_EVENT.equals(target) && opcode == Opcodes.INVOKEVIRTUAL && TILE_RENDERER.equals(owner)
                         && "func_147500_a".equals(called)) {
                         edits++;

@@ -1,5 +1,6 @@
 import Reika.DragonAPI.Instantiable.Event.Client.EntityRenderEvent;
 import Reika.DragonAPI.Instantiable.Event.Client.TileEntityRenderEvent;
+import Reika.DragonAPI.Libraries.IO.ReikaTextureHelper;
 import airburn.am2playground.event.forge.PGCommonEventHandler;
 import airburn.am2playground.preloader.IndependentCompatibilityTransform;
 import airburn.am2playground.utils.helpers.PGContingencyTypesHelper;
@@ -28,6 +29,7 @@ import com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat;
 import com.gtnewhorizons.angelica.config.AngelicaConfig;
 import com.gtnewhorizons.angelica.glsm.DisplayListManager;
 import com.gtnewhorizons.angelica.rendering.tesr.BatchEligibility;
+import com.gtnewhorizons.angelica.rendering.tesr.ModelPartBatcher;
 import com.gtnewhorizons.angelica.rendering.tesr.TesrProviderDispatch;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventBus;
@@ -60,9 +62,13 @@ import journeymap.client.render.draw.DrawStep;
 import journeymap.client.ui.minimap.MiniMap;
 import mekanism.client.render.tileentity.RenderLaserAmplifier;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ModelBase;
+import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -77,9 +83,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.client.model.obj.Face;
-import com.gtnewhorizons.angelica.rendering.tesr.ModelPartBatcher;
-import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.model.ModelRenderer;
 import net.minecraftforge.client.model.obj.GroupObject;
 import net.minecraftforge.client.model.obj.TextureCoordinate;
 import net.minecraftforge.client.model.obj.Vertex;
@@ -447,7 +450,7 @@ public final class FrameCostGate {
 
     // ---- DragonAPI's events: the renderer runs once, with the same values, inside what Angelica does around it
 
-    private static void renderers() {
+    private static void renderers() throws Exception {
         final List<String> log = BatchEligibility.log;
         final boolean[] fail = new boolean[1];
         final TileEntitySpecialRenderer tiles = new TileEntitySpecialRenderer() {
@@ -503,7 +506,31 @@ public final class FrameCostGate {
         part(parts, part, 1, 0.0625f, 3);
         compile(part, 1);
         part(parts, part, 0.0625f, 1, 4);
+        names();
         System.out.println("RENDERERS PASS");
+    }
+
+    /** A texture DragonAPI binds has one name, and the texture manager finds the same texture by it. */
+    private static void names() throws Exception {
+        final TextureManager textures = Minecraft.func_71410_x().func_110434_K();
+        final ResourceLocation[] names = new ResourceLocation[3];
+        final int[] numbers = {7, 5000, 7};
+        for (int i = 0; i < numbers.length; i++) {
+            final int number = numbers[i];
+            for (Method bind : ReikaTextureHelper.class.getDeclaredMethods()) {
+                if (bind.isSynthetic()) continue;
+                ModelPartBatcher.name = null;
+                try {
+                    bind.invoke(null, number);
+                } catch (InvocationTargetException noGraphics) {
+                    check(!(noGraphics.getCause() instanceof VerifyError), "bind " + noGraphics.getCause());
+                }
+                check(ModelPartBatcher.texture == number && ModelPartBatcher.name != null, bind + " without a name");
+                check(textures.func_110581_b(ModelPartBatcher.name).func_110552_b() == number, "another texture");
+                names[i] = ModelPartBatcher.name;
+            }
+        }
+        check(names[0] == names[2] && !names[0].equals(names[1]), "names " + Arrays.toString(names));
     }
 
     private static void part(ModelPartBatcher parts, ModelRenderer part, float asked, float drawn, int built) {
