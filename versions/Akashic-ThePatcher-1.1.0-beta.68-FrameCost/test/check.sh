@@ -55,7 +55,7 @@ with ZipFile(sys.argv[1]) as base, ZipFile(sys.argv[2]) as patched:
     }
     packages = ("com/akashic/thepatcher/module/framecost/", "com/akashic/thepatcher/module/profiler/")
     assert all(name.startswith(packages) for name in set(patched.namelist()) - inherited), "nothing else added"
-    assert not any(name.startswith(("cpw/", "journeymap/", "net/minecraftforge/")) for name in patched.namelist()), "no stub"
+    assert not any(name.startswith(("cpw/", "journeymap/", "net/minecraftforge/", "codechicken/", "mekanism/", "Reika/")) for name in patched.namelist()), "no stub"
     for name in patched.namelist():
         if name.endswith(".class"):
             assert struct.unpack_from(">H", patched.read(name), 6)[0] <= 52, name
@@ -74,7 +74,11 @@ classpath="$work/forge:$libs/asm-9.7.jar:$libs/asm-tree-9.7.jar:$libs/launchwrap
 classpath="$classpath:$libs/gtnhlib-0.11.54.jar:$work/lwjgl:$libs/joml-1.10.5.jar:$libs/fastutil-core-8.5.12.jar"
 classpath="$classpath:$libs/guava-17.0.jar:$libs/jopt-simple-4.5.jar:$work/commons-lang3.jar:$work/minecraft-srg.jar:$out"
 mkdir -p "$work/gate"
-{ find "$project/test/fixtures" -name '*.java' -print0; find "$project/stubs/journeymap" -name '*.java' -print0; } |
+# What the stubs leave out, the fixtures do; the real Angelica comes last, for the types that nothing here replaces.
+classpath="$classpath:$libs/angelica-2.2.57.jar"
+{ find "$project/test/fixtures" -name '*.java' -print0
+    find "$project/stubs/"{journeymap,codechicken,mekanism,net/minecraftforge/common,net/minecraftforge/fluids} -name '*.java' ! -name RenderPartTransmitter.java \
+        ! -name ColourRGBA.java -print0; } |
     xargs -0 "$jdk8/bin/javac" -proc:none -nowarn -XDignore.symbol.file -encoding UTF-8 -cp "$classpath" -d "$work/gate" \
         "$project/test/FrameCostGate.java"
 for java in "$jdk8" "$jdk21"; do

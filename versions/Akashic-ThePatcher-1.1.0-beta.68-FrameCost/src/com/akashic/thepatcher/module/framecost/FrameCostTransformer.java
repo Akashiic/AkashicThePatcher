@@ -41,6 +41,9 @@ import org.objectweb.asm.Type;
  *   DragonAPI ReikaTextureHelper: its textures get names, which Angelica needs to group what uses them (see TextureNames).
  *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
+ *   JourneyMap LoadedChunksToPoints: a chunk listed twice stopped the server (see LoadedChunks).
+ *   Mekanism RenderPartTransmitter: the contents of cables and pipes are meshes drawn together (see PipeContents).
+ *   DragonAPI TruncatedCube: a small cube is one draw or two, not one for each face and corner (see CubeFaces).
  *
  * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
  * them with -Dakashic.frameCost.skip=<simple class name>,...
@@ -92,6 +95,12 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String JM_CONTEXT = "journeymap/client/render/backend/RenderContext";
     private static final String JM_LAYERS = "journeymap/client/render/backend/DrawLayers";
     private static final String JM_STEP = "journeymap/client/render/draw/DrawStep";
+    static final String OUTLINE = "journeymap.common.util.LoadedChunksToPoints";
+    private static final String CHUNKS = "com/akashic/thepatcher/module/framecost/LoadedChunks";
+    static final String PIPES = "mekanism.client.render.RenderPartTransmitter";
+    private static final String CONTENTS = "com/akashic/thepatcher/module/framecost/PipeContents";
+    static final String CUBE = "Reika.DragonAPI.Instantiable.Effects.TruncatedCube";
+    private static final String CUBES = "com/akashic/thepatcher/module/framecost/CubeFaces";
     private static final String LANES = "com/akashic/thepatcher/module/framecost/EventLanes";
     private static final String COSTS = "com/akashic/thepatcher/module/framecost/FrameCosts";
     private static final String CROWD = "com/akashic/thepatcher/module/framecost/FishCrowd";
@@ -162,6 +171,9 @@ public final class FrameCostTransformer implements IClassTransformer {
             case DINOSAUR: return 3;
             case MINIMAP: return 5;
             case CREATURE: return 17;
+            case OUTLINE: return 1;
+            case PIPES: return 4;
+            case CUBE: return 1;
             case FISH_KINDS + "Coelacanth": return -1;
             case FISH_KINDS + "Nautilus": return -1;
             case FISH_KINDS + "AlligatorGar": return -1;
@@ -274,6 +286,30 @@ public final class FrameCostTransformer implements IClassTransformer {
                         visitMethodInsn(Opcodes.INVOKESTATIC, BATCHES, "listScale",
                             "(L" + MODEL.replace('.', '/') + ";FLjava/util/Map;)F", false);
                         visitVarInsn(Opcodes.FSTORE, 2);
+                    } else if (OUTLINE.equals(target) && "recalculateChunks".equals(method)
+                        && desc.startsWith("(Ljava/util/Collection;)")) {
+                        edits++; // chunks = LoadedChunks.once(chunks);
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, CHUNKS, "once", "(Ljava/util/Collection;)Ljava/util/Collection;", false);
+                        visitVarInsn(Opcodes.ASTORE, 0);
+                    } else if (PIPES.equals(target) && "renderContents".equals(method)) {
+                        contents();
+                    } else if (CUBE.equals(target) && "render".equals(method) && "(DDDIIZF)V".equals(desc)) {
+                        edits++; // if (CubeFaces.draw(this, x, y, z, color, lines, outline, distance)) return;
+                        final Label original = new Label();
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitVarInsn(Opcodes.DLOAD, 1);
+                        visitVarInsn(Opcodes.DLOAD, 3);
+                        visitVarInsn(Opcodes.DLOAD, 5);
+                        visitVarInsn(Opcodes.ILOAD, 7);
+                        visitVarInsn(Opcodes.ILOAD, 8);
+                        visitVarInsn(Opcodes.ILOAD, 9);
+                        visitVarInsn(Opcodes.FLOAD, 10);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, CUBES, "draw", "(L" + internal + ";DDDIIZF)Z", false);
+                        visitJumpInsn(Opcodes.IFEQ, original);
+                        visitInsn(Opcodes.RETURN);
+                        visitLabel(original);
+                        visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                     } else if (GROUP.equals(target) && "render".equals(method) && "()V".equals(desc)) {
                         part();
                     } else if (DINOSAUR.equals(target) && ("arePlantsNearby".equals(method) && "(I)Z".equals(desc)
@@ -327,6 +363,28 @@ public final class FrameCostTransformer implements IClassTransformer {
                     visitInsn(value);
                     visitInsn(result);
                     visitLabel(go);
+                    visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                }
+
+                /** if (PipeContents.cable(this, cable, at)) return; and the same for the other parts. */
+                private void contents() {
+                    final String end = ";Lcodechicken/lib/vec/Vector3;)V";
+                    final String parts = "(Lmekanism/common/multipart/Part";
+                    final String part = desc.startsWith(parts) && desc.endsWith(end)
+                        ? desc.substring(parts.length(), desc.length() - end.length()) : "";
+                    final String draw = "UniversalCable".equals(part) ? "cable" : "PressurizedTube".equals(part) ? "tube"
+                        : "MechanicalPipe".equals(part) ? "pipe" : "ThermodynamicConductor".equals(part) ? "conductor" : null;
+                    if (draw == null) return;
+                    edits++;
+                    final Label original = new Label();
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitVarInsn(Opcodes.ALOAD, 1);
+                    visitVarInsn(Opcodes.ALOAD, 2);
+                    visitMethodInsn(Opcodes.INVOKESTATIC, CONTENTS, draw,
+                        "(L" + internal + ";" + desc.substring(1, desc.length() - 1) + "Z", false);
+                    visitJumpInsn(Opcodes.IFEQ, original);
+                    visitInsn(Opcodes.RETURN);
+                    visitLabel(original);
                     visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                 }
 

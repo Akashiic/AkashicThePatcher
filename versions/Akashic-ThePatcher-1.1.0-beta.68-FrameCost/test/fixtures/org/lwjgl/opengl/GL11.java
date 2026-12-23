@@ -12,6 +12,63 @@ public final class GL11 {
 
     public static void glBindTexture(int target, int texture) {}
 
+    /** The state that a cached mesh is drawn with. */
+    public static float[] tint = { 1, 1, 1, 1 };
+    public static String light = "";
+    public static String at = "";
+    public static int depth;
+    private static boolean cull;
+    private static int face;
+
+    public static String state() {
+        return java.util.Arrays.toString(tint) + " light " + light + " at " + at + " cull " + cull + " " + face;
+    }
+
+    public static boolean glIsEnabled(int state) {
+        return state == 2884 && cull;
+    }
+
+    public static void glEnable(int state) {
+        if (state == 2884) cull = true;
+    }
+
+    public static void glDisable(int state) {
+        if (state == 2884) cull = false;
+    }
+
+    public static void glCullFace(int side) {
+        face = side;
+    }
+
+    public static float width = 1;
+
+    public static float glGetFloat(int state) {
+        return width;
+    }
+
+    public static void glLineWidth(float value) {
+        width = value;
+    }
+
+    public static void glBlendFunc(int source, int target) {}
+
+    public static void glPushMatrix() {
+        depth++;
+    }
+
+    public static void glPopMatrix() {
+        depth--;
+        at = "";
+    }
+
+    public static void glTranslated(double x, double y, double z) {
+        at = x + "," + y + "," + z;
+    }
+
+    public static void glColor4f(float red, float green, float blue, float alpha) {
+        tint = new float[] { red, green, blue, alpha };
+    }
+
     public static void glColor3d(double red, double green, double blue) {
         color = new double[] { red, green, blue };
     }

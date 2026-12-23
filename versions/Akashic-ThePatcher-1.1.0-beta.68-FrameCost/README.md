@@ -12,15 +12,18 @@ Less work repeated on every frame and tick, and a debugger that says where the t
 * **Industrial Upgrade magnet** (`MagnetScan`). Every half second, all in the same tick, each magnet asked for the machine at 9,261 positions to know whether another magnet was near. It looks at the machine lists of the chunks instead. This one also runs on the server.
 * **Angelica's batches with DragonAPI** (`RendererBatches`). Angelica draws the model parts of creatures and machines in groups. It hooks the line of the game that calls each renderer, and DragonAPI replaces that same line with its own event, so in this pack Angelica never saw a renderer start and every part of every creature, chest and machine was one draw. DragonAPI's two events now call the renderers with what Angelica does at its hooks around them; the watchers of DragonAPI still run before and after. The renderers that looked different in a group (compared in the game, picture by picture: rainbow colors, parts that hide one another) are named in `RendererBatches.ALONE` and are drawn as before; `-Dakashic.rendererBatches.alone=<class names>` adds more. The game compiles the boxes of a model part once, with the scale of its first draw; Angelica built the part again at each new scale, so a renderer that passes something else in that argument changed size on every frame (the Blood Magic meteor passes the partial tick). `ModelRenderer` now remembers the scale of its list and the batches use it.
 * **Names for DragonAPI's textures** (`TextureNames`). DragonAPI loads its textures itself and binds them by number, so Angelica could not tell which texture a part used and left out the 147 renderers of RotaryCraft, ReactorCraft, ElectriCraft, ChromatiCraft and Armourer's Workshop's blocks, some of them with 95 draws per machine. Each of these textures now has a name in the texture manager, registered the first time it is bound, and Angelica is told of every bind.
+* **Contents of Mekanism's cables and pipes** (`PipeContents`). What flows inside each cable, conductor, tube and pipe was put together again on every frame, side by side, and drawn on its own. The shape depends only on the connections, the icon and, for a fluid, the level, so each shape is one mesh in Angelica's cache and all the pipes of that shape are drawn together. The amount and the temperature are the color of each copy. Outside a pass of Angelica the original draws.
+* **Small cubes of ChromatiCraft** (`CubeFaces`). The cubes that fly around the altars and crystals took 14 draws each, or 28 with an outline. They take one, and one more for the outline. The lines at the back of an outlined cube, which were drawn between its faces, are drawn after them; the rest is the same triangles in the same order.
 * **Fossils dinosaurs** (`HerdChecks`). On every tick, on the client and on the server, each dinosaur searched 9,801 positions for plants, twice, and 64 blocks for its kind, twice, for an answer it uses once a minute (0.5 ms per dinosaur and tick on the client). It searches on that tick only. A dinosaur that follows a flock also joined it again on every tick, so the list grew without end and its leader walked all of it; it joins once.
 * **Dynamic Surroundings sounds** (`SoundReads`). The file of a small sound was read on the game's thread the first time it played (a 409 ms freeze in one session, on a slow disk). The sound thread reads it, as it already did with the big ones.
 * **Tessellator vertices** (`VertexWriters`). GTNHLib (0.11.54 and 0.12.11) copies each attribute of each vertex through an interface call. The order of the integers is read once per format, from the attributes themselves, and copied in one loop.
 * **Repeated lookups** (`FrameCosts`). AM2 PlayGround listed all the methods of a class for each living entity and tick; Ars Magica 2 wrote the UUID of each one as text and took seven modifiers off entities that never had an effect; The Aether, Galacticraft and three `Reflect` classes of this JAR looked the same members up each tick or frame.
-* **Fossils and Archeology fish** (`FishCrowd`). The game counts them as land animals, so the limit of water creatures never stopped them, and thousands gathered in deep water. Natural spawns now stop at 40 fish per player in a world and at 12 within 24 blocks. Eggs, buckets and spawn eggs are not limited. The search for a mate runs only on the server and for a grown fish.
+* **Fossils and Archeology fish** (`FishCrowd`). The game counts them as land animals, so the limit of water creatures never stopped them, and thousands gathered in deep water. Natural spawns now stop at 40 fish per player in a world and at 12 within 24 blocks. Eggs, buckets and spawn eggs are not limited. The search for a mate runs only on the server and for a grown fish, or one that has just mated and still has to tell the other.
+* **JourneyMap's outline of the loaded chunks** (`LoadedChunks`). It crosses out the edges between two chunks. A chunk that is twice in the game's list, which happens while a dimension makes its terrain, puts back an edge that was crossed out, and the server stopped with `NoSuchElementException`. Each chunk counts once. This one runs on the server.
 * **Thread priorities** (`ThreadPriorities`). On Windows the JIT threads run above the threads of the game. The client thread gets priority 9 and the integrated server 7; the threads they create go back to 5. Client only, with more than four logical processors.
 * **Debugger** (`/depurador`). See below.
 
-Kill-switches: `-Dakashic.frameCost.disable=true` for all the edits, or `-Dakashic.frameCost.skip=EventBus,MiniMap,...` (simple class names) for some; `-Dakashic.eventLanes.disable=true`, `-Dakashic.minimapBatch.disable=true`, `-Dakashic.modelParts.disable=true`, `-Dakashic.mirrorFrame.disable=true`, `-Dakashic.lightMarks.disable=true`, `-Dakashic.magnetScan.disable=true`, `-Dakashic.rendererBatches.disable=true`, `-Dakashic.textureNames.disable=true`, `-Dakashic.herdChecks.disable=true`, `-Dakashic.soundReads.disable=true`, `-Dakashic.vertexWriters.disable=true`, `-Dakashic.threadPriorities.disable=true`, `-Dakashic.profiler.disable=true`. The limits of the fish: `-Dakashic.fish.perPlayer=40`, `-Dakashic.fish.near=12`.
+Kill-switches: `-Dakashic.frameCost.disable=true` for all the edits, or `-Dakashic.frameCost.skip=EventBus,MiniMap,...` (simple class names) for some; `-Dakashic.eventLanes.disable=true`, `-Dakashic.minimapBatch.disable=true`, `-Dakashic.modelParts.disable=true`, `-Dakashic.mirrorFrame.disable=true`, `-Dakashic.lightMarks.disable=true`, `-Dakashic.magnetScan.disable=true`, `-Dakashic.rendererBatches.disable=true`, `-Dakashic.textureNames.disable=true`, `-Dakashic.pipeContents.disable=true`, `-Dakashic.cubeFaces.disable=true`, `-Dakashic.herdChecks.disable=true`, `-Dakashic.soundReads.disable=true`, `-Dakashic.vertexWriters.disable=true`, `-Dakashic.threadPriorities.disable=true`, `-Dakashic.profiler.disable=true`. The limits of the fish: `-Dakashic.fish.perPlayer=40`, `-Dakashic.fish.near=12`.
 
 ## Measured
 
@@ -38,6 +41,8 @@ In the TEOF 7.6 pack, in the cloud without a graphics card, processor time of th
 | One of each Mekanism machine, with creatures | `RendererBatches` | 21.4 ms per frame | 14.9 ms |
 | 45 vanilla creatures | `RendererBatches` | 8.8 ms per frame | 7.9 ms |
 | 40 machines each of ChromatiCraft to ReactorCraft, RotaryCraft (two sets), and 26 more | `RendererBatches` with `TextureNames` | 25.7, 19.2, 15.7, 17.0 ms per frame | 18.3, 10.2, 10.1, 11.6 ms |
+| 256 full Mekanism cables, 256 fluid pipes, 256 gas tubes | `PipeContents` | 13.9, 11.9, 13.2 ms per frame | 9.2, 9.0, 8.6 ms |
+| About 20 ChromatiCraft altars | `CubeFaces` | 35.8 ms per frame | 17.4 ms |
 | Open sea, empty land | `RendererBatches` | | no difference |
 
 ## The debugger
@@ -61,7 +66,7 @@ bash versions/Akashic-ThePatcher-1.1.0-beta.68-FrameCost/test/check.sh \
   'releases/v1.1.0-beta.67-DimensionSwitch/!Akashic-ThePatcher-1.1.0-beta.67-DimensionSwitch.jar' /path/to/new.jar
 ```
 
-`stubs/` has the few Forge and JourneyMap types the sources call, for the compiler only. `tools/PatchBeta68.java` edits five classes of this JAR that exist only as bytecode.
+`stubs/` has the few types of Forge and of the other mods that the sources call, for the compiler only. `tools/PatchBeta68.java` edits five classes of this JAR that exist only as bytecode.
 
 ## Gates (`test/check.sh`)
 
@@ -78,7 +83,10 @@ bash versions/Akashic-ThePatcher-1.1.0-beta.68-FrameCost/test/check.sh \
   * DragonAPI's textures: every bind reaches Angelica with a name that gives back the same number, and nothing else about the bind changes.
   * dinosaurs: the same moods on every tick, one search a minute, one place in the flock.
   * sounds: the game's thread reads no file, except the silence the mod keeps for errors.
-  * lookups, effects, fish and priorities: same answers, and the skipped work is skipped.
+  * the small cubes: the same triangles, then the same lines, with the same colors and width, in one or two draws.
+  * the outline of the loaded chunks is the same with a chunk listed twice.
+  * cables: one mesh for one shape, another for other connections, the color, light and culling of the original and the state given back; the original draws outside a pass of Angelica and with the switch.
+  * lookups, effects, fish and priorities: same answers, and the skipped work is skipped. Two fish that mate both get their new age.
   * a class with another shape comes back untouched.
 
 ## Live test (cloud)
@@ -87,6 +95,7 @@ Whole pack (TEOF 7.6), OpenJDK 21, single-player, no graphics card.
 
 * Every change was turned on and off inside one game, in alternating slices; the table above has the numbers.
 * 1,289 kinds of machine and about 850 creatures were compared in pictures with the groups on and off. The ones that looked different are in `RendererBatches.ALONE`. The 146 machines that `TextureNames` brings in were compared the same way, from near: no difference.
+* Water, gas, energy and heat in Mekanism's pipes were compared in pictures with `PipeContents` on and off, from the same place: no difference beyond the animation of the textures.
 * 56 dimensions visited with `/depurador` on; whole games with all the changes together: spawn, open sea, Nether, Twilight Forest and back.
 
 Not tried: Windows, a real graphics card, shader packs, the real server.

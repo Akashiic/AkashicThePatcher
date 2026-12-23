@@ -6,6 +6,8 @@ import net.minecraft.world.World;
 
 public class EntityFishBase extends EntityAnimal {
     public int searches;
+    /** Itself, when there is no other. */
+    public EntityFishBase other;
 
     public EntityFishBase(World world) {
         super(world);
@@ -13,7 +15,18 @@ public class EntityFishBase extends EntityAnimal {
 
     public EntityFishBase getClosestMate() {
         searches++;
-        return this;
+        return other == null ? this : other;
+    }
+
+    /** The end of the original's onUpdate: it asks for the mate again after its own age has changed. */
+    public boolean mate() {
+        if (getClosestMate() != null && func_70874_b() == 0 && getClosestMate().func_70874_b() == 0
+            && !field_70170_p.field_72995_K) {
+            func_70873_a(12000);
+            getClosestMate().func_70873_a(12000);
+            return true;
+        }
+        return false;
     }
 
     @Override

@@ -27,9 +27,18 @@ public final class FishCrowd {
 
     private FishCrowd() {}
 
-    /** Only the server mates fish, and only grown ones. Both were checked after the search. */
+    /** Age that both fish get when they mate. It goes down from the next tick on. */
+    private static final int MATED = 12000;
+
+    /**
+     * Only the server mates fish, and only grown ones. Both were checked after the search. The fish that has just mated asks
+     * once more, to set the age of the other one, and does not check the answer.
+     */
     public static boolean canMate(EntityLiving fish) {
-        return !enabled || !fish.field_70170_p.field_72995_K && ((EntityAgeable) fish).func_70874_b() == 0;
+        if (!enabled) return true;
+        if (fish.field_70170_p.field_72995_K) return false;
+        final int age = ((EntityAgeable) fish).func_70874_b();
+        return age == 0 || age == MATED;
     }
 
     /** The spawner asks before each spawn. Eggs, buckets and spawn eggs do not. */

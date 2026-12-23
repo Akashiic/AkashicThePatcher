@@ -1,3 +1,4 @@
+import Reika.DragonAPI.Instantiable.Effects.TruncatedCube;
 import Reika.DragonAPI.Instantiable.Event.Client.EntityRenderEvent;
 import Reika.DragonAPI.Instantiable.Event.Client.TileEntityRenderEvent;
 import Reika.DragonAPI.Libraries.IO.ReikaTextureHelper;
@@ -6,6 +7,8 @@ import airburn.am2playground.preloader.IndependentCompatibilityTransform;
 import airburn.am2playground.utils.helpers.PGContingencyTypesHelper;
 import am2.AMEventHandler;
 import am2.buffs.BuffStatModifiers;
+import codechicken.lib.vec.Vector3;
+import com.akashic.thepatcher.module.framecost.CubeFaces;
 import com.akashic.thepatcher.module.framecost.EventLanes;
 import com.akashic.thepatcher.module.framecost.FrameCostTransformer;
 import com.akashic.thepatcher.module.framecost.FrameCosts;
@@ -16,6 +19,7 @@ import com.akashic.thepatcher.module.framecost.MinimapBatch;
 import com.akashic.thepatcher.module.framecost.MirrorFrame;
 import com.akashic.thepatcher.module.framecost.ModelPart;
 import com.akashic.thepatcher.module.framecost.PartList;
+import com.akashic.thepatcher.module.framecost.PipeContents;
 import com.akashic.thepatcher.module.framecost.RendererBatches;
 import com.akashic.thepatcher.module.framecost.SoundReads;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
@@ -26,10 +30,12 @@ import com.gtnewhorizon.gtnhlib.bytebuf.MemoryUtilities;
 import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.DefaultVertexFormat;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat;
+import com.gtnewhorizons.angelica.api.tesr.TesrMeshCache;
 import com.gtnewhorizons.angelica.config.AngelicaConfig;
 import com.gtnewhorizons.angelica.glsm.DisplayListManager;
 import com.gtnewhorizons.angelica.rendering.tesr.BatchEligibility;
 import com.gtnewhorizons.angelica.rendering.tesr.ModelPartBatcher;
+import com.gtnewhorizons.angelica.rendering.tesr.TesrBatchRenderer;
 import com.gtnewhorizons.angelica.rendering.tesr.TesrProviderDispatch;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventBus;
@@ -60,7 +66,11 @@ import journeymap.client.render.backend.mc17.Mc17RenderContext;
 import journeymap.client.render.draw.DrawEntityStep;
 import journeymap.client.render.draw.DrawStep;
 import journeymap.client.ui.minimap.MiniMap;
+import journeymap.common.util.LoadedChunksToPoints;
+import mekanism.client.render.MekanismRenderer;
+import mekanism.client.render.RenderPartTransmitter;
 import mekanism.client.render.tileentity.RenderLaserAmplifier;
+import mekanism.common.multipart.PartUniversalCable;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
@@ -78,6 +88,7 @@ import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
@@ -86,6 +97,7 @@ import net.minecraftforge.client.model.obj.Face;
 import net.minecraftforge.client.model.obj.GroupObject;
 import net.minecraftforge.client.model.obj.TextureCoordinate;
 import net.minecraftforge.client.model.obj.Vertex;
+import net.minecraftforge.common.util.ForgeDirection;
 import org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache;
 import org.embeddedt.archaicfix.lighting.world.lighting.LightingEngine;
 import org.lwjgl.opengl.GL11;
@@ -137,6 +149,9 @@ public final class FrameCostGate {
         sounds();
         dinosaurs();
         renderers();
+        cubes();
+        outline();
+        contents();
         priorities();
         System.out.println("FRAME_COST_GATE PASS java " + System.getProperty("java.version"));
     }
@@ -889,23 +904,137 @@ public final class FrameCostGate {
         server.time = 200;
         check(fish.func_70601_bi(), "again when they are gone");
         check(mates(fish) == 1, "a grown fish looks for a mate on the server");
+        final EntityNautilus mate = (EntityNautilus) unsafe().allocateInstance(EntityNautilus.class);
+        mate.field_70170_p = server;
+        unsafe().putObject(mate, unsafe().objectFieldOffset(net.minecraft.entity.Entity.class.getField("field_70121_D")),
+            AxisAlignedBB.func_72330_a(0, 0, 0, 1, 1, 1));
+        age(mate, 0);
+        fish.other = mate;
+        check(fish.mate() && fish.func_70874_b() == 12000 && mate.func_70874_b() == 12000, "both have mated");
+        age(fish, 11999);
+        check(!fish.mate(), "not again before it is grown");
         fish.field_70170_p = world(true);
         check(mates(fish) == 0, "never on the client");
         System.out.println("FISH PASS");
     }
 
     private static int mates(EntityFishBase fish) throws Exception {
-        if (!fish.field_70170_p.field_72995_K) {
-            // func_70874_b reads the age from the data watcher.
-            final net.minecraft.entity.DataWatcher watcher = new net.minecraft.entity.DataWatcher(fish);
-            watcher.func_75682_a(12, 0);
-            final Field field = net.minecraft.entity.Entity.class.getDeclaredField("field_70180_af");
-            unsafe().putObject(fish, unsafe().objectFieldOffset(field), watcher);
-        }
+        if (!fish.field_70170_p.field_72995_K) age(fish, 0);
         final int before = fish.searches;
         final Object mate = fish.getClosestMate();
         check(mate == null == (fish.searches == before), "result of the search");
         return fish.searches - before;
+    }
+
+    /** func_70874_b reads the age from the data watcher. */
+    private static void age(EntityFishBase fish, int age) throws Exception {
+        final net.minecraft.entity.DataWatcher watcher = new net.minecraft.entity.DataWatcher(fish);
+        watcher.func_75682_a(12, age);
+        final Field field = net.minecraft.entity.Entity.class.getDeclaredField("field_70180_af");
+        unsafe().putObject(fish, unsafe().objectFieldOffset(field), watcher);
+    }
+
+    // ---- The small cubes of DragonAPI: the same triangles, in the same order and color, then the same lines
+
+    private static void cubes() {
+        for (boolean edge : new boolean[] {false, true}) {
+            final List<String> before = cube(false, edge);
+            check(GL11.draws == (edge ? 28 : 14), "draws of the original " + GL11.draws);
+            final List<String> after = cube(true, edge);
+            check(GL11.draws == (edge ? 2 : 1) && GL11.width == 1, "draws of a cube " + GL11.draws);
+            for (String kind : new String[] {"4 ", "1 "}) {
+                check(only(before, kind).equals(only(after, kind)), "the same cube, outline " + edge);
+                check(only(after, kind).isEmpty() == (!edge && "1 ".equals(kind)), "something drawn");
+            }
+        }
+        System.out.println("CUBES PASS");
+    }
+
+    private static List<String> cube(boolean enabled, boolean edge) {
+        CubeFaces.enabled = enabled;
+        GL11.drawn.clear();
+        GL11.draws = 0;
+        Tessellator.kinds.clear();
+        new TruncatedCube().render(3, 4, 5, 0xBE123456, 0x96654321, edge, 2);
+        final List<String> all = new ArrayList<>();
+        for (int i = 0; i < GL11.drawn.size(); i++) all.add(Tessellator.kinds.get(i) + Arrays.toString(GL11.drawn.get(i)));
+        CubeFaces.enabled = true;
+        return all;
+    }
+
+    /** Only the triangles, or only the lines, without the width that triangles ignore. */
+    private static List<String> only(List<String> all, String kind) {
+        final List<String> some = new ArrayList<>();
+        for (String one : all) if (one.startsWith(kind)) some.add("4 ".equals(kind) ? one.replaceFirst(" [0-9.]+\\[", "[") : one);
+        return some;
+    }
+
+    // ---- JourneyMap: a chunk listed twice does not break the outline of the loaded chunks
+
+    private static void outline() throws Exception {
+        final List<Chunk> chunks = new ArrayList<>();
+        for (int[] at : new int[][] {{0, 0}, {1, 0}, {0, 1}, {-1, -1}, {4, 4}}) {
+            final Chunk chunk = (Chunk) unsafe().allocateInstance(Chunk.class);
+            unsafe().putInt(chunk, unsafe().objectFieldOffset(Chunk.class.getField("field_76635_g")), at[0]);
+            unsafe().putInt(chunk, unsafe().objectFieldOffset(Chunk.class.getField("field_76647_h")), at[1]);
+            chunks.add(chunk);
+        }
+        final List<String> once = LoadedChunksToPoints.recalculateChunks(chunks);
+        check(!once.isEmpty(), "an outline");
+        for (int i = 0; i < 5; i++) {
+            chunks.add(chunks.get(i));
+            check(LoadedChunksToPoints.recalculateChunks(chunks).equals(once), "the same outline with a chunk twice");
+        }
+        System.out.println("OUTLINE PASS");
+    }
+
+    // ---- Mekanism: cables of one shape share a mesh, and the original draws whenever Angelica cannot
+
+    private static void contents() {
+        final RenderPartTransmitter renderer = new RenderPartTransmitter();
+        final Vector3 at = new Vector3();
+        at.x = 7;
+        MekanismRenderer.energyIcon = icon();
+        MekanismRenderer.heatIcon = icon();
+        renderer.renderContents(cable(0.5, 0), at);
+        check(renderer.originals == 1 && TesrMeshCache.keys.isEmpty(), "outside a pass of Angelica the original draws");
+        TesrBatchRenderer.pass = true;
+        renderer.renderContents(cable(0.5, 0), at);
+        renderer.renderContents(cable(1, 0), at);
+        renderer.renderContents(cable(1, 1), at);
+        renderer.renderContents(cable(0, 0), at);
+        check(renderer.originals == 1 && TesrMeshCache.keys.size() == 3, "the meshes draw, and nothing for an empty cable");
+        check(TesrMeshCache.keys.get(0) == TesrMeshCache.keys.get(1), "one mesh for one shape");
+        check(TesrMeshCache.keys.get(0) != TesrMeshCache.keys.get(2), "another mesh for other connections");
+        check(TesrMeshCache.states.get(0).equals("[1.0, 1.0, 1.0, " + 127 / 255F + "] light 240.0/240.0 at 7.0,0.0,0.0 cull true 1028"),
+            "state of a mesh: " + TesrMeshCache.states.get(0));
+        check(GL11.depth == 0 && !GL11.glIsEnabled(2884) && "160.0/80.0".equals(GL11.light) && GL11.tint[3] == 1, "state given back");
+        PipeContents.enabled = false;
+        renderer.renderContents(cable(1, 0), at);
+        check(renderer.originals == 2 && TesrMeshCache.keys.size() == 3, "the switch");
+        PipeContents.enabled = true;
+        TesrBatchRenderer.pass = false;
+        System.out.println("CONTENTS PASS");
+    }
+
+    private static PartUniversalCable cable(double power, final int turn) {
+        final PartUniversalCable cable = new PartUniversalCable() {
+            @Override
+            public ConnectionType getConnectionType(ForgeDirection side) {
+                return ConnectionType.values()[(side.ordinal() + turn) % 4];
+            }
+        };
+        cable.currentPower = power;
+        return cable;
+    }
+
+    private static IIcon icon() {
+        return (IIcon) Proxy.newProxyInstance(FrameCostGate.class.getClassLoader(), new Class<?>[] {IIcon.class}, new InvocationHandler() {
+            @Override
+            public Object invoke(Object proxy, Method method, Object[] args) {
+                return null;
+            }
+        });
     }
 
     // ---- Priorities
