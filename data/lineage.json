@@ -2259,5 +2259,46 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "b373f3ec1d43a9c13410eeb5f491a1d352c65226bf93d2dfb2e1b9affcf56615",
   "note": "The side of the faces that is hidden is given back (Angelica closed the saves of its two groups of queued draws in the wrong order) and the debugger no longer slows the frames it measures; built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.70",
+  "kind": "mainline",
+  "sha256": "66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652",
+  "size": 759944,
+  "entries": 362,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.70",
+  "impl_version": "1.1.0-beta.70",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/stalls/FieldLookups$1.class",
+   "com/akashic/thepatcher/module/stalls/FieldLookups.class",
+   "com/akashic/thepatcher/module/stalls/NearestPylons$Answer.class",
+   "com/akashic/thepatcher/module/stalls/NearestPylons.class",
+   "com/akashic/thepatcher/module/stalls/PillarScans.class",
+   "com/akashic/thepatcher/module/stalls/RecipeIndex$Entry.class",
+   "com/akashic/thepatcher/module/stalls/RecipeIndex$Made.class",
+   "com/akashic/thepatcher/module/stalls/RecipeIndex$Sorted.class",
+   "com/akashic/thepatcher/module/stalls/RecipeIndex.class",
+   "com/akashic/thepatcher/module/stalls/SoundOpens$Decoded.class",
+   "com/akashic/thepatcher/module/stalls/SoundOpens.class",
+   "com/akashic/thepatcher/module/stalls/StallTransformer$Editor$Calls.class",
+   "com/akashic/thepatcher/module/stalls/StallTransformer$Editor$Head.class",
+   "com/akashic/thepatcher/module/stalls/StallTransformer$Editor.class",
+   "com/akashic/thepatcher/module/stalls/StallTransformer.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.70-ShorterStalls",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls.jar",
+  "date": "2026-12-23T07:45:00-03:00",
+  "declared_base_sha256": "ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e",
+  "note": "New sounds are decoded without stopping the game, ChromatiCraft looks recipes up by what they make, and three small repeated searches are kept; built by build.py"
  }
 ]

@@ -269,6 +269,13 @@ jobs:
             "$RUNNER_TEMP/beta68.jar" "$RUNNER_TEMP/beta69.jar"
           cmp "$RUNNER_TEMP/beta69.jar" "releases/v1.1.0-beta.69-RestoredFaces/!Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces.jar"
 
+      - name: Rebuild beta.70 from beta.69 and run its Java 8 / Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/check.sh \
+            "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs \
+            "$RUNNER_TEMP/beta69.jar" "$RUNNER_TEMP/beta70.jar"
+          cmp "$RUNNER_TEMP/beta70.jar" "releases/v1.1.0-beta.70-ShorterStalls/!Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \

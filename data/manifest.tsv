@@ -1283,7 +1283,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Claude Code session 2026-12-23	20268	227b2e64c3c57faba953ca5474366ead3f17904c0fcf05176c27d53e87a8c0f7
+.github/workflows/ci.yml	Claude Code session 2026-12-23	20744	579a9b11ddf669b2938b5238318d9710a21e173f0420477a66b291f992580afd
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
@@ -2041,3 +2041,52 @@ versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/test/fixtures/com/gtnewh
 versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/test/fixtures/com/gtnewhorizons/angelica/glsm/GLSMRasterizer.java	Claude Code session 2026-12-23	557	bdb132da09476c2028d6d39888bd3567554c0b53c9d4867a2cb639bb913f5f33
 versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/tools/PatchBeta69.java	Claude Code session 2026-12-23	5070	fca5fecc82974842d02af9d862786929effe8a350c634f79ba3b6623bf53970f
 releases/v1.1.0-beta.69-RestoredFaces/!Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces.jar	Claude Code session 2026-12-23	736603	ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/README.md	Claude Code session 2026-12-23	5240	e6514b17b0025ceab267754e8b6561d83129f41fb7ac2f058d7bf759b25529a0
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/build.py	Claude Code session 2026-12-23	6945	2f0cff1b26afbf52a880cb6e1bdb6fe0f1f7d32126ea30f7c69dfbb84417104f
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/reports/final-build-audit.json	Claude Code session 2026-12-23	2542	9c943f5bcb03144c774b9031d7ec6363f2da2dd8d82a0b66fc8b540bd887fb21
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/src/com/akashic/thepatcher/module/stalls/FieldLookups.java	Claude Code session 2026-12-23	1498	1e454033eef23bc0e768132f59e91bc263ba025e9fb256e64c88179be8f0147d
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/src/com/akashic/thepatcher/module/stalls/NearestPylons.java	Claude Code session 2026-12-23	4268	22f7c16109fd463949ad9bec3bf7fa420de85620b012be4b8e9ddea5698ea3ed
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/src/com/akashic/thepatcher/module/stalls/PillarScans.java	Claude Code session 2026-12-23	861	4138ac81d4e60ee4745dffde14560f6c691afafa398225d10780c6873ce902df
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/src/com/akashic/thepatcher/module/stalls/RecipeIndex.java	Claude Code session 2026-12-23	7258	67f8d0e5b9a3da6a5e8b27a756925def991c838f02ca43d0ecd0d0788657edf1
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/src/com/akashic/thepatcher/module/stalls/SoundOpens.java	Claude Code session 2026-12-23	11241	1a46d36f4bd25ba9e4aa5215d35c15c399e0908f1cdb90779a7ca959aae3a7b1
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/src/com/akashic/thepatcher/module/stalls/StallTransformer.java	Claude Code session 2026-12-23	13215	cbf14f14f604bf3dbea65c2f33b9fd9a536657f88bf33c4cf15be994e2688a72
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/Reika/ChromatiCraft/Auxiliary/RecipeManagers/CastingRecipe.java	Claude Code session 2026-12-23	173	d77244c29203f29e202bcb8b3ffaafc30c7b6b807164bb0026be7a6c1a4066e6
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/Reika/ChromatiCraft/Auxiliary/RecipeManagers/RecipesCastingTable.java	Claude Code session 2026-12-23	282	c81eda4ca58bbead6d88e24d8bb872cd02bd1e0e14ce18634cf86f081eded34c
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/Reika/ChromatiCraft/Registry/CrystalElement.java	Claude Code session 2026-12-23	69	ed72aaf6baa9607995562a6867c2dea14ff8898697f966922c6eb38ecec8e44f
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/Reika/ChromatiCraft/World/IWG/PylonGenerator.java	Claude Code session 2026-12-23	431	64dfb0999edd3d607bb3dc903ef88b0ddfd6c6962f2c32f4f97b4fa0e9f6abea
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/Reika/DragonAPI/Instantiable/Data/Immutable/WorldLocation.java	Claude Code session 2026-12-23	202	4120da8b3b6dbd890bfaeaeb78f0d1a1c3b4f067d962202141d149aa25535cbb
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/Reika/DragonAPI/Libraries/ReikaRecipeHelper.java	Claude Code session 2026-12-23	292	e59bceab8887cf9f21a65cd4d9f5da70a1ca274a37b98b7ddd30f4b701473edf
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/ic2/core/util/ReflectionUtil.java	Claude Code session 2026-12-23	248	f2153639863c883420d6d178941878eb2e9ec392626d07e5c16a991eafcd4e67
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/CommandObject.java	Claude Code session 2026-12-23	627	cdabca1f187788dd391d9ab4a0821fe316012ef3ede179727959dbd4beb9a22c
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/CommandThread.java	Claude Code session 2026-12-23	71	1305df2e67295654daf99ad5982c1c4101fafab8d5b607708408d7f5f15dc287
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/FilenameURL.java	Claude Code session 2026-12-23	179	1781d9698f4c4e5fe44e99de2d79562eae3fd745e7ac9cc1c7e1639535e7801b
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/ICodec.java	Claude Code session 2026-12-23	326	45597036766b370d6d4b61bbd3ce977ae092450d2182b4bd5af265fd759ef40a
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/Library.java	Claude Code session 2026-12-23	50	49c94e70e412ec5fadb4d74a4950c5f30461dcea0b9a0abbed237807a42a8f73
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/SoundBuffer.java	Claude Code session 2026-12-23	111	8e028da202657f9e4027ee1289acb0eef40bbd592e3a65dfee6e3f59b0753222
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/SoundSystem.java	Claude Code session 2026-12-23	185	15ca4cd7a49b6fc3ec2862fd0ab1510bc03788f4f819b1b7493264a667c19de4
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/SoundSystemConfig.java	Claude Code session 2026-12-23	201	32deb1236f971a1a53092228348a66a62cd15f821a8887de28620e7975b369a5
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/thaumcraft/api/crafting/CrucibleRecipe.java	Claude Code session 2026-12-23	153	bc7da36a1c983a9b0a49cf63e1198a2ad6e66c09449f5b67bdc6c932b3252eb7
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/thaumcraft/api/crafting/IArcaneRecipe.java	Claude Code session 2026-12-23	121	5ac0638d930a6a8d0563a23ae4392ffb55308caa232abd6b958b67bc18423a35
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/thaumcraft/api/crafting/InfusionRecipe.java	Claude Code session 2026-12-23	131	a1ed23a9b1c2ee764c041e5c9cb39592ecb1f4028fcbecb5126e4a4bacdd0f13
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/ShorterStallsGate.java	Claude Code session 2026-12-23	22353	bcb8d18c0a70f462bc6a474a5b8426e84071b7f945680e6deaa11ec727c20925
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/check.sh	Claude Code session 2026-12-23	5123	99451e8716c6ed04d215dc3cecda12eea3142bccab9d3d387f9d8907bfca032b
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/Auxiliary/RecipeManagers/CastingRecipe.java	Claude Code session 2026-12-23	328	54d91eca029f1f1c4299225fc6c27a77e505e202242be2bda17db19f2e8f2c9b
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/Auxiliary/RecipeManagers/RecipesCastingTable.java	Claude Code session 2026-12-23	1162	d31f6114dfcfe59b6ec77242cfc8046c692c078d3ad6df8cb737b0c9035f2b09
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/Auxiliary/Render/FullScreenOverlayRenderer.java	Claude Code session 2026-12-23	540	1e57a4ea8c5e49755945197aa7dfa456f1345647d5f101fbff65f012bee7fdbe
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/Magic/ItemElementCalculator.java	Claude Code session 2026-12-23	1855	da1c7ef538799e2c9be9c1dbff5fa11c3c2a44af476c0363354115ab13e262b9
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/Registry/CrystalElement.java	Claude Code session 2026-12-23	191	854f76ac4c2fc55b25aab83d3c7af31388bac23315e4ecd1aeef7c783e7cc999
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/World/IWG/PylonGenerator.java	Claude Code session 2026-12-23	1506	f102a19b14327c94c2be4b90047fa37827c32316ca8780f55f3de871a3751ad1
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/DragonAPI/Instantiable/Data/Immutable/WorldLocation.java	Claude Code session 2026-12-23	492	6521436afc5dbc3077d74393c7d9ab6ba9ee15ec0ba1938b86101e637a9b74f6
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/DragonAPI/Libraries/Registry/ReikaItemHelper.java	Claude Code session 2026-12-23	389	0d284db28b3f4254e5e84f083524b8d47b0539cbd169b40dd8ba860e9edee4d3
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/DragonAPI/Libraries/ReikaRecipeHelper.java	Claude Code session 2026-12-23	585	a54ce4e46e990755b71c1858c2799b702362a243c7c37eed9d9aa875102e7944
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/com/rwtema/extrautils/tileentity/enderconstructor/TileEnderPillar.java	Claude Code session 2026-12-23	586	2eeaa510f5ae9650077a94237753f9438be3603ed3754571ecc796e594f7a123
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/ic2/core/util/ReflectionUtil.java	Claude Code session 2026-12-23	573	03f832ad0f66cbef8d15ce1e254fc9cc1fcb73056595d47f1697ccd7d3955c6a
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/net/minecraft/item/crafting/FurnaceRecipes.java	Claude Code session 2026-12-23	1006	1189e20b98cc5f8957491bdf76f1a0f97b73210774a26e5c1394dbb8d9716ac0
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/org/lwjgl/openal/AL.java	Claude Code session 2026-12-23	326	b9ed0910678a0ce1c1ad1d4d2fdb514930adb00e06b273bf6757cec49f574a2a
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/org/lwjgl/openal/AL10.java	Claude Code session 2026-12-23	2575	467117a73a7aee4b8a811e81f4d9d139e3ec3f2514034c656b364881837abe02
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/thaumcraft/api/ThaumcraftApi.java	Claude Code session 2026-12-23	257	d33095952645a66c47cb90f0b02bfd06c15066a8383a8968b77f551ac5064e5d
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/thaumcraft/api/crafting/CrucibleRecipe.java	Claude Code session 2026-12-23	294	776eee7f02ece6091933f85e77bb69c931310961eefcd55ca24cf4fcabbc2114
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/thaumcraft/api/crafting/IArcaneRecipe.java	Claude Code session 2026-12-23	121	5ac0638d930a6a8d0563a23ae4392ffb55308caa232abd6b958b67bc18423a35
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/thaumcraft/api/crafting/InfusionRecipe.java	Claude Code session 2026-12-23	247	aed3909ad0b42d5e7fda41637e684f3892a73cc100ffbb8220d14c7f6a2c377b
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/tools/PatchBeta70.java	Claude Code session 2026-12-23	5059	9aa6cce0e3a71d9963969df0676c232f4bf56092291a994cba23651a9083b2b9
+releases/v1.1.0-beta.70-ShorterStalls/!Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls.jar	Claude Code session 2026-12-23	759944	66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652

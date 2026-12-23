@@ -70,6 +70,12 @@ Source coverage of the beta.34 jar: 30 of 104 top-level classes have sources on 
 | `akashic.threadPriorities.disable` [false] | leave the priorities of the game threads as they are | beta.68 |
 | `akashic.profiler.disable` [false] | no `/depurador` command | beta.68 |
 | `akashic.drawStates.disable` [false] | Angelica: leave the saves of its queued draws open, and the side of the faces as each renderer leaves it | beta.69 |
+| `akashic.stalls.disable` [false] | all the class edits of beta.70 off (`akashic.stalls.skip` takes a list of simple class names) | beta.70 |
+| `akashic.soundOpens.disable` [false] | decode a new sound under the lock of the sound library | beta.70 |
+| `akashic.recipeIndex.disable` [false] | ChromatiCraft: go through every recipe for each ingredient | beta.70 |
+| `akashic.fieldLookups.disable` [false] | IndustrialCraft 2: look the fields of a machine up on every update | beta.70 |
+| `akashic.nearestPylons.disable` [false] | ChromatiCraft: search the nearest pylon of each color on every frame | beta.70 |
+| `akashic.pillarScans.disable` [false] | Extra Utilities: on the client, every ender pillar searches the machines around it | beta.70 |
 | `akashic.angelicaShaderPackFolders.disable` [false] | Angelica: stop stripping the trailing `/` of `world0/` folder names in `.zip` shader packs (Java 8) | beta.42 |
 | `akashic.hologramFastPath.disable` [false] | HolographicDisplays-style holograms: stop freezing the carriers (horse/item/slime on a wither skull) and drawing their text in one pass | beta.43 |
 | `akashic.hologramFastPath.range` [unset] | hologram text range in blocks measured from the line (unset: the vanilla 1.7 rule, viewer within 64 blocks of the horse) | beta.43 |
