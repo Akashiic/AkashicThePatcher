@@ -57,6 +57,7 @@ import journeymap.client.render.backend.mc17.Mc17RenderContext;
 import journeymap.client.render.draw.DrawEntityStep;
 import journeymap.client.render.draw.DrawStep;
 import journeymap.client.ui.minimap.MiniMap;
+import mekanism.client.render.tileentity.RenderLaserAmplifier;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.Tessellator;
@@ -481,6 +482,10 @@ public final class FrameCostGate {
         order(tile, "draw 1.0 2.0 3.0 0.5");
         order(entity, "draw 1.0 2.0 3.0 90.0 0.5");
         RendererBatches.enabled = true;
+        // One that looks different in a group is denied before it draws.
+        final TileEntitySpecialRenderer hole = new RenderLaserAmplifier();
+        BatchEligibility.verdict = 2;
+        order(() -> TileEntityRenderEvent.fire(hole, null, 1, 2, 3, 0.5f), "scope", "provider", "begin 2", "end 2", "/scope");
         System.out.println("RENDERERS PASS");
     }
 

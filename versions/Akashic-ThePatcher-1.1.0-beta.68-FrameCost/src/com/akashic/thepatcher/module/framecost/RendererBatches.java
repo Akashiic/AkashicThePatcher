@@ -1,5 +1,9 @@
 package com.akashic.thepatcher.module.framecost;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 import com.akashic.thepatcher.util.BundleLog;
 import com.gtnewhorizons.angelica.config.AngelicaConfig;
 import com.gtnewhorizons.angelica.glsm.GLSMDraws;
@@ -19,16 +23,45 @@ import net.minecraft.tileentity.TileEntity;
  * line of the game that calls each renderer. DragonAPI replaces that very line with a call to its own event, so with
  * both mods Angelica never sees a renderer start, trusts none of them, and each part is one draw. The events of DragonAPI
  * call the renderers from here, with what Angelica does at its hooks around them (MixinTileEntityRendererDispatcher and
- * MixinRenderManager_BatchEligibility of Angelica 2.2.57).
+ * MixinRenderManager_BatchEligibility of Angelica 2.2.57). The renderers of ALONE looked different in a group; they start
+ * as denied, which is what they were with DragonAPI.
  */
 public final class RendererBatches {
 
     public static final String DISABLE = "akashic.rendererBatches.disable";
     public static volatile boolean enabled = !Boolean.getBoolean(DISABLE);
 
+    /** More class names to leave alone, separated by commas. */
+    public static final String EXTRA = "akashic.rendererBatches.alone";
+    private static final byte UNKNOWN = 0, DENIED = 2;
+    private static final Set<String> ALONE = alone();
     private static final boolean SUPPORTED = supported();
 
     private RendererBatches() {}
+
+    private static Set<String> alone() {
+        final Set<String> names = new HashSet<>(Arrays.asList(
+            // The colors of the rainbow and the shadow of the model come from OpenGL's state.
+            "wanion.avaritiaddons.block.chest.RendererAvaritiaddonsChest", "fox.spiteful.avaritia.compat.botania.RenderTileInfinitato",
+            "mglucas0123.blocks.trophys.RenderTrophys", "vazkii.botania.client.render.tile.RenderTileSkullOverride",
+            // Parts that hide one another, in the order they are drawn.
+            "mekanism.client.render.tileentity.RenderLaserAmplifier", "mekanism.client.render.tileentity.RenderLaserTractorBeam",
+            "fossilsarcheology.client.render.tileentity.TileEntityAnubiteStatueRender",
+            "blusunrize.immersiveengineering.client.render.TileRenderWallmount",
+            "blusunrize.immersiveengineering.client.render.TileRenderWatermill",
+            "blusunrize.immersiveengineering.client.render.TileRenderWindmill",
+            "blusunrize.immersiveengineering.client.render.TileRenderWindmillAdvanced"));
+        names.addAll(Arrays.asList(System.getProperty(EXTRA, "").split(",")));
+        return names;
+    }
+
+    /** What Angelica knows about a renderer. */
+    private static byte state(Object renderer, IBatchEligibility holder) {
+        final byte state = holder.angelica$batchState();
+        if (state != UNKNOWN || !ALONE.contains(renderer.getClass().getName())) return state;
+        holder.angelica$setBatchState(DENIED);
+        return DENIED;
+    }
 
     private static boolean supported() {
         try {
@@ -55,7 +88,7 @@ public final class RendererBatches {
                 return;
             }
             final IBatchEligibility holder = (IBatchEligibility) renderer;
-            final byte state = holder.angelica$batchState();
+            final byte state = state(renderer, holder);
             BatchEligibility.begin(state, GLSMDraws.drawCalls);
             try {
                 renderer.func_147500_a(tile, x, y, z, partialTicks);
@@ -74,7 +107,7 @@ public final class RendererBatches {
             return;
         }
         final IBatchEligibility holder = (IBatchEligibility) renderer;
-        final byte state = holder.angelica$batchState();
+        final byte state = state(renderer, holder);
         final boolean recording = AngelicaConfig.entityShadowReplayEnabled()
             && EntityShadowReplay.beginRenderer(renderer, entity, partialTicks, state);
         BatchEligibility.begin(state, GLSMDraws.drawCalls);
