@@ -22,6 +22,7 @@ import org.objectweb.asm.Opcodes;
  *   JMChunkCache.put, invalidate and closeSilently (JourneyMap): see ChunkNotes.
  *   LodRequestModule, FullDataSourceRequestHandler, FullDataUpdatePropagatorV2 (Distant Horizons): see HorizonTickers.
  *   SkillTreeManager.getSkillTreeEntry (Ars Magica 2): see SkillIndex.
+ *   TileEntityTeleportationPump (ChromatiCraft): see PumpSources.
  *   TextureUtil.uploadTextureImageSubImpl (the game): see below.
  *
  * FTB Chunks drew the whole picture of a region, 512 x 512 blocks, again each time a block in it changed, up to once in three seconds,
@@ -49,11 +50,13 @@ public final class QuietTransformer implements IClassTransformer {
     private static final String REQUESTS = HORIZONS + "multiplayer/server/FullDataSourceRequestHandler";
     private static final String UPDATES = HORIZONS + "file/fullDatafile/V2/FullDataUpdatePropagatorV2";
 
+    private static final String PUMP = "Reika/ChromatiCraft/TileEntity/Acquisition/TileEntityTeleportationPump";
+    private static final String FLUID_STACK = "Lnet/minecraftforge/fluids/FluidStack;";
     private static final String TEXTURES = "net/minecraft/client/renderer/texture/TextureUtil";
     private static final int STRIPE = 4194304;
 
     private static final String HERE = "com/akashic/thepatcher/module/threads/";
-    private static final String STALE = "akashic$stale", CHANGED = "akashic$changed";
+    private static final String STALE = "akashic$stale", CHANGED = "akashic$changed", SEARCH = "akashic$search", SOURCE = "akashic$source";
 
     public static void register(List<String> transformers) {
         if (Boolean.getBoolean(DISABLE)) {
@@ -75,6 +78,8 @@ public final class QuietTransformer implements IClassTransformer {
             case PICTURE:
             case UPDATES:
                 return 3;
+            case PUMP:
+                return 4;
             default:
                 return 0;
         }
@@ -152,6 +157,9 @@ public final class QuietTransformer implements IClassTransformer {
                 case UPDATES:
                     if (method.equals("runUpdateQueue") || method.equals("runParentUpdates") || method.equals("runChildUpdates")) return new Calls(out);
                     break;
+                case PUMP:
+                    if (method.equals("<init>") || method.equals("updateEntity")) return new Pump(out, method.equals("<init>"));
+                    break;
                 case TEXTURES:
                     if (id.equals("func_110993_a(Ljava/awt/image/BufferedImage;IIZZ)V")) return new Stripes(out);
                     break;
@@ -191,6 +199,22 @@ public final class QuietTransformer implements IClassTransformer {
                 out.visitMethodInsn(Opcodes.INVOKEVIRTUAL, FTB + "FTBChunksClient", "getMinimapRenderer", "()L" + FTB + "minimap/MinimapRenderer;", false);
                 out.visitMethodInsn(Opcodes.INVOKEVIRTUAL, FTB + "minimap/MinimapRenderer", "requestTextureRefresh", "()V", false);
                 out.visitInsn(Opcodes.RETURN);
+                out.visitMaxs(0, 0);
+                out.visitEnd();
+            }
+            if (type.equals(PUMP)) {
+                super.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_TRANSIENT, SEARCH, "L" + HERE + "PumpSources$Search;", null, null).visitEnd();
+                // The constructor that javac made for the pump itself, with an unused last argument.
+                final MethodVisitor out = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, SOURCE,
+                    "(III" + FLUID_STACK + ")Ljava/lang/Object;", null, null);
+                out.visitCode();
+                out.visitTypeInsn(Opcodes.NEW, PUMP + "$FluidSource");
+                out.visitInsn(Opcodes.DUP);
+                for (int i = 0; i < 3; i++) out.visitVarInsn(Opcodes.ILOAD, i);
+                out.visitVarInsn(Opcodes.ALOAD, 3);
+                out.visitInsn(Opcodes.ACONST_NULL);
+                out.visitMethodInsn(Opcodes.INVOKESPECIAL, PUMP + "$FluidSource", "<init>", "(III" + FLUID_STACK + "L" + PUMP + "$1;)V", false);
+                out.visitInsn(Opcodes.ARETURN);
                 out.visitMaxs(0, 0);
                 out.visitEnd();
             }
@@ -239,6 +263,78 @@ public final class QuietTransformer implements IClassTransformer {
                 }
                 visitLabel(rest);
                 if (frames) visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+            }
+        }
+
+        /**
+         * The lists of the pump, and in its tick, after "int r = getRange()" of the search:
+         *   search = PumpSources.step(search, fluids, counts, world, x, z, r, fastscan); scanY = PumpSources.height(search); r = -1;
+         * so that the loops from -r to r have nothing to do, and the rest of the search goes on as it was.
+         */
+        private final class Pump extends MethodVisitor {
+            private final boolean constructor;
+            private boolean range;
+
+            Pump(MethodVisitor out, boolean constructor) {
+                super(Opcodes.ASM5, out);
+                this.constructor = constructor;
+            }
+
+            @Override
+            public void visitTypeInsn(int opcode, String name) {
+                final boolean lists = constructor && opcode == Opcodes.NEW && name.equals("java/util/HashMap");
+                if (lists) edits++;
+                super.visitTypeInsn(opcode, lists ? HERE + "PumpSources$Lists" : name);
+            }
+
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                range = name.equals("getRange") && desc.equals("()I");
+                if (constructor && owner.equals("java/util/HashMap") && name.equals("<init>")) {
+                    super.visitMethodInsn(opcode, HERE + "PumpSources$Lists", name, desc, itf);
+                } else if (owner.equals("java/util/Collections") && (name.equals("shuffle") || name.equals("sort"))) {
+                    edits++;
+                    super.visitMethodInsn(opcode, HERE + "PumpSources", name, desc, false);
+                } else {
+                    super.visitMethodInsn(opcode, owner, name, desc, itf);
+                }
+            }
+
+            @Override
+            public void visitInsn(int opcode) {
+                range = false;
+                super.visitInsn(opcode);
+            }
+
+            @Override
+            public void visitVarInsn(int opcode, int index) {
+                super.visitVarInsn(opcode, index);
+                if (!range || opcode != Opcodes.ISTORE) return;
+                range = false;
+                edits++;
+                super.visitVarInsn(Opcodes.ALOAD, 0);
+                mine(SEARCH, "L" + HERE + "PumpSources$Search;");
+                mine("fluids", "Ljava/util/HashMap;");
+                mine("counts", "LReika/DragonAPI/Instantiable/Data/Maps/CountMap;");
+                super.visitVarInsn(Opcodes.ALOAD, 1);
+                super.visitVarInsn(Opcodes.ILOAD, 2);
+                super.visitVarInsn(Opcodes.ILOAD, 4);
+                super.visitVarInsn(Opcodes.ILOAD, index);
+                mine("fastscan", "Z");
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "PumpSources", "step", "(L" + HERE + "PumpSources$Search;Ljava/util/HashMap;"
+                    + "LReika/DragonAPI/Instantiable/Data/Maps/CountMap;Lnet/minecraft/world/World;IIIZ)L" + HERE + "PumpSources$Search;", false);
+                super.visitFieldInsn(Opcodes.PUTFIELD, type, SEARCH, "L" + HERE + "PumpSources$Search;");
+                super.visitVarInsn(Opcodes.ALOAD, 0);
+                mine(SEARCH, "L" + HERE + "PumpSources$Search;");
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "PumpSources", "height", "(L" + HERE + "PumpSources$Search;)I", false);
+                super.visitFieldInsn(Opcodes.PUTFIELD, type, "scanY", "I");
+                super.visitInsn(Opcodes.ICONST_M1);
+                super.visitVarInsn(Opcodes.ISTORE, index);
+            }
+
+            private void mine(String field, String desc) {
+                super.visitVarInsn(Opcodes.ALOAD, 0);
+                super.visitFieldInsn(Opcodes.GETFIELD, type, field, desc);
             }
         }
 

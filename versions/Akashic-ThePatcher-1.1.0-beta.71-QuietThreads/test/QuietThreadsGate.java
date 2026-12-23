@@ -1,3 +1,5 @@
+import Reika.ChromatiCraft.TileEntity.Acquisition.TileEntityTeleportationPump;
+import Reika.DragonAPI.Libraries.World.ReikaWorldHelper;
 import am2.api.SkillTreeEntry;
 import am2.api.spell.component.interfaces.ISkillTreeEntry;
 import am2.spell.SkillTreeManager;
@@ -17,14 +19,22 @@ import java.lang.reflect.Method;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import journeymap.common.chunk.JMChunkCache;
 import journeymap.common.chunk.JMChunkSnapshot;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockLiquid;
 import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import net.minecraft.world.ChunkCoordIntPair;
+import net.minecraft.world.World;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 import org.lwjgl.opengl.GL11;
 
 /** The changes, applied by the real transformer to fixtures with the calls of the mods. Takes about 20 seconds, nearly all waiting. */
@@ -41,7 +51,7 @@ public final class QuietThreadsGate {
         try {
             final Class<?> gate = Class.forName(QuietThreadsGate.class.getName(), true, Launch.classLoader);
             // With arguments, only those tests.
-            for (String test : args.length > 0 ? args : new String[] {"shapes", "pictures", "notes", "skills", "textures", "tickers"}) {
+            for (String test : args.length > 0 ? args : new String[] {"shapes", "pictures", "notes", "skills", "textures", "pumps", "tickers"}) {
                 gate.getMethod(test).invoke(null);
                 System.out.println(test + " PASS");
             }
@@ -63,6 +73,7 @@ public final class QuietThreadsGate {
         final QuietTransformer transformer = new QuietTransformer();
         for (String name : new String[] {"dev.ftb.mods.ftbchunks.client.map.MapRegion", "dev.ftb.mods.ftbchunks.client.map.MapRegionTexture",
             "net.minecraft.client.renderer.texture.TextureUtil", "journeymap.common.chunk.JMChunkCache", "am2.spell.SkillTreeManager",
+            "Reika.ChromatiCraft.TileEntity.Acquisition.TileEntityTeleportationPump",
             "com.seibel.distanthorizons.core.generation.queues.LodRequestModule",
             "com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler",
             "com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2", "some.other.Type"}) {
@@ -219,6 +230,157 @@ public final class QuietThreadsGate {
             check(GL11.stripes == (size[0] * (long) size[1] + 4194304 / size[0] * size[0] - 1) / (4194304 / size[0] * size[0]), "as many stripes as before");
             check(size[0] * size[1] > 70000 || made < 600000, "without the array of 16 MB: " + made + " bytes for " + size[0] + " x " + size[1]);
         }
+    }
+
+    private static final Fluid OIL = new Fluid(), FUEL = new Fluid();
+
+    private static World lake(Random random, int x, int z, int range) {
+        final World world = new World();
+        final Block stone = new Block(), water = new BlockLiquid();
+        final Block[] others = {new ReikaWorldHelper.Pool(OIL, 1000), new ReikaWorldHelper.Pool(OIL, 250), new ReikaWorldHelper.Pool(FUEL, 1000),
+            new ReikaWorldHelper.Pool(FUEL, -1), new ReikaWorldHelper.Pool(FUEL, 0)};
+        for (int i = x - range - 3; i <= x + range + 3; i++) for (int k = z - range - 3; k <= z + range + 3; k++) for (int y = 0; y < 60; y++) {
+            if (y > 34 && y < 50) continue;
+            final int kind = random.nextInt(12);
+            world.set(i, y, k, kind < 5 ? others[kind] : kind < 8 ? water : stone);
+        }
+        world.set(x, 255, z, water);
+        return world;
+    }
+
+    /** Every block that the pump should find, as x, y, z and amount, by a look at each position. */
+    private static Set<String> all(World world, int x, int z, int range, Fluid fluid) {
+        final Set<String> all = new HashSet<>();
+        for (int y = 0; y < 256; y++) for (int i = x - range; i <= x + range; i++) for (int k = z - range; k <= z + range; k++) {
+            final Block block = world.func_147439_a(i, y, k);
+            if (fluid == FluidRegistry.WATER && block instanceof BlockLiquid) all.add(i + " " + y + " " + k + " 100");
+            if (!(block instanceof ReikaWorldHelper.Pool)) continue;
+            final ReikaWorldHelper.Pool pool = (ReikaWorldHelper.Pool) block;
+            if (pool.fluid == fluid && pool.amount > 0) all.add(i + " " + y + " " + k + " " + pool.amount);
+        }
+        return all;
+    }
+
+    private static int search(TileEntityTeleportationPump pump, World world, int x, int z) {
+        int ticks = 0;
+        do {
+            pump.updateEntity(world, x, 70, z, 0);
+            world.time++;
+            check(++ticks < 5000, "the search ends");
+        } while (pump.scanning || pump.fastscan);
+        return ticks;
+    }
+
+    private static void drain(TileEntityTeleportationPump pump, World world, int x, int z, Fluid fluid, Set<String> expected) {
+        pump.selected = fluid;
+        int amount = 0;
+        for (String each : expected) amount += Integer.parseInt(each.substring(each.lastIndexOf(' ') + 1));
+        check(pump.counts().get(fluid) == amount, "the amount shown: " + pump.counts().get(fluid) + ", " + amount);
+        for (int i = expected.size() + 5; i > 0; i--) pump.updateEntity(world, x, 70, z, 0);
+        final Set<String> pumped = new HashSet<>();
+        int last = 255;
+        for (int[] at : pump.pumped) {
+            check(at[1] <= last, "from the top down");
+            last = at[1];
+            check(pumped.add(at[0] + " " + at[1] + " " + at[2] + " " + at[3]), "each block once");
+        }
+        check(pumped.equals(expected), "every block: " + pumped.size() + " of " + expected.size());
+        check(pump.counts().get(fluid) == 0, "and nothing is left");
+        pump.pumped.clear();
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void pumps() {
+        final Random random = new Random(11);
+        for (int[] at : new int[][] {{0, 0, 20}, {-37, 1000, 9}, {123456, -98765, 24}}) {
+            final World world = lake(random, at[0], at[1], at[2]);
+            final Map<Fluid, Set<String>> expected = new HashMap<>();
+            for (Fluid fluid : new Fluid[] {FluidRegistry.WATER, OIL, FUEL}) expected.put(fluid, all(world, at[0], at[1], at[2], fluid));
+
+            // A new pump; the other range before it is what an upgrade beside it does, in the middle of the search.
+            final TileEntityTeleportationPump pump = new TileEntityTeleportationPump();
+            pump.range = 30;
+            pump.updateEntity(world, at[0], 70, at[1], 0);
+            pump.range(at[2]);
+            world.asked.clear();
+            int height = 0;
+            world.time++;
+            while (pump.scanning) {
+                check(pump.height() >= height && pump.height() < 256, "the height goes up");
+                height = pump.height();
+                pump.updateEntity(world, at[0], 70, at[1], 0);
+                world.time++;
+            }
+            check(pump.height() == 256, "to the end");
+            for (int times : world.asked.values()) check(times == 1, "each chunk is asked for once");
+            for (Map.Entry<Fluid, Set<String>> each : expected.entrySet()) {
+                // Pumping empties the world, so it is filled again for the next pump.
+                if (each.getKey() != OIL) drain(pump, world, at[0], at[1], each.getKey(), each.getValue());
+            }
+
+            // The addon: sources that are gone are dropped, during the search too, and the lists of two liquids are joined.
+            final TileEntityTeleportationPump joined = new TileEntityTeleportationPump();
+            joined.range = at[2];
+            joined.scanning = false;
+            joined.selected = FUEL;
+            final World second = lake(new Random(at[2]), at[0], at[1], at[2]);
+            final Set<String> both = all(second, at[0], at[1], at[2], OIL);
+            both.addAll(all(second, at[0], at[1], at[2], FUEL));
+            final Map<Object, Object> lists = (Map<Object, Object>) joined.fluids();
+            check(((List<Object>) lists.get(FUEL)).isEmpty() && lists.isEmpty(), "an empty list for a liquid not found yet, and still nothing in the pump");
+            final Set<String> found = new HashSet<>();
+            for (int tick = 0; tick < 5000 && (joined.age == 0 || joined.fastscan || !lists.isEmpty()); tick++) {
+                final List<Object> to = (List<Object>) lists.get(FUEL), from = (List<Object>) lists.get(OIL);
+                if (!from.isEmpty()) {
+                    if (random.nextBoolean()) from.get(0);
+                    to.addAll(from);
+                    from.clear();
+                }
+                for (int n = 0; n < 64 && !to.isEmpty(); n++) {
+                    final Object source = to.get(0);
+                    check(source == to.get(0), "the first source stays the first");
+                    check(n % 16 != 0 || to.size() > 3000 || to.toArray().length == to.size() && to.toArray()[0] == source, "the whole list");
+                    check(to.remove(0) == source, "until it is removed");
+                    final int[] place = TileEntityTeleportationPump.place(source);
+                    check(found.add(place[0] + " " + place[1] + " " + place[2] + " " + place[3]), "each source once");
+                }
+                joined.selected = null;
+                joined.updateEntity(second, at[0], 70, at[1], 0);
+                second.time++;
+            }
+            check(found.equals(both), "the sources of both: " + found.size() + " of " + both.size());
+        }
+
+        // Loaded beside an ocean where a chunk takes 4 ms: the game never waits long, and the list is small.
+        final World ocean = new World();
+        final Block water = new BlockLiquid();
+        final int range = 128;
+        for (int x = -range; x <= range; x++) for (int z = -range; z <= range; z++) for (int y = 40; y < 63; y++) ocean.set(x, y, z, water);
+        ocean.waitNanos = 4_000_000;
+        final TileEntityTeleportationPump[] loaded = new TileEntityTeleportationPump[3];
+        for (int i = 0; i < loaded.length; i++) {
+            loaded[i] = new TileEntityTeleportationPump();
+            loaded[i].range = range;
+            loaded[i].scanning = false;
+        }
+        long longest = 0;
+        for (int tick = 0; tick == 0 || loaded[0].fastscan || loaded[1].fastscan || loaded[2].fastscan; tick++) {
+            check(tick < 3000, "the search ends");
+            final long since = System.nanoTime();
+            for (TileEntityTeleportationPump pump : loaded) pump.updateEntity(ocean, 0, 70, 0, 0);
+            // The first ticks run before Java has compiled the code.
+            if (tick > 40) longest = Math.max(longest, System.nanoTime() - since);
+            ocean.time++;
+        }
+        check(longest < 45_000_000, "10 ms and the last chunk, for all pumps together: " + longest / 1000000 + " ms");
+        final int blocks = (range * 2 + 1) * (range * 2 + 1) * 23;
+        for (TileEntityTeleportationPump pump : loaded) check(((List<?>) pump.fluids().get(FluidRegistry.WATER)).size() == blocks, "all of the ocean");
+        System.gc();
+        final long with = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+        for (TileEntityTeleportationPump pump : loaded) ((List<?>) pump.fluids().get(FluidRegistry.WATER)).clear();
+        System.gc();
+        final long each = (with - Runtime.getRuntime().totalMemory() + Runtime.getRuntime().freeMemory()) / 3;
+        check(each < blocks * 8L, "at most 8 bytes for each block, not 80: " + each * 10 / blocks / 10.0);
     }
 
     private static Thread start(final Runnable work) {
