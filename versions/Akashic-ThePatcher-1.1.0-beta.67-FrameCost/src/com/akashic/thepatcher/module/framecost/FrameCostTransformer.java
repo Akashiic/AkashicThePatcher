@@ -1,0 +1,235 @@
+package com.akashic.thepatcher.module.framecost;
+
+import java.util.List;
+
+import com.akashic.thepatcher.util.BundleLog;
+
+import net.minecraft.launchwrapper.IClassTransformer;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.Label;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+
+/**
+ * Work that some classes repeat for every entity, every tick or every frame, with the same result each time.
+ *
+ *   EventBus.post: hot events are delivered by EventLanes.
+ *   AM2 PlayGround PGCommonEventHandler: asks for the contingency spell of each living entity, each tick, through a
+ *       method that lists all the methods of a class. That method is now looked up once.
+ *   Ars Magica 2 AMEventHandler: writes the UUID of each living entity as text, each tick, only while a "dilute time"
+ *       entity exists to compare it with.
+ *   Fossils and Archeology fish: the search for a mate runs only for a fish that can have one, on the server, and the
+ *       spawner stops at a crowd (see FishCrowd): they are not water creatures for the game, so nothing limited them.
+ *   Galacticraft WorldProviderSpace: walks the call stack at each question about the time, to find the /time command. It
+ *       now does it only while the command runs.
+ *   GTNHLib VertexFormat: the integers of each Tessellator draw are copied by VertexWriters.
+ *   Client watchdogs of this mod: the same lookups, once.
+ *
+ * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
+ * them with -Dakashic.frameCost.skip=<simple class name>,...
+ */
+public final class FrameCostTransformer implements IClassTransformer {
+
+    static final String DISABLE = "akashic.frameCost.disable";
+    static final String SKIP = "akashic.frameCost.skip";
+    static final String BUS = "cpw.mods.fml.common.eventhandler.EventBus";
+    static final String PLAYGROUND = "airburn.am2playground.event.forge.PGCommonEventHandler";
+    private static final String COMPAT = "airburn/am2playground/preloader/IndependentCompatibilityTransform";
+    static final String ARS = "am2.AMEventHandler";
+    static final String FISH = "fossilsarcheology.server.entity.EntityFishBase";
+    static final String FISH_KINDS = "fossilsarcheology.server.entity.mob.Entity";
+    static final String SPACE = "micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace";
+    static final String TIME = "net.minecraft.command.CommandTime";
+    static final String HANDOFF = "com.akashic.forbiddenhandoff.util.Reflect";
+    static final String HOLOGRAM = "com.akashic.forbiddenhologram.util.Reflect";
+    static final String VERTICES = "com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat";
+    private static final String WRITERS = "com/akashic/thepatcher/module/framecost/VertexWriters";
+    private static final String LANES = "com/akashic/thepatcher/module/framecost/EventLanes";
+    private static final String COSTS = "com/akashic/thepatcher/module/framecost/FrameCosts";
+    private static final String CROWD = "com/akashic/thepatcher/module/framecost/FishCrowd";
+    private static final String SLOWED = "slowedEntitiesUUIDs";
+    private static final String LIVING = "net/minecraft/entity/EntityLiving";
+
+    public static void register(List<String> transformers) {
+        if (Boolean.getBoolean(DISABLE)) {
+            BundleLog.info("Frame cost fixes disabled by -D" + DISABLE + "=true.");
+            return;
+        }
+        transformers.add(FrameCostTransformer.class.getName());
+    }
+
+    @Override
+    public byte[] transform(String name, String transformedName, byte[] bytes) {
+        if (bytes == null || transformedName == null) return bytes;
+        final int expected = expected(transformedName);
+        if (expected == 0) return bytes;
+        final String simple = transformedName.substring(transformedName.lastIndexOf('.') + 1);
+        if (("," + System.getProperty(SKIP, "") + ",").contains("," + simple + ",")) {
+            BundleLog.info("Frame cost fix skipped by -D" + SKIP + ": " + transformedName + ".");
+            return bytes;
+        }
+        try {
+            final ClassReader reader = new ClassReader(bytes);
+            final ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+            final Editor editor = new Editor(writer, transformedName);
+            reader.accept(editor, 0);
+            if (editor.edits != expected && (expected > 0 || editor.edits == 0)) {
+                if (expected > 0) {
+                    BundleLog.info("Frame cost fix not applied to " + transformedName + ": unexpected shape ("
+                        + editor.edits + " of " + expected + ").");
+                }
+                return bytes;
+            }
+            BundleLog.info("Frame cost fix applied: " + transformedName + ".");
+            return writer.toByteArray();
+        } catch (RuntimeException error) {
+            BundleLog.error("Frame cost fix rejected " + transformedName + "; original bytecode retained.", error);
+            return bytes;
+        }
+    }
+
+    /** Edits a class must have; -1 when any number will do; 0 when the class is not ours. */
+    private static int expected(String name) {
+        switch (name) {
+            case BUS: return 1;
+            case PLAYGROUND: return 1;
+            case ARS: return 1;
+            case FISH: return 2;
+            case SPACE: return 2;
+            case TIME: return 1;
+            case VERTICES: return 1;
+            case HANDOFF: return -1;
+            case HOLOGRAM: return -1;
+            case FISH_KINDS + "Coelacanth": return -1;
+            case FISH_KINDS + "Nautilus": return -1;
+            case FISH_KINDS + "AlligatorGar": return -1;
+            case FISH_KINDS + "Sturgeon": return -1;
+            default: return 0;
+        }
+    }
+
+    private static final class Editor extends ClassVisitor {
+        private final String target;
+        private final String internal;
+        private final boolean fish;
+        /** Type of the map of slowed entities, when the class has it. */
+        private String slowed;
+        int edits;
+
+        Editor(ClassVisitor out, String target) {
+            super(Opcodes.ASM5, out);
+            this.target = target;
+            internal = target.replace('.', '/');
+            fish = target.startsWith("fossilsarcheology.");
+        }
+
+        @Override
+        public FieldVisitor visitField(int access, String field, String desc, String signature, Object value) {
+            if (SLOWED.equals(field) && (access & Opcodes.ACC_STATIC) != 0
+                && ("Ljava/util/Map;".equals(desc) || "Ljava/util/HashMap;".equals(desc))) slowed = desc;
+            return super.visitField(access, field, desc, signature, value);
+        }
+
+        @Override
+        public MethodVisitor visitMethod(int access, final String method, final String desc, String signature, String[] exceptions) {
+            final MethodVisitor out = super.visitMethod(access, method, desc, signature, exceptions);
+            return new MethodVisitor(Opcodes.ASM5, out) {
+                @Override
+                public void visitCode() {
+                    super.visitCode();
+                    if (BUS.equals(target) && "post".equals(method)
+                        && "(Lcpw/mods/fml/common/eventhandler/Event;)Z".equals(desc)) {
+                        post();
+                    } else if (VERTICES.equals(target) && "writeToBuffer0".equals(method) && "(J[II)J".equals(desc)) {
+                        vertices();
+                    } else if (TIME.equals(target) && ("func_71515_b".equals(method) || "processCommand".equals(method))) {
+                        edits++;
+                        visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "timeCommand", "()V", false);
+                    } else if (fish && "func_70601_bi".equals(method) && "()Z".equals(desc)) {
+                        edits++;
+                        guard("canSpawn", Opcodes.ICONST_0, Opcodes.IRETURN);
+                    } else if (FISH.equals(target) && "getClosestMate".equals(method)) {
+                        edits++;
+                        guard("canMate", Opcodes.ACONST_NULL, Opcodes.ARETURN);
+                    }
+                }
+
+                /** if (!FishCrowd.check(this)) return value; */
+                private void guard(String check, int value, int result) {
+                    final Label go = new Label();
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitMethodInsn(Opcodes.INVOKESTATIC, CROWD, check, "(L" + LIVING + ";)Z", false);
+                    visitJumpInsn(Opcodes.IFNE, go);
+                    visitInsn(value);
+                    visitInsn(result);
+                    visitLabel(go);
+                    visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                }
+
+                /** long r = VertexWriters.write(this, pointer, data, size); if (r != 0) return r; */
+                private void vertices() {
+                    edits++;
+                    final Label original = new Label();
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitVarInsn(Opcodes.LLOAD, 1);
+                    visitVarInsn(Opcodes.ALOAD, 3);
+                    visitVarInsn(Opcodes.ILOAD, 4);
+                    visitMethodInsn(Opcodes.INVOKESTATIC, WRITERS, "write", "(L" + internal + ";J[II)J", false);
+                    visitInsn(Opcodes.DUP2);
+                    visitInsn(Opcodes.LCONST_0);
+                    visitInsn(Opcodes.LCMP);
+                    visitJumpInsn(Opcodes.IFEQ, original);
+                    visitInsn(Opcodes.LRETURN);
+                    visitLabel(original);
+                    visitFrame(Opcodes.F_SAME1, 0, null, 1, new Object[] { Opcodes.LONG });
+                    visitInsn(Opcodes.POP2);
+                }
+
+                /** int r = EventLanes.post(this, busID, event); if (r >= 0) return r; */
+                private void post() {
+                    edits++;
+                    final Label original = new Label();
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitFieldInsn(Opcodes.GETFIELD, internal, "busID", "I");
+                    visitVarInsn(Opcodes.ALOAD, 1);
+                    visitMethodInsn(Opcodes.INVOKESTATIC, LANES, "post",
+                        "(L" + internal + ";ILcpw/mods/fml/common/eventhandler/Event;)I", false);
+                    visitInsn(Opcodes.DUP);
+                    visitJumpInsn(Opcodes.IFLT, original);
+                    visitInsn(Opcodes.IRETURN);
+                    visitLabel(original);
+                    visitFrame(Opcodes.F_SAME1, 0, null, 1, new Object[] { Opcodes.INTEGER });
+                    visitInsn(Opcodes.POP);
+                }
+
+                @Override
+                public void visitMethodInsn(int opcode, String owner, String called, String type, boolean isInterface) {
+                    if (ARS.equals(target) && "onEntityLiving".equals(method) && "java/util/UUID".equals(owner)
+                        && "toString".equals(called) && slowed != null) {
+                        edits++;
+                        super.visitFieldInsn(Opcodes.GETSTATIC, internal, SLOWED, slowed);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "key", "(Ljava/util/UUID;Ljava/util/Map;)Ljava/lang/String;", false);
+                    } else if (PLAYGROUND.equals(target) && COMPAT.equals(owner) && "filterBlockedTickContingency".equals(called)) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "tickContingency", type, false);
+                    } else if (SPACE.equals(target) && "isCalledBy".equals(called) && "(Ljava/lang/Class;)Z".equals(type)) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "calledByTimeCommand",
+                            "(Ljava/lang/SecurityManager;Ljava/lang/Class;)Z", false);
+                    } else if ((HANDOFF.equals(target) || HOLOGRAM.equals(target)) && "java/lang/Class".equals(owner)
+                        && ("getMethods".equals(called) || "getDeclaredMethods".equals(called))) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, called, "(Ljava/lang/Class;)[Ljava/lang/reflect/Method;", false);
+                    } else {
+                        super.visitMethodInsn(opcode, owner, called, type, isInterface);
+                    }
+                }
+            };
+        }
+    }
+}
