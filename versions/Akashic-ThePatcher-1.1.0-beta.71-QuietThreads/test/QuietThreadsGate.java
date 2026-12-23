@@ -1,13 +1,25 @@
+import Reika.ChromatiCraft.Block.BlockFakeSky;
+import Reika.ChromatiCraft.ChromaticEventManager;
+import Reika.ChromatiCraft.Registry.Chromabilities;
 import Reika.ChromatiCraft.TileEntity.Acquisition.TileEntityTeleportationPump;
+import Reika.DragonAPI.Instantiable.Data.Immutable.DecimalPosition;
+import Reika.DragonAPI.Instantiable.Effects.TruncatedCube;
+import Reika.DragonAPI.Instantiable.Event.CanSeeSkyEvent;
+import Reika.DragonAPI.Instantiable.Event.Client.LightVisualBrightnessEvent;
 import Reika.DragonAPI.Libraries.World.ReikaWorldHelper;
+import am2.AMEventHandler;
 import am2.api.SkillTreeEntry;
 import am2.api.spell.component.interfaces.ISkillTreeEntry;
 import am2.spell.SkillTreeManager;
+import com.akashic.thepatcher.module.framecost.CubeFaces;
 import com.akashic.thepatcher.module.threads.QuietTransformer;
 import com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2;
 import com.seibel.distanthorizons.core.generation.queues.LodRequestModule;
 import com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler;
+import cpw.mods.fml.common.eventhandler.Event;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import dev.ftb.mods.ftbchunks.client.FTBChunksClient;
+import dev.ftb.mods.ftbchunks.client.map.BlockKeys;
 import dev.ftb.mods.ftbchunks.client.map.MapRegion;
 import dev.ftb.mods.ftbchunks.client.map.MapRegionTexture;
 import java.awt.image.BufferedImage;
@@ -18,23 +30,38 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import journeymap.client.cartography.color.ColorManager;
+import journeymap.client.model.block.BlockMD;
 import journeymap.common.chunk.JMChunkCache;
 import journeymap.common.chunk.JMChunkSnapshot;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureUtil;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
+import net.tclproject.mysteriumlib.asm.fixes.MysteriumPatchesFixesMagicka;
+import noppes.npcs.CustomNpcs;
+import noppes.npcs.ScriptForgeEventHandler;
+import noppes.npcs.controllers.ScriptController;
+import noppes.npcs.controllers.data.ForgeDataScript;
 import org.lwjgl.opengl.GL11;
 
 /** The changes, applied by the real transformer to fixtures with the calls of the mods. Takes about 20 seconds, nearly all waiting. */
@@ -51,7 +78,7 @@ public final class QuietThreadsGate {
         try {
             final Class<?> gate = Class.forName(QuietThreadsGate.class.getName(), true, Launch.classLoader);
             // With arguments, only those tests.
-            for (String test : args.length > 0 ? args : new String[] {"shapes", "pictures", "notes", "skills", "textures", "pumps", "tickers"}) {
+            for (String test : args.length > 0 ? args : new String[] {"shapes", "pictures", "notes", "skills", "textures", "sky", "light", "cubes", "names", "pumps", "tickers"}) {
                 gate.getMethod(test).invoke(null);
                 System.out.println(test + " PASS");
             }
@@ -74,6 +101,11 @@ public final class QuietThreadsGate {
         for (String name : new String[] {"dev.ftb.mods.ftbchunks.client.map.MapRegion", "dev.ftb.mods.ftbchunks.client.map.MapRegionTexture",
             "net.minecraft.client.renderer.texture.TextureUtil", "journeymap.common.chunk.JMChunkCache", "am2.spell.SkillTreeManager",
             "Reika.ChromatiCraft.TileEntity.Acquisition.TileEntityTeleportationPump",
+            "Reika.DragonAPI.Instantiable.Event.CanSeeSkyEvent", "Reika.ChromatiCraft.Block.BlockFakeSky$SkyCache",
+            "Reika.DragonAPI.Instantiable.Event.Client.LightVisualBrightnessEvent", "Reika.DragonAPI.Instantiable.Effects.TruncatedCube",
+            "Reika.ChromatiCraft.Registry.Chromabilities", "net.tclproject.mysteriumlib.asm.fixes.MysteriumPatchesFixesMagicka",
+            "journeymap.client.cartography.color.ColorManager", "journeymap.client.model.block.BlockMD$BlockMDCacheKey",
+            "dev.ftb.mods.ftbchunks.client.map.BlockKeys",
             "com.seibel.distanthorizons.core.generation.queues.LodRequestModule",
             "com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler",
             "com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2", "some.other.Type"}) {
@@ -109,6 +141,202 @@ public final class QuietThreadsGate {
         check("drawing 3".equals(picture.bakedTexture()) && picture.drawings == 4, "the minimap looks through the other method");
         picture.finish();
         check("drawing 4".equals(picture.bakedTexture()) && picture.drawings == 4, "and gets the new one");
+    }
+
+    public static void sky() {
+        final Random random = new Random(71);
+        final Chunk[] chunks = new Chunk[6];
+        for (int i = 0; i < chunks.length; i++) {
+            chunks[i] = new Chunk();
+            chunks[i].field_76637_e = new World();
+            chunks[i].field_76635_g = random.nextInt(9) - 4;
+            chunks[i].field_76647_h = random.nextInt(9) - 4;
+            for (int n = 0; n < 256; n++) chunks[i].field_76634_f[n] = random.nextInt(250);
+        }
+        CanSeeSkyEvent.fire(chunks[0], 0, 0, 0);
+        ask(chunks, random, false, "nobody listens");
+        CanSeeSkyEvent.LISTENERS.add(3, EventPriority.NORMAL, new ScriptForgeEventHandler(), EventPriority.LOWEST, new ChromaticEventManager());
+        BlockFakeSky.keys = 0;
+        ask(chunks, random, false, "ChromatiCraft without false sky");
+        check(BlockFakeSky.keys == 0, "nothing to look up: " + BlockFakeSky.keys);
+        for (Chunk chunk : chunks) {
+            for (int n = 0; n < 90; n++) {
+                final int y = random.nextInt(250);
+                BlockFakeSky.add(chunk.field_76637_e, (chunk.field_76635_g << 4) + random.nextInt(16), random.nextInt(y + 1), y, (chunk.field_76647_h << 4) + random.nextInt(16));
+            }
+        }
+        ask(chunks, random, false, "with false sky");
+        scripts(true);
+        final int heard = ScriptForgeEventHandler.heard;
+        ask(chunks, random, true, "a script of CustomNPC+ hears everything");
+        check(ScriptForgeEventHandler.heard - heard == 40000, "the script hears each one");
+        scripts(false);
+        ask(chunks, random, false, "the scripts are turned off");
+        CanSeeSkyEvent.LISTENERS.add(3, event -> {
+            if ((((CanSeeSkyEvent) event).y & 1) == 0) event.result = false;
+        });
+        ask(chunks, random, true, "somebody else listens too");
+        CanSeeSkyEvent.LISTENERS.removeLast(3);
+        ask(chunks, random, false, "and not any more");
+        BlockFakeSky.clearCache();
+        BlockFakeSky.keys = 0;
+        ask(chunks, random, false, "the false sky is gone");
+        check(BlockFakeSky.keys == 0, "nothing to look up again");
+    }
+
+    private static void scripts(boolean on) {
+        CustomNpcs.server = new MinecraftServer();
+        ScriptController.Instance = new ScriptController();
+        ScriptController.Instance.forgeScripts = new ForgeDataScript();
+        ScriptController.Instance.forgeScripts.enabled = on;
+    }
+
+    public static void light() {
+        final World world = new World();
+        for (int i = 0; i < 16; i++) world.field_73011_w.field_76573_f[i] = i / 20F;
+        // The first question makes one event, to find who listens.
+        LightVisualBrightnessEvent.fire(world, 0, 0, 0);
+        LightVisualBrightnessEvent.fireMixed(0, null, 0, 0, 0, 0, 0);
+        lights(world, 0, false, "nobody listens");
+        LightVisualBrightnessEvent.LISTENERS.add(3, EventPriority.NORMAL, new ScriptForgeEventHandler());
+        LightVisualBrightnessEvent.LightMixedBrightnessEvent.LISTENERS.add(3, EventPriority.NORMAL, new ScriptForgeEventHandler());
+        CustomNpcs.server = null;
+        lights(world, 0, false, "a player on a server");
+        scripts(true);
+        lights(world, 2, false, "a script");
+        scripts(false);
+        lights(world, 0, false, "no script");
+        LightVisualBrightnessEvent.LISTENERS.add(3, event -> ((LightVisualBrightnessEvent) event).brightness += 5);
+        LightVisualBrightnessEvent.LightMixedBrightnessEvent.LISTENERS.add(3,
+            event -> ((LightVisualBrightnessEvent.LightMixedBrightnessEvent) event).value += 5);
+        lights(world, 2, true, "somebody changes it");
+    }
+
+    private static void lights(World world, int events, boolean more, String when) {
+        for (int n = 0; n < 5000; n++) {
+            final int made = Event.made, x = n % 71, y = n % 37, z = n % 13;
+            final float bright = LightVisualBrightnessEvent.fire(world, x, y, z);
+            final int mixed = LightVisualBrightnessEvent.fireMixed(n, null, x, y, z, 3, 4);
+            check(Event.made - made == events, when + ": events made " + (Event.made - made));
+            check(bright == world.field_73011_w.field_76573_f[world.func_72957_l(x, y, z)] + (more ? 5 : 0), when + ": brightness");
+            check(mixed == n + (more ? 5 : 0), when + ": mixed brightness");
+        }
+    }
+
+    /** Point for point what CubeFaces of beta.68 draws. */
+    public static void cubes() {
+        final Random random = new Random(72);
+        for (int n = 0; n < 400; n++) {
+            final double main = random.nextDouble(), cut = random.nextDouble() * main;
+            final double x = random.nextGaussian() * 40, y = n == 0 ? 0 : random.nextGaussian() * 40, z = random.nextGaussian() * 40;
+            final int faces = random.nextInt(), lines = random.nextInt();
+            final float distance = random.nextFloat() * 60;
+            final boolean outline = random.nextBoolean();
+            final TruncatedCube cube = new TruncatedCube(cut, main);
+            Tessellator.drawn.clear();
+            CubeFaces.draw(cube, x, y, z, faces, lines, outline, distance);
+            final List<String> expected = new ArrayList<>(Tessellator.drawn);
+            Tessellator.drawn.clear();
+            final int made = DecimalPosition.made;
+            cube.render(x, y, z, faces, lines, outline, distance);
+            check(expected.equals(Tessellator.drawn), "cube " + n + " is another one");
+            check(expected.size() > 100 && GL11.line == 1.5F, "something is drawn, and the width of lines is back");
+            check(DecimalPosition.made - made == 0 || n == 0, "no points are made: " + (DecimalPosition.made - made));
+        }
+        final TruncatedCube own = new TruncatedCube(0.2, 0.5).cache(9, 9, 9);
+        Tessellator.drawn.clear();
+        own.render(1, 2, 3, 4, 5, false, 6);
+        check(Tessellator.drawn.contains("9.5 9.5 9.2"), "a cube with points of its own keeps them");
+        CubeFaces.enabled = false;
+        Tessellator.drawn.clear();
+        new TruncatedCube(0.2, 0.5).render(1, 2, 3, 4, 5, false, 6);
+        check(Tessellator.drawn.isEmpty(), "turned off with the switch of beta.68");
+        CubeFaces.enabled = true;
+    }
+
+    /** What is asked for each machine or column of a map. */
+    public static void names() throws Exception {
+        final EntityPlayer player = new EntityPlayer();
+        int made = NBTTagCompound.made;
+        for (int n = 0; n < 100; n++) check(!Chromabilities.enabledOn(player, () -> "a"), "no ability");
+        check(!Chromabilities.enabledOn(null, () -> "a") && NBTTagCompound.made == made, "and no tag for it");
+        player.getEntityData().put("chromabilities", 7);
+        check(!Chromabilities.enabledOn(player, () -> "a"), "something else with that name");
+        final NBTTagCompound abilities = new NBTTagCompound();
+        abilities.put("a", true);
+        player.getEntityData().put("chromabilities", abilities);
+        made = NBTTagCompound.made;
+        check(Chromabilities.enabledOn(player, () -> "a") && !Chromabilities.enabledOn(player, () -> "b"), "the ability of the player");
+        check(NBTTagCompound.made == made, "without a new tag");
+
+        final TileEntity tile = new TileEntity();
+        check(!MysteriumPatchesFixesMagicka.hasWorldObj(tile), "no world");
+        tile.world = new World();
+        for (int n = 0; n < 100; n++) check(MysteriumPatchesFixesMagicka.hasWorldObj(tile), "in a world");
+        check(MysteriumPatchesFixesMagicka.texts == 0, "nothing is written: " + MysteriumPatchesFixesMagicka.texts);
+        AMEventHandler.slowedTiles.put("0_0_0", 4);
+        int ticks = 0;
+        for (int n = 0; n < 100; n++) if (MysteriumPatchesFixesMagicka.hasWorldObj(tile)) ticks++;
+        check(ticks == 25, "a slowed machine still is: " + ticks);
+        AMEventHandler.slowedTiles.clear();
+        check(MysteriumPatchesFixesMagicka.hasWorldObj(tile) && MysteriumPatchesFixesMagicka.texts == 100, "until the spell ends");
+
+        final ColorManager colors = new ColorManager();
+        final float[] red = {1, 0, 0};
+        ColorManager.files.put("red", red);
+        for (int n = 0; n < 50; n++) {
+            check(colors.getAverageColor(Collections.singletonList("red")) == red, "a color");
+            check(colors.getAverageColor(Collections.singletonList("none")) == null, "no color");
+        }
+        check(colors.searches == 2, "each one is searched once: " + colors.searches);
+        ColorManager.files.put("none", red);
+        check(colors.getAverageColor(Collections.singletonList("none")) == null, "for a minute");
+        colors.packsLoaded();
+        check(colors.getAverageColor(Collections.singletonList("none")) == red, "or until the packs are loaded again");
+
+        final Random random = new Random(73);
+        for (int n = 0; n < 1000; n++) {
+            final Block block = n == 0 ? null : new Block();
+            final int meta = random.nextInt();
+            check(new BlockMD.BlockMDCacheKey(block, meta).hashCode() == java.util.Arrays.hashCode(new Object[] {block, meta}), "the same number");
+        }
+
+        final List<Block> blocks = new ArrayList<>();
+        for (int n = 0; n < 40; n++) {
+            blocks.add(new Block());
+            BlockKeys.registry.put(blocks.get(n), n % 5 == 0 ? "plain" + n : "mod" + n % 3 + ":block" + n);
+        }
+        final Block unknown = new Block();
+        for (int round = 0; round < 3; round++) {
+            for (int n = 0; n < 40; n++) {
+                for (int meta = -3; meta < 20; meta++) {
+                    final String domain = n % 5 == 0 ? "minecraft" : "mod" + n % 3, path = (n % 5 == 0 ? "plain" : "block") + n + "@" + (meta & 15);
+                    check(BlockKeys.of(blocks.get(n), meta).equals(new ResourceLocation(domain, path)), "name of a block");
+                }
+            }
+            check(BlockKeys.of(null, 0) == BlockKeys.AIR && BlockKeys.of(unknown, 0) == BlockKeys.AIR, "air");
+        }
+        check(BlockKeys.asked == 40 * 16 + 3, "each name is made once: " + BlockKeys.asked);
+        BlockKeys.registry.put(unknown, "late:block");
+        check(BlockKeys.of(unknown, 1).equals(new ResourceLocation("late", "block@1")), "a block without a name can get one later");
+    }
+
+    /** The same answer as with the event, and an event only when it is needed. */
+    private static void ask(Chunk[] chunks, Random random, boolean events, String when) {
+        int yes = 0;
+        for (int n = 0; n < 20000; n++) {
+            final Chunk chunk = chunks[random.nextInt(chunks.length)];
+            final int x = random.nextInt(16), y = random.nextInt(256), z = random.nextInt(16), made = Event.made;
+            final boolean answer = CanSeeSkyEvent.fire(chunk, x, y, z);
+            check(Event.made - made == (events ? 1 : 0), when + ": events made " + (Event.made - made));
+            final CanSeeSkyEvent evt = new CanSeeSkyEvent(chunk, x + (chunk.field_76635_g << 4), y, z + (chunk.field_76647_h << 4));
+            final int keys = BlockFakeSky.keys;
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(evt);
+            BlockFakeSky.keys = keys;
+            check(answer == (evt.result != null ? evt.result : y >= chunk.field_76634_f[z << 4 | x]), when + ": another answer");
+            if (answer) yes++;
+        }
+        check(yes > 1000 && yes < 19000, "both answers happen");
     }
 
     public static void notes() throws Exception {
@@ -363,16 +591,16 @@ public final class QuietThreadsGate {
             loaded[i].range = range;
             loaded[i].scanning = false;
         }
-        long longest = 0;
+        int most = 0;
         for (int tick = 0; tick == 0 || loaded[0].fastscan || loaded[1].fastscan || loaded[2].fastscan; tick++) {
             check(tick < 3000, "the search ends");
-            final long since = System.nanoTime();
+            final int looks = ocean.looks;
             for (TileEntityTeleportationPump pump : loaded) pump.updateEntity(ocean, 0, 70, 0, 0);
-            // The first ticks run before Java has compiled the code.
-            if (tick > 40) longest = Math.max(longest, System.nanoTime() - since);
+            // Counted, not timed: a busy computer makes a tick longer, but never lets it look at more chunks.
+            most = Math.max(most, ocean.looks - looks);
             ocean.time++;
         }
-        check(longest < 45_000_000, "10 ms and the last chunk, for all pumps together: " + longest / 1000000 + " ms");
+        check(most <= 3, "10 ms are at most three chunks of 4 ms, for all pumps together: " + most);
         final int blocks = (range * 2 + 1) * (range * 2 + 1) * 23;
         for (TileEntityTeleportationPump pump : loaded) check(((List<?>) pump.fluids().get(FluidRegistry.WATER)).size() == blocks, "all of the ocean");
         System.gc();

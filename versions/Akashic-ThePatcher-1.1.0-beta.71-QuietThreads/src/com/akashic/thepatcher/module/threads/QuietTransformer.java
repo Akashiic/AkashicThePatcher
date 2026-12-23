@@ -24,6 +24,14 @@ import org.objectweb.asm.Opcodes;
  *   SkillTreeManager.getSkillTreeEntry (Ars Magica 2): see SkillIndex.
  *   TileEntityTeleportationPump (ChromatiCraft): see PumpSources.
  *   TextureUtil.uploadTextureImageSubImpl (the game): see below.
+ *   CanSeeSkyEvent.fire, LightVisualBrightnessEvent.fire and fireMixed (DragonAPI), BlockFakeSky.SkyCache.isForcedSky (ChromatiCraft):
+ *       see EventQuestions.
+ *   TruncatedCube.render (DragonAPI): see CubePoints.
+ *   Chromabilities.enabledOn (ChromatiCraft): asked for each machine that is drawn, it made an empty tag when the player has no ability.
+ *   MysteriumPatchesFixesMagicka.hasWorldObj (Ars Magica 2): it wrote the place of each machine as text, on each tick, to look for it
+ *       in a list of slowed machines that is nearly always empty. Now only when it is not.
+ *   ColorManager (JourneyMap): see MapColors. BlockMDCacheKey.hashCode: the same number without an array.
+ *   BlockKeys.of (FTB Chunks): see BlockNames.
  *
  * FTB Chunks drew the whole picture of a region, 512 x 512 blocks, again each time a block in it changed, up to once in three seconds,
  * and sent it to the graphics card, with the map closed and its minimap turned off. Now a change only marks the picture as old. The
@@ -52,10 +60,19 @@ public final class QuietTransformer implements IClassTransformer {
 
     private static final String PUMP = "Reika/ChromatiCraft/TileEntity/Acquisition/TileEntityTeleportationPump";
     private static final String FLUID_STACK = "Lnet/minecraftforge/fluids/FluidStack;";
+    private static final String SKY = "Reika/DragonAPI/Instantiable/Event/CanSeeSkyEvent", FALSE_SKY = "Reika/ChromatiCraft/Block/BlockFakeSky$SkyCache";
+    private static final String LIGHT = "Reika/DragonAPI/Instantiable/Event/Client/LightVisualBrightnessEvent";
+    private static final String CUBE = "Reika/DragonAPI/Instantiable/Effects/TruncatedCube";
+    private static final String ABILITIES = "Reika/ChromatiCraft/Registry/Chromabilities";
+    private static final String TILES = "net/tclproject/mysteriumlib/asm/fixes/MysteriumPatchesFixesMagicka";
+    private static final String COLORS = "journeymap/client/cartography/color/ColorManager", KEY = "journeymap/client/model/block/BlockMD$BlockMDCacheKey";
+    private static final String NAMES = FTB + "map/BlockKeys";
+    private static final String MULTI_MAP = "Reika/DragonAPI/Instantiable/Data/Maps/MultiMap";
     private static final String TEXTURES = "net/minecraft/client/renderer/texture/TextureUtil";
     private static final int STRIPE = 4194304;
 
     private static final String HERE = "com/akashic/thepatcher/module/threads/";
+    private static final String PLACE = "net/minecraft/util/ResourceLocation";
     private static final String STALE = "akashic$stale", CHANGED = "akashic$changed", SEARCH = "akashic$search", SOURCE = "akashic$source";
 
     public static void register(List<String> transformers) {
@@ -73,7 +90,17 @@ public final class QuietTransformer implements IClassTransformer {
             case REQUESTS:
             case SKILLS:
             case TEXTURES:
+            case SKY:
+            case FALSE_SKY:
+            case CUBE:
+            case ABILITIES:
+            case TILES:
+            case KEY:
                 return 1;
+            case LIGHT:
+            case NAMES:
+                return 2;
+            case COLORS:
             case CACHE:
             case PICTURE:
             case UPDATES:
@@ -159,6 +186,37 @@ public final class QuietTransformer implements IClassTransformer {
                     break;
                 case PUMP:
                     if (method.equals("<init>") || method.equals("updateEntity")) return new Pump(out, method.equals("<init>"));
+                    break;
+                case SKY:
+                    if (id.equals("fire(Lnet/minecraft/world/chunk/Chunk;III)Z")) return new Shortcut(out, method);
+                    break;
+                case FALSE_SKY:
+                    if (id.equals("isForcedSky(Lnet/minecraft/world/World;III)Z")) return new Shortcut(out, method);
+                    break;
+                case LIGHT:
+                    if (id.equals("fire(Lnet/minecraft/world/World;III)F")
+                        || id.equals("fireMixed(ILnet/minecraft/world/IBlockAccess;IIIII)I")) return new Shortcut(out, method);
+                    break;
+                case CUBE:
+                    if (id.equals("render(DDDIIZF)V")) return new Shortcut(out, method);
+                    break;
+                case TILES:
+                    if (id.equals("hasWorldObj(Lnet/minecraft/tileentity/TileEntity;)Z")) return new Shortcut(out, method);
+                    break;
+                case NAMES:
+                    if (id.equals("of(Lnet/minecraft/block/Block;I)Lnet/minecraft/util/ResourceLocation;")) return new Shortcut(out, method);
+                    break;
+                case ABILITIES:
+                    if (id.equals("enabledOn(Lnet/minecraft/entity/player/EntityPlayer;LReika/ChromatiCraft/API/AbilityAPI$Ability;)Z")) return new Other(out);
+                    break;
+                case COLORS:
+                    if (id.equals("getAverageColor(Ljava/util/Collection;)[F") || id.equals("initDefaultBlockColors()V")) return new Other(out);
+                    break;
+                case KEY:
+                    if (id.equals("hashCode()I")) {
+                        number(out);
+                        return null;
+                    }
                     break;
                 case TEXTURES:
                     if (id.equals("func_110993_a(Ljava/awt/image/BufferedImage;IIZZ)V")) return new Stripes(out);
@@ -336,6 +394,191 @@ public final class QuietTransformer implements IClassTransformer {
                 super.visitVarInsn(Opcodes.ALOAD, 0);
                 super.visitFieldInsn(Opcodes.GETFIELD, type, field, desc);
             }
+        }
+
+        /**
+         * A short answer before the rest of the method.
+         *
+         * CanSeeSkyEvent.fire:              if (sky()) return falseSky(chunk, x, y, z) || defaultResult(chunk, x, y, z);
+         * LightVisualBrightnessEvent.fire:  if (light()) return world.provider.lightBrightnessTable[world.getBlockLightValue(x, y, z)];
+         *                      .fireMixed:  if (mixed()) return original;
+         * SkyCache.isForcedSky:             if (data.isEmpty()) return false;
+         * TruncatedCube.render:             if (CubePoints.draw(this, ...)) return;
+         * hasWorldObj:                      if (AMEventHandler.slowedTiles.isEmpty()) return hasWorld(tile);
+         * BlockKeys.of:                     name = BlockNames.find(block, meta); if (name != null) return name;  and keeps the one it makes.
+         */
+        private final class Shortcut extends MethodVisitor {
+            private final String method;
+            private boolean made;
+
+            Shortcut(MethodVisitor out, String method) {
+                super(Opcodes.ASM5, out);
+                this.method = method;
+            }
+
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                edits++;
+                final Label rest = new Label();
+                switch (type) {
+                    case SKY:
+                        final Label yes = new Label();
+                        when("sky", rest);
+                        question(HERE + "EventQuestions", "falseSky");
+                        visitJumpInsn(Opcodes.IFNE, yes);
+                        question(type, "defaultResult");
+                        visitInsn(Opcodes.IRETURN);
+                        visitLabel(yes);
+                        if (frames) visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                        visitInsn(Opcodes.ICONST_1);
+                        visitInsn(Opcodes.IRETURN);
+                        break;
+                    case LIGHT:
+                        when(method.equals("fire") ? "light" : "mixed", rest);
+                        if (method.equals("fire")) {
+                            visitVarInsn(Opcodes.ALOAD, 0);
+                            visitFieldInsn(Opcodes.GETFIELD, "net/minecraft/world/World", "field_73011_w", "Lnet/minecraft/world/WorldProvider;");
+                            visitFieldInsn(Opcodes.GETFIELD, "net/minecraft/world/WorldProvider", "field_76573_f", "[F");
+                            visitVarInsn(Opcodes.ALOAD, 0);
+                            for (int i = 1; i < 4; i++) visitVarInsn(Opcodes.ILOAD, i);
+                            visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/World", "func_72957_l", "(III)I", false);
+                            visitInsn(Opcodes.FALOAD);
+                            visitInsn(Opcodes.FRETURN);
+                        } else {
+                            visitVarInsn(Opcodes.ILOAD, 0);
+                            visitInsn(Opcodes.IRETURN);
+                        }
+                        break;
+                    case FALSE_SKY:
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitFieldInsn(Opcodes.GETFIELD, type, "data", "L" + MULTI_MAP + ";");
+                        visitMethodInsn(Opcodes.INVOKEVIRTUAL, MULTI_MAP, "isEmpty", "()Z", false);
+                        visitJumpInsn(Opcodes.IFEQ, rest);
+                        visitInsn(Opcodes.ICONST_0);
+                        visitInsn(Opcodes.IRETURN);
+                        break;
+                    case CUBE:
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        for (int i = 1; i < 7; i += 2) visitVarInsn(Opcodes.DLOAD, i);
+                        for (int i = 7; i < 10; i++) visitVarInsn(Opcodes.ILOAD, i);
+                        visitVarInsn(Opcodes.FLOAD, 10);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "CubePoints", "draw", "(L" + CUBE + ";DDDIIZF)Z", false);
+                        visitJumpInsn(Opcodes.IFEQ, rest);
+                        visitInsn(Opcodes.RETURN);
+                        break;
+                    case TILES:
+                        visitFieldInsn(Opcodes.GETSTATIC, "am2/AMEventHandler", "slowedTiles", "Ljava/util/Map;");
+                        visitMethodInsn(Opcodes.INVOKEINTERFACE, "java/util/Map", "isEmpty", "()Z", true);
+                        visitJumpInsn(Opcodes.IFEQ, rest);
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "Shortcuts", "hasWorld", "(Lnet/minecraft/tileentity/TileEntity;)Z", false);
+                        visitInsn(Opcodes.IRETURN);
+                        break;
+                    default:
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitVarInsn(Opcodes.ILOAD, 1);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "BlockNames", "find", "(Lnet/minecraft/block/Block;I)L" + PLACE + ";", false);
+                        super.visitInsn(Opcodes.DUP);
+                        visitJumpInsn(Opcodes.IFNULL, rest);
+                        super.visitInsn(Opcodes.ARETURN);
+                        visitLabel(rest);
+                        if (frames) visitFrame(Opcodes.F_SAME1, 0, null, 1, new Object[] {PLACE});
+                        super.visitInsn(Opcodes.POP);
+                        return;
+                }
+                visitLabel(rest);
+                if (frames) visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+            }
+
+            private void when(String question, Label rest) {
+                visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "EventQuestions", question, "()Z", false);
+                visitJumpInsn(Opcodes.IFEQ, rest);
+            }
+
+            private void question(String owner, String name) {
+                visitVarInsn(Opcodes.ALOAD, 0);
+                for (int i = 1; i < 4; i++) visitVarInsn(Opcodes.ILOAD, i);
+                visitMethodInsn(Opcodes.INVOKESTATIC, owner, name, "(Lnet/minecraft/world/chunk/Chunk;III)Z", false);
+            }
+
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                super.visitMethodInsn(opcode, owner, name, desc, itf);
+                made = type.equals(NAMES) && opcode == Opcodes.INVOKESPECIAL && owner.equals(PLACE);
+            }
+
+            @Override
+            public void visitInsn(int opcode) {
+                if (made && opcode == Opcodes.ARETURN) {
+                    edits++;
+                    super.visitVarInsn(Opcodes.ALOAD, 0);
+                    super.visitVarInsn(Opcodes.ILOAD, 1);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "BlockNames", "keep",
+                        "(L" + PLACE + ";Lnet/minecraft/block/Block;I)L" + PLACE + ";", false);
+                }
+                made = false;
+                super.visitInsn(opcode);
+            }
+        }
+
+        /** Another method in place of the one that was called. */
+        private final class Other extends MethodVisitor {
+            private int last = -1, name = -1;
+
+            Other(MethodVisitor out) {
+                super(Opcodes.ASM5, out);
+            }
+
+            @Override
+            public void visitVarInsn(int opcode, int index) {
+                super.visitVarInsn(opcode, index);
+                last = opcode == Opcodes.ALOAD ? index : -1;
+            }
+
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String called, String desc, boolean itf) {
+                final String map = "java/util/HashMap", tag = "net/minecraft/nbt/NBTTagCompound";
+                if (type.equals(ABILITIES) && owner.equals(tag) && called.equals("func_74775_l")) {
+                    ours("Shortcuts", "compound", "(L" + tag + ";Ljava/lang/String;)L" + tag + ";");
+                } else if (type.equals(COLORS) && owner.equals(map) && called.equals("containsKey")) {
+                    name = last;
+                    ours("MapColors", "known", "(Ljava/util/HashMap;Ljava/lang/Object;)Z");
+                } else if (type.equals(COLORS) && owner.equals(map) && called.equals("clear")) {
+                    ours("MapColors", "clear", "(Ljava/util/HashMap;)V");
+                } else {
+                    super.visitMethodInsn(opcode, owner, called, desc, itf);
+                    if (type.equals(COLORS) && called.equals("calculateAverageColor") && name >= 0) {
+                        super.visitVarInsn(Opcodes.ALOAD, name);
+                        ours("MapColors", "found", "([FLjava/lang/String;)[F");
+                    }
+                }
+                last = -1;
+            }
+
+            private void ours(String owner, String called, String desc) {
+                edits++;
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + owner, called, desc, false);
+            }
+        }
+
+        /** 31 * (31 + block.hashCode()) + meta, which is what Objects.hashCode(block, meta) gives. */
+        private void number(MethodVisitor out) {
+            edits++;
+            out.visitCode();
+            out.visitIntInsn(Opcodes.BIPUSH, 31);
+            out.visitInsn(Opcodes.DUP);
+            out.visitVarInsn(Opcodes.ALOAD, 0);
+            out.visitFieldInsn(Opcodes.GETFIELD, type, "block", "Lnet/minecraft/block/Block;");
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, "java/util/Objects", "hashCode", "(Ljava/lang/Object;)I", false);
+            out.visitInsn(Opcodes.IADD);
+            out.visitInsn(Opcodes.IMUL);
+            out.visitVarInsn(Opcodes.ALOAD, 0);
+            out.visitFieldInsn(Opcodes.GETFIELD, type, "meta", "I");
+            out.visitInsn(Opcodes.IADD);
+            out.visitInsn(Opcodes.IRETURN);
+            out.visitMaxs(0, 0);
+            out.visitEnd();
         }
 
         /** rows = 4194304 / width  becomes  rows = Math.min(4194304 / width, height) */
