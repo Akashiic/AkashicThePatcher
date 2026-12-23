@@ -27,6 +27,7 @@ import org.objectweb.asm.Opcodes;
  *   Galacticraft WorldProviderSpace: walks the call stack at each question about the time, to find the /time command. It
  *       now does it only while the command runs.
  *   GTNHLib VertexFormat: the integers of each Tessellator draw are copied by VertexWriters.
+ *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *   Client watchdogs of this mod: the same lookups, once.
  *
  * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
@@ -48,6 +49,12 @@ public final class FrameCostTransformer implements IClassTransformer {
     static final String HOLOGRAM = "com.akashic.forbiddenhologram.util.Reflect";
     static final String VERTICES = "com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat";
     private static final String WRITERS = "com/akashic/thepatcher/module/framecost/VertexWriters";
+    static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
+    static final String CREATURE = "journeymap.client.render.draw.DrawEntityStep";
+    private static final String BATCH = "com/akashic/thepatcher/module/framecost/MinimapBatch";
+    private static final String JM_CONTEXT = "journeymap/client/render/backend/RenderContext";
+    private static final String JM_LAYERS = "journeymap/client/render/backend/DrawLayers";
+    private static final String JM_STEP = "journeymap/client/render/draw/DrawStep";
     private static final String LANES = "com/akashic/thepatcher/module/framecost/EventLanes";
     private static final String COSTS = "com/akashic/thepatcher/module/framecost/FrameCosts";
     private static final String CROWD = "com/akashic/thepatcher/module/framecost/FishCrowd";
@@ -102,6 +109,8 @@ public final class FrameCostTransformer implements IClassTransformer {
             case SPACE: return 2;
             case TIME: return 1;
             case VERTICES: return 1;
+            case MINIMAP: return 5;
+            case CREATURE: return 17;
             case HANDOFF: return -1;
             case HOLOGRAM: return -1;
             case FISH_KINDS + "Coelacanth": return -1;
@@ -207,9 +216,39 @@ public final class FrameCostTransformer implements IClassTransformer {
                     visitInsn(Opcodes.POP);
                 }
 
+                /** Calls of the minimap that go through MinimapBatch, which gets the object as its first argument. */
+                private String batched(String owner, String called) {
+                    if (MINIMAP.equals(target) && "drawOnMapEntities".equals(method)) {
+                        if (JM_STEP.equals(owner) && "draw".equals(called)) return "step";
+                        if (!JM_CONTEXT.equals(owner)) return null;
+                        return "pushPose".equals(called) ? "stepPush" : "popPose".equals(called) ? "stepPop"
+                            : "translate".equals(called) ? "stepHeight" : null;
+                    }
+                    if (!CREATURE.equals(target) || !"drawCreature".equals(method)) return null;
+                    if (JM_LAYERS.equals(owner)) return "icon".equals(called) ? "icon" : null;
+                    if (!JM_CONTEXT.equals(owner)) return null;
+                    return "pushPose".equals(called) ? "push" : "popPose".equals(called) ? "pop"
+                        : "flushLayers".equals(called) ? "flush"
+                        : "translate".equals(called) || "layer".equals(called) ? called : null;
+                }
+
+                @Override
+                public void visitInsn(int opcode) {
+                    if (opcode == Opcodes.RETURN && MINIMAP.equals(target) && "drawOnMapEntities".equals(method)) {
+                        edits++;
+                        super.visitVarInsn(Opcodes.ALOAD, 1);
+                        super.visitMethodInsn(Opcodes.INVOKEINTERFACE, JM_CONTEXT, "flushLayers", "()V", true);
+                    }
+                    super.visitInsn(opcode);
+                }
+
                 @Override
                 public void visitMethodInsn(int opcode, String owner, String called, String type, boolean isInterface) {
-                    if (ARS.equals(target) && "onEntityLiving".equals(method) && "java/util/UUID".equals(owner)
+                    final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
+                    if (batched != null) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCH, batched, "(L" + owner + ";" + type.substring(1), false);
+                    } else if (ARS.equals(target) && "onEntityLiving".equals(method) && "java/util/UUID".equals(owner)
                         && "toString".equals(called) && slowed != null) {
                         edits++;
                         super.visitFieldInsn(Opcodes.GETSTATIC, internal, SLOWED, slowed);

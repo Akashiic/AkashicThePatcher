@@ -1,0 +1,1 @@
+package journeymap.client.render.draw; public interface DrawStep { enum Pass { PreObject, Object, PostObject, TextBG, Text, Tooltip } void draw(journeymap.client.render.backend.RenderContext c, Pass p, double x, double y, journeymap.client.render.map.Renderer r, double f, double t); }
