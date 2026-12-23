@@ -11,6 +11,7 @@ import com.akashic.thepatcher.module.framecost.MagnetScan;
 import com.akashic.thepatcher.module.framecost.MinimapBatch;
 import com.akashic.thepatcher.module.framecost.MirrorFrame;
 import com.akashic.thepatcher.module.framecost.ModelPart;
+import com.akashic.thepatcher.module.framecost.SoundReads;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
 import com.akashic.thepatcher.module.framecost.VertexWriters;
 import com.denfop.tiles.mechanism.TileEntityMagnet;
@@ -58,6 +59,7 @@ import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
@@ -65,6 +67,7 @@ import net.minecraftforge.client.model.obj.Face;
 import net.minecraftforge.client.model.obj.GroupObject;
 import net.minecraftforge.client.model.obj.TextureCoordinate;
 import net.minecraftforge.client.model.obj.Vertex;
+import org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache;
 import org.embeddedt.archaicfix.lighting.world.lighting.LightingEngine;
 import org.lwjgl.opengl.GL11;
 import sun.misc.Unsafe;
@@ -112,6 +115,7 @@ public final class FrameCostGate {
         buffs();
         fish();
         magnets();
+        sounds();
         priorities();
         System.out.println("FRAME_COST_GATE PASS java " + System.getProperty("java.version"));
     }
@@ -378,6 +382,19 @@ public final class FrameCostGate {
         Thread.currentThread().setName(thread);
         check(after * 2 < before, "asked " + before + " to " + after);
         System.out.println("LIGHT PASS asked " + before + " -> " + after);
+    }
+
+    // ---- Sounds: the game's thread reads no file, except the silence the mod keeps for errors
+
+    private static void sounds() {
+        check(SoundCache.SILENCE != null && SoundCache.read.size() == 1, "silence in memory");
+        final ResourceLocation rain = new ResourceLocation("minecraft:sounds/ambient/weather/rain1.ogg");
+        check("opened when it plays".equals(SoundCache.getURLForSoundResource(rain)), "opened later");
+        SoundReads.enabled = false;
+        check(SoundCache.getURLForSoundResource(new ResourceLocation("minecraft:sounds/dig/sand1.ogg")) instanceof byte[], "as before");
+        SoundReads.enabled = true;
+        check(SoundCache.read.size() == 2, "no other read");
+        System.out.println("SOUNDS PASS");
     }
 
     // ---- Fixed models: the same vertices with the same colors, in fewer draws

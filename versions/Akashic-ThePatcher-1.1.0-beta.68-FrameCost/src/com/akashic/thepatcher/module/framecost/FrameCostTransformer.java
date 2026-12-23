@@ -34,6 +34,7 @@ import org.objectweb.asm.Type;
  *   Forge OBJ GroupObject: a part of a model is a buffer from its second draw on (see ModelPart).
  *   Witching Gadgets mirror: its frame, always the same, is one buffer (see MirrorFrame).
  *   Industrial Upgrade magnet: looks for another magnet in the lists of the chunks (see MagnetScan).
+ *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
  * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
@@ -63,6 +64,8 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String FRAME = "com/akashic/thepatcher/module/framecost/MirrorFrame";
     static final String MAGNET = "com.denfop.tiles.mechanism.TileEntityMagnet";
     private static final String SCAN = "com/akashic/thepatcher/module/framecost/MagnetScan";
+    static final String SOUNDS = "org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache";
+    private static final String READS = "com/akashic/thepatcher/module/framecost/SoundReads";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
     static final String CREATURE = "journeymap.client.render.draw.DrawEntityStep";
     private static final String BATCH = "com/akashic/thepatcher/module/framecost/MinimapBatch";
@@ -130,6 +133,7 @@ public final class FrameCostTransformer implements IClassTransformer {
             case GROUP: return 1;
             case MIRROR: return 9;
             case MAGNET: return 2;
+            case SOUNDS: return 1;
             case MINIMAP: return 5;
             case CREATURE: return 17;
             case FISH_KINDS + "Coelacanth": return -1;
@@ -192,6 +196,17 @@ public final class FrameCostTransformer implements IClassTransformer {
                         visitMethodInsn(Opcodes.INVOKESTATIC, MARKS, "begin", "()V", false);
                     } else if (GROUP.equals(target) && "render".equals(method) && "()V".equals(desc)) {
                         part();
+                    } else if (SOUNDS.equals(target) && "getBuffer".equals(method)
+                        && "(Lnet/minecraft/util/ResourceLocation;)[B".equals(desc)) {
+                        edits++;
+                        final Label now = new Label();
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, READS, "later", "(Lnet/minecraft/util/ResourceLocation;)Z", false);
+                        visitJumpInsn(Opcodes.IFEQ, now);
+                        visitInsn(Opcodes.ACONST_NULL);
+                        visitInsn(Opcodes.ARETURN);
+                        visitLabel(now);
+                        visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                     } else if (BUFFS.equals(target) && "applyStatModifiersBasedOnBuffs".equals(method)
                         && ("(L" + LIVING_BASE + ";)V").equals(desc)) {
                         edits++;
