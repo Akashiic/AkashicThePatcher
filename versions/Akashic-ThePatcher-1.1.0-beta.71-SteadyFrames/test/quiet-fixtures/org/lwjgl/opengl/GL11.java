@@ -7,6 +7,17 @@ public final class GL11 {
     public static int[] received;
     public static int width, stripes;
 
+    public static final int GL_LINES = 1, GL_TRIANGLES = 4, GL_LINE_WIDTH = 2849;
+    public static float line = 1.5F;
+
+    public static float glGetFloat(int name) {
+        return line;
+    }
+
+    public static void glLineWidth(float width) {
+        line = width;
+    }
+
     public static int glGenTextures() {
         return 1;
     }

@@ -9,9 +9,11 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 /** Blocks, the time, and how often a chunk was asked for. */
 public class World {
+    public WorldProvider field_73011_w = new WorldProvider();
     public boolean field_72995_K;
     public long time;
     public long waitNanos;
+    public int looks;
     public final Map<Long, Integer> asked = new HashMap<>();
     private final Map<Long, Chunk> chunks = new HashMap<>();
 
@@ -20,10 +22,15 @@ public class World {
     }
 
     public Chunk func_72964_e(int x, int z) {
+        looks++;
         asked.merge((long) x << 32 | z & 0xFFFFFFFFL, 1, Integer::sum);
         final long since = System.nanoTime();
         while (System.nanoTime() - since < waitNanos) {}
         return chunk(x, z);
+    }
+
+    public int func_72957_l(int x, int y, int z) {
+        return (x * 7 + y * 3 + z) & 15;
     }
 
     public long func_82737_E() {

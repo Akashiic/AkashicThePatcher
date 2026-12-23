@@ -61,7 +61,8 @@ with ZipFile(sys.argv[1]) as base, ZipFile(sys.argv[2]) as patched:
     quiet = "com/akashic/thepatcher/module/threads/"
     threads = {name for name in added if name.startswith(quiet)}
     assert {name[len(quiet):].split("$")[0].replace(".class", "") for name in threads} == {
-        "ChunkNotes", "HorizonTickers", "PumpSources", "QuietTransformer", "SkillIndex"}, threads
+        "BlockNames", "ChunkNotes", "CubePoints", "EventQuestions", "HorizonTickers", "MapColors", "PumpSources", "QuietTransformer",
+        "Shortcuts", "SkillIndex"}, threads
     added -= threads
     others = {"mixins.akashicsteadyframes.json", "dev/akashic/steady/mixins/MixinMinecraftPacing.class",
               "dev/akashic/steady/mixins/MixinCraftingManagerLooks.class", "dev/akashic/steady/mixins/MixinGameRulesValue.class",
