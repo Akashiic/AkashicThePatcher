@@ -5,6 +5,9 @@
     "compatibilityLevel": "JAVA_8",
     "mixinPriority": 1500,
     "package": "dev.akashic.steady.mixins",
+    "mixins": [
+        "MixinCraftingManagerLooks"
+    ],
     "client": [
         "MixinMinecraftPacing"
     ]

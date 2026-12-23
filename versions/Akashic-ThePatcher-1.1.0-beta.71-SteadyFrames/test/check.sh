@@ -57,11 +57,12 @@ with ZipFile(sys.argv[1]) as base, ZipFile(sys.argv[2]) as patched:
     }, changed
     added = set(patched.namelist()) - inherited
     module = "com/akashic/thepatcher/module/steady/"
-    others = {"mixins.akashicsteadyframes.json", "dev/akashic/steady/mixins/MixinMinecraftPacing.class"}
+    others = {"mixins.akashicsteadyframes.json", "dev/akashic/steady/mixins/MixinMinecraftPacing.class",
+              "dev/akashic/steady/mixins/MixinCraftingManagerLooks.class"}
     assert others < added, added
     assert all(name.startswith(module) and name.endswith(".class") for name in added - others), added
     assert {name[len(module):].split("$")[0].replace(".class", "") for name in added - others} == {
-        "FrameBudget", "MapPictures", "ShaderVariants", "SteadyFrames", "SteadyTransformer", "Sweep", "TaskPacing", "TickPacing",
+        "FrameBudget", "MapPictures", "RecipeLooks", "ShaderVariants", "SteadyFrames", "SteadyTransformer", "Sweep", "TaskPacing", "TickPacing",
         "WebLookups", "WorldNoise"}
     for name in patched.namelist():
         if name.endswith(".class"):

@@ -1,6 +1,7 @@
 import Reika.DragonAPI.Libraries.World.ReikaWorldHelper;
 import com.akashic.thepatcher.module.steady.FrameBudget;
 import com.akashic.thepatcher.module.steady.MapPictures;
+import com.akashic.thepatcher.module.steady.RecipeLooks;
 import com.akashic.thepatcher.module.steady.ShaderVariants;
 import com.akashic.thepatcher.module.steady.SteadyTransformer;
 import com.akashic.thepatcher.module.steady.Sweep;
@@ -24,8 +25,21 @@ import java.util.List;
 import java.util.Random;
 import kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement;
 import journeymap.client.texture.RegionTexture;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
+import net.minecraft.item.crafting.ShapedRecipes;
+import net.minecraft.item.crafting.ShapelessRecipes;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
+import net.minecraftforge.oredict.ShapedOreRecipe;
+import net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.p455w0rd.wirelesscraftingterminal.handlers.VersionCheckHandler;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -48,7 +62,7 @@ public final class SteadyFramesGate {
         Thread.currentThread().setContextClassLoader(Launch.classLoader);
         try {
             final Class<?> gate = Class.forName(SteadyFramesGate.class.getName(), true, Launch.classLoader);
-            for (String test : new String[] {"shapes", "targets", "ticks", "budget", "sweep", "particles", "pictures", "variants", "versions", "noise"}) {
+            for (String test : new String[] {"shapes", "targets", "ticks", "budget", "sweep", "particles", "pictures", "variants", "versions", "noise", "recipes"}) {
                 gate.getMethod(test).invoke(null);
                 System.out.println(test + " PASS");
             }
@@ -101,6 +115,23 @@ public final class SteadyFramesGate {
                     && ((MethodInsnNode) insn).name.equals("isEmpty")) tasks++;
             }
         }
+        final ClassNode crafting = new ClassNode();
+        new ClassReader(bytes("net/minecraft/item/crafting/CraftingManager")).accept(crafting, 0);
+        int zeros = 0, asks = 0;
+        for (MethodNode method : crafting.methods) {
+            if (!method.name.equals("func_82787_a")) continue;
+            boolean repaired = false, listed = false;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof MethodInsnNode) {
+                    final MethodInsnNode call = (MethodInsnNode) insn;
+                    repaired |= call.name.equals("<init>") && call.desc.equals("(Lnet/minecraft/item/Item;II)V");
+                    listed |= call.owner.equals("java/util/List") && call.name.equals("size");
+                    if (call.name.equals("func_77569_a")) asks++;
+                }
+                if (repaired && !listed && insn.getOpcode() == 3) zeros++;
+            }
+        }
+        check(zeros == 1 && asks == 1, "one loop over recipes: " + zeros + " " + asks);
         check(heads == 1 && loops == 1 && tasks == 1, "one loop over ticks and one over tasks: " + loops + " " + tasks);
     }
 
@@ -398,6 +429,153 @@ public final class SteadyFramesGate {
         final Object first = ReikaWorldHelper.noise(5);
         check(ReikaWorldHelper.noise(5) == first && ReikaWorldHelper.made == 1, "one generator for each world");
         check(ReikaWorldHelper.noise(6) != first && ReikaWorldHelper.noise(5) == first && ReikaWorldHelper.made == 2, "another world");
+    }
+
+    // Crafting
+
+    /** A recipe of a mod: wants one kind of item, and at least so many of it in one slot. */
+    private static final class Heap implements IRecipe {
+        final Item item;
+        final int size;
+        int asked;
+
+        Heap(Item item, int size) {
+            this.item = item;
+            this.size = size;
+        }
+
+        @Override
+        public boolean func_77569_a(InventoryCrafting grid, World world) {
+            asked++;
+            int full = 0;
+            boolean fits = false;
+            for (int i = 0; i < grid.func_70302_i_(); i++) {
+                final ItemStack stack = grid.func_70301_a(i);
+                if (stack == null) continue;
+                full++;
+                fits = stack.func_77973_b() == item && stack.field_77994_a >= size;
+            }
+            return full == 1 && fits;
+        }
+
+        @Override
+        public ItemStack func_77572_b(InventoryCrafting grid) {
+            return null;
+        }
+
+        @Override
+        public int func_77570_a() {
+            return 1;
+        }
+
+        @Override
+        public ItemStack func_77571_b() {
+            return null;
+        }
+    }
+
+    private static IRecipe plain(List<IRecipe> recipes, InventoryCrafting grid) {
+        for (IRecipe recipe : recipes) if (recipe.func_77569_a(grid, null)) return recipe;
+        return null;
+    }
+
+    private static int asked;
+
+    /** The loop of the game with what the mixin puts in it. */
+    private static IRecipe ours(List<IRecipe> recipes, InventoryCrafting grid) {
+        final RecipeLooks look = RecipeLooks.begin(grid, null);
+        asked = 0;
+        IRecipe found = null;
+        for (int i = look.from(); i < recipes.size() && found == null; i++) {
+            final IRecipe recipe = recipes.get(i);
+            if (!look.asks(recipe)) continue;
+            asked++;
+            if (look.said(recipe, recipe.func_77569_a(grid, null))) found = recipe;
+        }
+        look.end(recipes.size());
+        return found;
+    }
+
+    public static void recipes() {
+        final Random random = new Random(11);
+        final Item[] items = {new Item(), new Item(), new Item()};
+        final Container none = new Container() {
+            @Override
+            public boolean func_75145_c(EntityPlayer player) {
+                return true;
+            }
+
+            @Override
+            public void func_75130_a(IInventory changed) {}
+        };
+        final List<IRecipe> recipes = new ArrayList<>();
+        for (int i = 0; i < 400; i++) {
+            final int width = 1 + random.nextInt(3), height = 1 + random.nextInt(3);
+            final Object[] input = new Object[width * height];
+            final ItemStack[] stacks = new ItemStack[input.length];
+            final ArrayList<Object> loose = new ArrayList<>();
+            for (int k = 0; k < input.length; k++) {
+                if (random.nextInt(4) == 0) continue;
+                stacks[k] = new ItemStack(items[random.nextInt(3)], 1, random.nextInt(3) == 0 ? 32767 : random.nextInt(2));
+                input[k] = random.nextInt(3) == 0 ? new ArrayList<Object>(Arrays.asList(stacks[k], new ItemStack(items[0], 1, 1))) : stacks[k];
+                loose.add(input[k]);
+            }
+            final List<ItemStack> list = new ArrayList<>();
+            for (ItemStack stack : stacks) if (stack != null) list.add(stack);
+            switch (random.nextInt(5)) {
+                case 0: recipes.add(new ShapedRecipes(width, height, stacks, null)); break;
+                case 1: if (!list.isEmpty()) recipes.add(new ShapelessRecipes(null, list)); break;
+                case 2: recipes.add(new ShapedOreRecipe(width, height, input)); break;
+                case 3: if (!loose.isEmpty()) recipes.add(new ShapelessOreRecipe(loose)); break;
+                default: recipes.add(new Heap(items[random.nextInt(3)], 20 + random.nextInt(60)));
+            }
+        }
+        // Recipes for nothing would take every empty grid.
+        recipes.removeIf(recipe -> recipe.func_77569_a(new InventoryCrafting(none, 3, 3), null));
+
+        int found = 0, again = 0;
+        long plainly = 0, faster = 0;
+        for (int round = 0; round < 6000; round++) {
+            final int side = random.nextInt(6) == 0 ? 2 : random.nextInt(12) == 0 ? 5 : 3;
+            final InventoryCrafting grid = new InventoryCrafting(none, side, side);
+            final int full = random.nextInt(side * side + 1);
+            for (int k = 0; k < full; k++) {
+                final ItemStack stack = new ItemStack(items[random.nextInt(3)], 1 + random.nextInt(64), random.nextInt(2));
+                if (random.nextInt(40) == 0) stack.field_77990_d = new NBTTagCompound();
+                grid.func_70299_a(random.nextInt(side * side), stack);
+            }
+            for (int step = 0; step < 6; step++) {
+                final IRecipe expected = plain(recipes, grid);
+                check(ours(recipes, grid) == expected, "the same recipe, round " + round + " step " + step);
+                if (expected != null) found++;
+                if (step > 0 && asked <= 1) again++;
+                plainly += expected == null ? recipes.size() : recipes.indexOf(expected) + 1;
+                faster += asked;
+                // As when something is made, or, now and then, when something is put in or changed.
+                for (int k = 0; k < side * side; k++) {
+                    final ItemStack stack = grid.func_70301_a(k);
+                    if (stack == null) continue;
+                    if (random.nextInt(12) == 0) stack.field_77994_a += 5;
+                    if (random.nextInt(40) == 0) stack.func_77964_b(1 - stack.func_77960_j());
+                    if (--stack.field_77994_a <= 0) grid.func_70299_a(k, null);
+                }
+            }
+        }
+        check(found > 2000 && again > 5000, "tried both: " + found + " " + again);
+        check(faster * 4 < plainly, "asks less: " + faster + " of " + plainly);
+
+        // A recipe that looks for another one in the middle.
+        final InventoryCrafting outer = new InventoryCrafting(none, 3, 3), inner = new InventoryCrafting(none, 3, 3);
+        outer.func_70299_a(0, new ItemStack(items[1], 64, 0));
+        inner.func_70299_a(0, new ItemStack(items[2], 64, 0));
+        final RecipeLooks first = RecipeLooks.begin(outer, null);
+        check(RecipeLooks.begin(inner, null) != first, "each has its own");
+        first.end(-1);
+        // Another list of recipes for the same grid, a second later at most.
+        final Heap heap = new Heap(items[1], 1);
+        check(ours(new ArrayList<IRecipe>(Arrays.asList(heap)), outer) == heap, "found");
+        final Heap other = new Heap(items[1], 1);
+        check(ours(new ArrayList<IRecipe>(Arrays.asList(other)), outer) == other, "the new one");
     }
 
     private static void check(boolean condition, String message) {
