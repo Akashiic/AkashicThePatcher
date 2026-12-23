@@ -23,33 +23,67 @@ import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
 
 /**
- * Offline-only edit of the binary-only AkashicThePatcherLoadingPlugin for beta.67: getASMTransformerClass also calls
+ * Offline-only edit of two binary-only classes for beta.67: getASMTransformerClass also calls
  * FrameCostTransformer.register(list), right after beta.56's JourneyMapBooleanOpsTransformer.register(list).
- * No branch or stack map frame is added; the rest of the class is unchanged.
+ * AkashicThePatcherMod.initialize also calls Profiler.install(), right after its client side check.
+ * No branch or stack map frame is added; the rest of both classes is unchanged.
  *
- *   PatchBeta67 base.jar plugin-output.class
+ *   PatchBeta67 base.jar plugin-output.class mod-output.class
  */
 public final class PatchBeta67 {
 
     static final String PLUGIN = "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class";
+    static final String MOD = "com/akashic/thepatcher/AkashicThePatcherMod.class";
+    static final String CONFIGS = "bootstrapDetailedConfigs";
+    static final String PROFILER = "com/akashic/thepatcher/module/profiler/Profiler";
     static final String ANCHOR_OWNER = "com/akashic/thepatcher/module/java21/JourneyMapBooleanOpsTransformer";
     static final String REGISTER_OWNER = "com/akashic/thepatcher/module/framecost/FrameCostTransformer";
     static final String REGISTER = "register";
     static final String REGISTER_DESC = "(Ljava/util/List;)V";
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 2) {
-            throw new IllegalArgumentException("base.jar plugin-output.class");
+        if (args.length != 3) {
+            throw new IllegalArgumentException("base.jar plugin-output.class mod-output.class");
         }
         final byte[] plugin;
+        final byte[] mod;
         try (JarFile jar = new JarFile(args[0])) {
             try (InputStream in = jar.getInputStream(jar.getJarEntry(PLUGIN))) {
                 plugin = read(in);
             }
+            try (InputStream in = jar.getInputStream(jar.getJarEntry(MOD))) {
+                mod = read(in);
+            }
         }
         final byte[] patchedPlugin = patchPlugin(plugin);
         write(Paths.get(args[1]), patchedPlugin);
-        System.out.println("BETA67_PATCH PASS plugin=" + patchedPlugin.length);
+        final byte[] patchedMod = patchMod(mod);
+        write(Paths.get(args[2]), patchedMod);
+        System.out.println("BETA67_PATCH PASS plugin=" + patchedPlugin.length + " mod=" + patchedMod.length);
+    }
+
+    /** The first call past the client side check is bootstrapDetailedConfigs(false): the new one goes after it. */
+    static byte[] patchMod(byte[] original) throws Exception {
+        final ClassNode node = new ClassNode();
+        new ClassReader(original).accept(node, 0);
+        check(node.version == 52, "unexpected mod class version " + node.version);
+        final MethodNode initialize = method(node, "initialize", "(Lcpw/mods/fml/common/event/FMLInitializationEvent;)V");
+        MethodInsnNode anchor = null;
+        for (AbstractInsnNode insn = initialize.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (!(insn instanceof MethodInsnNode)) continue;
+            final MethodInsnNode call = (MethodInsnNode) insn;
+            check(!PROFILER.equals(call.owner), "already installs " + PROFILER);
+            if (CONFIGS.equals(call.name)) {
+                check(anchor == null, "client anchor found twice");
+                anchor = call;
+            }
+        }
+        check(anchor != null && anchor.getOpcode() == Opcodes.INVOKESTATIC && "(Z)V".equals(anchor.desc), "client anchor missing");
+        initialize.instructions.insert(anchor, new MethodInsnNode(Opcodes.INVOKESTATIC, PROFILER, "install", "()V", false));
+        new Analyzer<>(new BasicVerifier()).analyze(node.name, initialize);
+        final ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        return writer.toByteArray();
     }
 
     static byte[] patchPlugin(byte[] original) throws Exception {

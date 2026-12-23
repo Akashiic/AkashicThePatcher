@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.akashic.thepatcher.util.BundleLog;
 
+import cpw.mods.fml.relauncher.FMLLaunchHandler;
+import cpw.mods.fml.relauncher.Side;
 import net.minecraft.launchwrapper.IClassTransformer;
 
 import org.objectweb.asm.ClassReader;
@@ -67,6 +69,7 @@ public final class FrameCostTransformer implements IClassTransformer {
             return;
         }
         transformers.add(FrameCostTransformer.class.getName());
+        if (FMLLaunchHandler.side() == Side.CLIENT) ThreadPriorities.start();
     }
 
     @Override
