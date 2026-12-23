@@ -23,8 +23,10 @@ import org.objectweb.asm.Type;
  *   SimpleTexture.loadTexture (the game): the picture is read as in ImagePixels (beta.67), which DragonAPI's already were.
  *   ReikaWorldHelper.getOrCreateTemperatureNoise (DragonAPI): see WorldNoise.
  *   VersionCheckHandler (Wireless Crafting Terminal), Updater (Salis Arcana), SoulbindRequirement (CustomNPC+): see WebLookups.
+ *   GridAccessException (Applied Energistics 2): "no network" is an everyday answer of its machines, given as an exception.
+ *     It no longer carries the list of its callers, which is what takes the time.
  *   NetworkManagerClient.processInitPacket (IndustrialCraft 2): see PacketEnds.
- *   Machines and workbenches of ten mods that go through all crafting recipes themselves: see RecipeLooks.
+ *   Machines and workbenches of eight mods that go through all crafting recipes themselves: see RecipeLooks.
  *
  * A class with another shape is left as it is. Kill-switches: -Dakashic.steady.disable=true for all, or
  * -Dakashic.steady.skip=ParticleList,... (simple class names) for some.
@@ -47,6 +49,7 @@ public final class SteadyTransformer implements IClassTransformer {
     static final String BOUND_ITEM = "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement";
     static final String WORLD_HELPER = "Reika.DragonAPI.Libraries.World.ReikaWorldHelper";
 
+    static final String NO_GRID = "appeng.me.GridAccessException";
     static final String IC2_PACKETS = "ic2.core.network.NetworkManagerClient";
 
     /** The class, the method with the loop, and how many recipes it asks before the loop over the whole list. */
@@ -63,6 +66,7 @@ public final class SteadyTransformer implements IClassTransformer {
     };
 
     private static final String IMAGE = "Ljava/awt/image/BufferedImage;";
+    private static final String TRACE = "fillInStackTrace";
     private static final String RECIPE = "net/minecraft/item/crafting/IRecipe";
     private static final String HERE = "com/akashic/thepatcher/module/steady/";
 
@@ -85,6 +89,7 @@ public final class SteadyTransformer implements IClassTransformer {
             case TEXTURE:
             case SALIS_VERSION:
             case BOUND_ITEM:
+            case NO_GRID:
                 return 1;
             case TERMINAL_VERSION:
                 return 2;
@@ -138,6 +143,7 @@ public final class SteadyTransformer implements IClassTransformer {
     private static final class Editor extends ClassVisitor {
         private final String target;
         private boolean frames;
+        private boolean exception;
         int edits;
 
         Editor(ClassVisitor out, String target) {
@@ -149,12 +155,15 @@ public final class SteadyTransformer implements IClassTransformer {
         public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
             // Older classes have no stack maps.
             frames = (version & 0xFFFF) >= Opcodes.V1_6;
+            exception = "java/lang/Exception".equals(superName);
             super.visit(version, access, name, signature, superName, interfaces);
         }
 
         @Override
         public MethodVisitor visitMethod(int access, String method, String desc, String signature, String[] exceptions) {
             final MethodVisitor out = super.visitMethod(access, method, desc, signature, exceptions);
+            // One of its own already.
+            if (method.equals(TRACE)) exception = false;
             switch (target) {
                 case MAP_TEXTURE:
                     return desc.equals("(" + IMAGE + ")Ljava/nio/ByteBuffer;") && method.equals("toRgbaBuffer")
@@ -199,6 +208,20 @@ public final class SteadyTransformer implements IClassTransformer {
                     super.visitMethodInsn(opcode, owner, name, desc, itf);
                 }
             }
+        }
+
+        @Override
+        public void visitEnd() {
+            if (target.equals(NO_GRID) && exception) {
+                edits++;
+                final MethodVisitor trace = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED, TRACE, "()Ljava/lang/Throwable;", null, null);
+                trace.visitCode();
+                trace.visitVarInsn(Opcodes.ALOAD, 0);
+                trace.visitInsn(Opcodes.ARETURN);
+                trace.visitMaxs(1, 1);
+                trace.visitEnd();
+            }
+            super.visitEnd();
         }
 
         private final class Ends extends MethodVisitor {

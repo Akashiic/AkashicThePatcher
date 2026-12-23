@@ -7,6 +7,7 @@
     "package": "dev.akashic.steady.mixins",
     "mixins": [
         "MixinCraftingManagerLooks",
+        "MixinEntityTameableOwner",
         "MixinGameRulesValue"
     ],
     "client": [

@@ -94,7 +94,7 @@ public final class SteadyFramesGate {
             "journeymap.client.texture.RegionTexture", "com.gtnewhorizons.angelica.glsm.ffp.ShaderCache",
             "net.minecraft.client.renderer.texture.SimpleTexture", "dev.rndmorris.salisarcana.notifications.Updater",
             "net.p455w0rd.wirelesscraftingterminal.handlers.VersionCheckHandler", "Reika.DragonAPI.Libraries.World.ReikaWorldHelper",
-            "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement", "ic2.core.network.NetworkManagerClient",
+            "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement", "ic2.core.network.NetworkManagerClient", "appeng.me.GridAccessException",
             "cofh.lib.util.helpers.ItemHelper",
             "some.other.Type"}) {
             check(transformer.transform(name, name, other) == other, "another shape comes back untouched: " + name);
@@ -478,6 +478,18 @@ public final class SteadyFramesGate {
             for (int i = 0; i < 5; i++) check(state.invoke(probe).equals(known ? 3 : 2), "the same answer");
             check(org.lwjgl.opengl.GLContext.asked == (known ? 1 : 5), "asked again only while it can change");
         }
+
+        final Throwable grid = new appeng.me.GridAccessException();
+        check(grid.getStackTrace().length == 0 && grid.fillInStackTrace() == grid, "no network, without a list of callers");
+
+        final ClassNode pet = new ClassNode();
+        new ClassReader(bytes("net/minecraft/entity/passive/EntityTameable")).accept(pet, 0);
+        int owners = 0;
+        for (MethodNode method : pet.methods) {
+            if (method.name.equals("func_70902_q") && method.desc.equals("()Lnet/minecraft/entity/EntityLivingBase;") || method.name.equals("func_152113_b")
+                && method.desc.equals("()Ljava/lang/String;")) owners++;
+        }
+        check(owners == 2, "the owner of an animal: " + owners);
 
         final ClassNode rule = new ClassNode();
         new ClassReader(bytes("net/minecraft/world/GameRules$Value")).accept(rule, 0);

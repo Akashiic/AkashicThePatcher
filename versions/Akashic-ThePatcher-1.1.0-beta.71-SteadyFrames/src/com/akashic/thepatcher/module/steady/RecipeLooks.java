@@ -27,7 +27,7 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
  *   A grid that holds what it held a moment ago, only less of it, gets the recipe of a moment ago: those before it in the
  *   list still say no, and the recipe itself is asked again. This does not apply to items with data of their own.
  *
- * Machines and workbenches of ten mods have loops of their own over the same list. Those get the first of the two, by open
+ * Machines and workbenches of eight mods have loops of their own over the same list. Those get the first of the two, by open
  * and fits: see SteadyTransformer.
  *
  * One of these for each thread that looks.
