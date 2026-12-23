@@ -2,6 +2,7 @@ package com.akashic.thepatcher.module.framecost;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import com.akashic.thepatcher.util.BundleLog;
@@ -13,6 +14,7 @@ import com.gtnewhorizons.angelica.rendering.tesr.EntityShadowReplay;
 import com.gtnewhorizons.angelica.rendering.tesr.TesrBatchRenderer;
 import com.gtnewhorizons.angelica.rendering.tesr.TesrProviderDispatch;
 
+import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.entity.Entity;
@@ -36,6 +38,9 @@ public final class RendererBatches {
     private static final byte UNKNOWN = 0, DENIED = 2;
     private static final Set<String> ALONE = alone();
     private static final boolean SUPPORTED = supported();
+    /** Class of the last renderer called, and those the log already names. */
+    private static Object current;
+    private static final Set<Object> scaled = new HashSet<>();
 
     private RendererBatches() {}
 
@@ -46,6 +51,7 @@ public final class RendererBatches {
             "mglucas0123.blocks.trophys.RenderTrophys", "vazkii.botania.client.render.tile.RenderTileSkullOverride",
             // Parts that hide one another, in the order they are drawn.
             "mekanism.client.render.tileentity.RenderLaserAmplifier", "mekanism.client.render.tileentity.RenderLaserTractorBeam",
+            "tb.client.render.tile.RenderOverchanter",
             "fossilsarcheology.client.render.tileentity.TileEntityAnubiteStatueRender",
             "blusunrize.immersiveengineering.client.render.TileRenderWallmount",
             "blusunrize.immersiveengineering.client.render.TileRenderWatermill",
@@ -89,6 +95,7 @@ public final class RendererBatches {
             }
             final IBatchEligibility holder = (IBatchEligibility) renderer;
             final byte state = state(renderer, holder);
+            current = renderer.getClass();
             BatchEligibility.begin(state, GLSMDraws.drawCalls);
             try {
                 renderer.func_147500_a(tile, x, y, z, partialTicks);
@@ -108,6 +115,7 @@ public final class RendererBatches {
         }
         final IBatchEligibility holder = (IBatchEligibility) renderer;
         final byte state = state(renderer, holder);
+        current = renderer.getClass();
         final boolean recording = AngelicaConfig.entityShadowReplayEnabled()
             && EntityShadowReplay.beginRenderer(renderer, entity, partialTicks, state);
         BatchEligibility.begin(state, GLSMDraws.drawCalls);
@@ -119,6 +127,23 @@ public final class RendererBatches {
             final byte next = judge(renderer, holder, state);
             if (recording) EntityShadowReplay.endRenderer(completed, next);
         }
+    }
+
+    /**
+     * The scale to draw a model part with in a group. The game compiles the boxes of a part once, with the scale of its first
+     * draw, and later draws reuse that list whatever scale they ask for; a new list comes only when a mod asks for one.
+     * Angelica builds the part again at each new scale, so a model that asks for 1 instead of 1/16 grew sixteen times.
+     */
+    public static float listScale(ModelRenderer part, float scale, Map<?, ?> meshes) {
+        if (!(part instanceof PartList)) return scale;
+        final PartList list = (PartList) part;
+        if (list.akashic$listRenewed()) meshes.remove(part);
+        final float first = list.akashic$listScale();
+        if (first == scale || first == 0) return scale;
+        if (scaled.add(current)) {
+            BundleLog.info("Model parts keep the scale of their first draw: " + current + " (" + first + ", asked " + scale + ").");
+        }
+        return first;
     }
 
     private static byte judge(Object renderer, IBatchEligibility holder, byte state) {

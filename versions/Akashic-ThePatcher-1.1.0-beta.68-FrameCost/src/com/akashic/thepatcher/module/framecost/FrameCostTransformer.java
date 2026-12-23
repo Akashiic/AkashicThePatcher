@@ -1,5 +1,6 @@
 package com.akashic.thepatcher.module.framecost;
 
+import java.util.Arrays;
 import java.util.List;
 
 import com.akashic.thepatcher.util.BundleLog;
@@ -36,6 +37,7 @@ import org.objectweb.asm.Type;
  *   Industrial Upgrade magnet: looks for another magnet in the lists of the chunks (see MagnetScan).
  *   Fossils: searches whose answer is thrown away, and a list that grows forever (see HerdChecks).
  *   DragonAPI TileEntityRenderEvent and EntityRenderEvent: call the renderers through Angelica again (see RendererBatches).
+ *   ModelRenderer and the ModelPartBatcher of Angelica: a part keeps the scale of its first draw (RendererBatches.listScale).
  *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
@@ -71,6 +73,12 @@ public final class FrameCostTransformer implements IClassTransformer {
     static final String TILE_EVENT = "Reika.DragonAPI.Instantiable.Event.Client.TileEntityRenderEvent";
     static final String ENTITY_EVENT = "Reika.DragonAPI.Instantiable.Event.Client.EntityRenderEvent";
     private static final String BATCHES = "com/akashic/thepatcher/module/framecost/RendererBatches";
+    static final String MODEL = "net.minecraft.client.model.ModelRenderer";
+    static final String PARTS = "com.gtnewhorizons.angelica.rendering.tesr.ModelPartBatcher";
+    private static final String LIST = "com/akashic/thepatcher/module/framecost/PartList";
+    private static final String LIST_SCALE = "akashic$listScale";
+    private static final String LIST_RENEWED = "akashic$listRenewed";
+    private static final String MESHES = "Lit/unimi/dsi/fastutil/objects/Reference2ObjectOpenHashMap;";
     private static final String TILE_RENDERER = "net/minecraft/client/renderer/tileentity/TileEntitySpecialRenderer";
     private static final String RENDERER = "net/minecraft/client/renderer/entity/Render";
     static final String SOUNDS = "org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache";
@@ -145,6 +153,8 @@ public final class FrameCostTransformer implements IClassTransformer {
             case SOUNDS: return 1;
             case TILE_EVENT: return 1;
             case ENTITY_EVENT: return 1;
+            case MODEL: return 1;
+            case PARTS: return 1;
             case DINOSAUR: return 3;
             case MINIMAP: return 5;
             case CREATURE: return 17;
@@ -172,6 +182,16 @@ public final class FrameCostTransformer implements IClassTransformer {
         }
 
         @Override
+        public void visit(int version, int access, String name, String signature, String parent, String[] interfaces) {
+            String[] all = interfaces;
+            if (MODEL.equals(target)) {
+                all = interfaces == null ? new String[1] : Arrays.copyOf(interfaces, interfaces.length + 1);
+                all[all.length - 1] = LIST;
+            }
+            super.visit(version, access, name, signature, parent, all);
+        }
+
+        @Override
         public FieldVisitor visitField(int access, String field, String desc, String signature, Object value) {
             if (SLOWED.equals(field) && (access & Opcodes.ACC_STATIC) != 0
                 && ("Ljava/util/Map;".equals(desc) || "Ljava/util/HashMap;".equals(desc))) slowed = desc;
@@ -183,8 +203,34 @@ public final class FrameCostTransformer implements IClassTransformer {
             if (GROUP.equals(target)) {
                 super.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_TRANSIENT, PART_FIELD,
                     "L" + PART + ";", null, null).visitEnd();
+            } else if (MODEL.equals(target)) {
+                list();
             }
             super.visitEnd();
+        }
+
+        /** The fields and methods of PartList. */
+        private void list() {
+            final int field = Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_TRANSIENT;
+            super.visitField(field, LIST_SCALE, "F", null, null).visitEnd();
+            super.visitField(field, LIST_RENEWED, "Z", null, null).visitEnd();
+            final MethodVisitor scale = super.visitMethod(Opcodes.ACC_PUBLIC, LIST_SCALE, "()F", null, null);
+            scale.visitCode();
+            scale.visitVarInsn(Opcodes.ALOAD, 0);
+            scale.visitFieldInsn(Opcodes.GETFIELD, internal, LIST_SCALE, "F");
+            scale.visitInsn(Opcodes.FRETURN);
+            scale.visitMaxs(1, 1);
+            scale.visitEnd();
+            final MethodVisitor renewed = super.visitMethod(Opcodes.ACC_PUBLIC, LIST_RENEWED, "()Z", null, null);
+            renewed.visitCode();
+            renewed.visitVarInsn(Opcodes.ALOAD, 0);
+            renewed.visitFieldInsn(Opcodes.GETFIELD, internal, LIST_RENEWED, "Z");
+            renewed.visitVarInsn(Opcodes.ALOAD, 0);
+            renewed.visitInsn(Opcodes.ICONST_0);
+            renewed.visitFieldInsn(Opcodes.PUTFIELD, internal, LIST_RENEWED, "Z");
+            renewed.visitInsn(Opcodes.IRETURN);
+            renewed.visitMaxs(3, 1);
+            renewed.visitEnd();
         }
 
         @Override
@@ -206,6 +252,24 @@ public final class FrameCostTransformer implements IClassTransformer {
                     } else if (LIGHT.equals(target) && "processLightUpdatesForTypeInner".equals(method)) {
                         edits++;
                         visitMethodInsn(Opcodes.INVOKESTATIC, MARKS, "begin", "()V", false);
+                    } else if (MODEL.equals(target) && "func_78788_d".equals(method) && "(F)V".equals(desc)) {
+                        edits++; // compileDisplayList: this.scale = scale; this.renewed = true;
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitVarInsn(Opcodes.FLOAD, 1);
+                        visitFieldInsn(Opcodes.PUTFIELD, internal, LIST_SCALE, "F");
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitInsn(Opcodes.ICONST_1);
+                        visitFieldInsn(Opcodes.PUTFIELD, internal, LIST_RENEWED, "Z");
+                    } else if (PARTS.equals(target) && "queuePart".equals(method)
+                        && desc.startsWith("(L" + MODEL.replace('.', '/') + ";F")) {
+                        edits++; // scale = RendererBatches.listScale(part, scale, this.templates);
+                        visitVarInsn(Opcodes.ALOAD, 1);
+                        visitVarInsn(Opcodes.FLOAD, 2);
+                        visitVarInsn(Opcodes.ALOAD, 0);
+                        visitFieldInsn(Opcodes.GETFIELD, internal, "templates", MESHES);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, BATCHES, "listScale",
+                            "(L" + MODEL.replace('.', '/') + ";FLjava/util/Map;)F", false);
+                        visitVarInsn(Opcodes.FSTORE, 2);
                     } else if (GROUP.equals(target) && "render".equals(method) && "()V".equals(desc)) {
                         part();
                     } else if (DINOSAUR.equals(target) && ("arePlantsNearby".equals(method) && "(I)Z".equals(desc)

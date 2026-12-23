@@ -14,6 +14,7 @@ import com.akashic.thepatcher.module.framecost.MagnetScan;
 import com.akashic.thepatcher.module.framecost.MinimapBatch;
 import com.akashic.thepatcher.module.framecost.MirrorFrame;
 import com.akashic.thepatcher.module.framecost.ModelPart;
+import com.akashic.thepatcher.module.framecost.PartList;
 import com.akashic.thepatcher.module.framecost.RendererBatches;
 import com.akashic.thepatcher.module.framecost.SoundReads;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
@@ -76,6 +77,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.client.model.obj.Face;
+import com.gtnewhorizons.angelica.rendering.tesr.ModelPartBatcher;
+import net.minecraft.client.model.ModelBase;
+import net.minecraft.client.model.ModelRenderer;
 import net.minecraftforge.client.model.obj.GroupObject;
 import net.minecraftforge.client.model.obj.TextureCoordinate;
 import net.minecraftforge.client.model.obj.Vertex;
@@ -486,7 +490,38 @@ public final class FrameCostGate {
         final TileEntitySpecialRenderer hole = new RenderLaserAmplifier();
         BatchEligibility.verdict = 2;
         order(() -> TileEntityRenderEvent.fire(hole, null, 1, 2, 3, 0.5f), "scope", "provider", "begin 2", "end 2", "/scope");
+        // A part keeps the scale of its display list, and gets a new mesh when the list is compiled again.
+        final ModelRenderer part = new ModelRenderer(new ModelBase() {});
+        final ModelPartBatcher parts = new ModelPartBatcher();
+        check(part instanceof PartList, "ModelRenderer without PartList");
+        part(parts, part, 0.0625f, 0.0625f, 1);
+        compile(part, 0.0625f);
+        part(parts, part, 0.0625f, 0.0625f, 2);
+        part(parts, part, 1, 0.0625f, 2);
+        part(parts, part, 0.0625f, 0.0625f, 2);
+        compile(part, 0.0625f);
+        part(parts, part, 1, 0.0625f, 3);
+        compile(part, 1);
+        part(parts, part, 0.0625f, 1, 4);
         System.out.println("RENDERERS PASS");
+    }
+
+    private static void part(ModelPartBatcher parts, ModelRenderer part, float asked, float drawn, int built) {
+        parts.partDraw(part, asked);
+        check(parts.drawn == drawn && parts.built == built, asked + " drawn at " + parts.drawn + ", meshes " + parts.built);
+    }
+
+    /** The game's own method; there is no OpenGL here, so it stops where the list would begin. */
+    private static void compile(ModelRenderer part, float scale) {
+        try {
+            final Method compile = ModelRenderer.class.getDeclaredMethod("func_78788_d", float.class);
+            compile.setAccessible(true);
+            compile.invoke(part, scale);
+        } catch (java.lang.reflect.InvocationTargetException noGraphics) {
+            check(!(noGraphics.getCause() instanceof VerifyError), "compile " + noGraphics.getCause());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private static void order(Runnable render, String... expected) {
