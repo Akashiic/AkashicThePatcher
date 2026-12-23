@@ -6,6 +6,7 @@ import am2.buffs.BuffStatModifiers;
 import com.akashic.thepatcher.module.framecost.EventLanes;
 import com.akashic.thepatcher.module.framecost.FrameCostTransformer;
 import com.akashic.thepatcher.module.framecost.FrameCosts;
+import com.akashic.thepatcher.module.framecost.LightMarks;
 import com.akashic.thepatcher.module.framecost.MinimapBatch;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
 import com.akashic.thepatcher.module.framecost.VertexWriters;
@@ -40,6 +41,7 @@ import journeymap.client.render.draw.DrawEntityStep;
 import journeymap.client.render.draw.DrawStep;
 import journeymap.client.ui.minimap.MiniMap;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
+import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.item.ItemStack;
@@ -47,6 +49,7 @@ import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
+import org.embeddedt.archaicfix.lighting.world.lighting.LightingEngine;
 import sun.misc.Unsafe;
 
 /**
@@ -83,6 +86,7 @@ public final class FrameCostGate {
         hotEvents();
         vertices();
         minimap();
+        light();
         lookups();
         buffs();
         fish();
@@ -307,6 +311,51 @@ public final class FrameCostGate {
         }
         check(after * 4 < before * 3, "draws " + before + " to " + after);
         System.out.println("MINIMAP PASS draws " + before + " -> " + after);
+    }
+
+    // ---- Light: the renderer is asked for the same sections, everyone else hears of every block
+
+    /** Another kind of listener, such as JourneyMap's. */
+    public static class Listener extends RenderGlobal {
+        final List<String> heard = new ArrayList<>();
+
+        @Override
+        public void func_147588_b(int x, int y, int z) {
+            heard.add(x + " " + y + " " + z);
+        }
+    }
+
+    private static void light() throws Exception {
+        final Random random = new Random(68);
+        final String thread = Thread.currentThread().getName();
+        int before = 0, after = 0;
+        for (int round = 0; round < 100; round++) {
+            // The first rounds run off the client thread, where nothing may change.
+            Thread.currentThread().setName(round < 10 ? "other" : "Client thread");
+            final int[] blocks = new int[3 * (1 + random.nextInt(3000))];
+            final int spread = 1 + random.nextInt(200);
+            for (int i = 0; i < blocks.length; i++) blocks[i] = random.nextInt(spread) - (i % 3 == 1 ? 0 : spread / 2);
+            final RenderGlobal[] render = new RenderGlobal[2];
+            final Listener[] others = new Listener[2];
+            for (int k = 0; k < 2; k++) {
+                final World world = world(true);
+                render[k] = new RenderGlobal();
+                others[k] = new Listener();
+                final Field listeners = World.class.getDeclaredField("field_73021_x");
+                unsafe().putObject(world, unsafe().objectFieldOffset(listeners), new ArrayList<Object>(Arrays.asList(render[k], others[k])));
+                LightMarks.enabled = k == 1;
+                new LightingEngine(world).run(blocks);
+                new LightingEngine(world).run(blocks);
+            }
+            check(others[0].heard.equals(others[1].heard), "other listeners hear of every block");
+            check(render[0].sections.equals(render[1].sections), "sections of the renderer");
+            check(round >= 10 || render[0].asked == render[1].asked, "only on the client thread");
+            before += render[0].asked;
+            after += render[1].asked;
+        }
+        Thread.currentThread().setName(thread);
+        check(after * 2 < before, "asked " + before + " to " + after);
+        System.out.println("LIGHT PASS asked " + before + " -> " + after);
     }
 
     // ---- Lookups remembered

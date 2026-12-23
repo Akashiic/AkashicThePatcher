@@ -29,6 +29,7 @@ import org.objectweb.asm.Opcodes;
  *   Fossils and Archeology fish: the search for a mate runs only for a fish that can have one, on the server, and the
  *       spawner stops at a crowd (see FishCrowd): they are not water creatures for the game, so nothing limited them.
  *   GTNHLib VertexFormat: the integers of each Tessellator draw are copied by VertexWriters.
+ *   ArchaicFix LightingEngine: asks the renderer for each section once in each run, not once for each block (LightMarks).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
  * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
@@ -49,6 +50,8 @@ public final class FrameCostTransformer implements IClassTransformer {
     static final String FISH_KINDS = "fossilsarcheology.server.entity.mob.Entity";
     static final String VERTICES = "com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat";
     private static final String WRITERS = "com/akashic/thepatcher/module/framecost/VertexWriters";
+    static final String LIGHT = "org.embeddedt.archaicfix.lighting.world.lighting.LightingEngine";
+    private static final String MARKS = "com/akashic/thepatcher/module/framecost/LightMarks";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
     static final String CREATURE = "journeymap.client.render.draw.DrawEntityStep";
     private static final String BATCH = "com/akashic/thepatcher/module/framecost/MinimapBatch";
@@ -112,6 +115,7 @@ public final class FrameCostTransformer implements IClassTransformer {
             case GALAXY: return -1;
             case FISH: return 2;
             case VERTICES: return 1;
+            case LIGHT: return 2;
             case MINIMAP: return 5;
             case CREATURE: return 17;
             case FISH_KINDS + "Coelacanth": return -1;
@@ -156,6 +160,9 @@ public final class FrameCostTransformer implements IClassTransformer {
                         post();
                     } else if (VERTICES.equals(target) && "writeToBuffer0".equals(method) && "(J[II)J".equals(desc)) {
                         vertices();
+                    } else if (LIGHT.equals(target) && "processLightUpdatesForTypeInner".equals(method)) {
+                        edits++;
+                        visitMethodInsn(Opcodes.INVOKESTATIC, MARKS, "begin", "()V", false);
                     } else if (BUFFS.equals(target) && "applyStatModifiersBasedOnBuffs".equals(method)
                         && ("(L" + LIVING_BASE + ";)V").equals(desc)) {
                         edits++;
@@ -256,6 +263,10 @@ public final class FrameCostTransformer implements IClassTransformer {
                     if (batched != null) {
                         edits++;
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCH, batched, "(L" + owner + ";" + type.substring(1), false);
+                    } else if (LIGHT.equals(target) && "processLightUpdatesForTypeInner".equals(method)
+                        && "net/minecraft/world/World".equals(owner) && "func_147479_m".equals(called) && "(III)V".equals(type)) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, MARKS, "mark", "(L" + owner + ";III)V", false);
                     } else if (ARS.equals(target) && "onEntityLiving".equals(method) && "java/util/UUID".equals(owner)
                         && "toString".equals(called) && slowed != null) {
                         edits++;

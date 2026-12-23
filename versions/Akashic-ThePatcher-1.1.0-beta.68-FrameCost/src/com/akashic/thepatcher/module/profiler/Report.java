@@ -138,7 +138,9 @@ final class Report {
         for (int k = 0; k < slow.size(); k++) {
             final int frame = slow.get(k);
             final String cause = cause(frame, length[frame], stacks.get(frame));
-            final int cut = cause.indexOf('\n');
+            // The shares of a spread cause differ from one slow frame to the next.
+            final int spread = cause.indexOf(SPREAD);
+            final int cut = spread >= 0 ? spread + SPREAD.length() : cause.indexOf('\n');
             add(causes, cut < 0 ? cause : cause.substring(0, cut), (int) (length[frame] / 1000000));
             if (k >= WORST) continue;
             out.append(String.format(Locale.ROOT, "  %7s aos %.1f s%s: %s\n", ms(length[frame]),
@@ -153,6 +155,8 @@ final class Report {
         summary.add("Maior causa das quedas: " + sorted(causes).get(0).getKey() + ".");
         out.append('\n');
     }
+
+    private static final String SPREAD = "espalhado por vários mods";
 
     private String cause(int frame, long length, List<StackTree.Node> stacks) {
         final long fromMs = rec.startMs + (rec.starts[frame] - rec.startNs) / 1000000;
@@ -195,13 +199,35 @@ final class Report {
             if (named == null && Owners.isMod(owners.of(node)) && !Owners.isWrapper(node)) named = node;
             if (steps++ < 7) path.append(steps == 1 ? "" : " < ").append(node.name());
         }
+        String blame = named == null ? deepest.name() : owners.of(named) + " (" + named.name() + ")";
+        if (named == null) {
+            // Nothing in common past the game's own call: the time is spread, so the mods that took most of it are named.
+            final Map<String, Integer> mods = new HashMap<String, Integer>();
+            for (StackTree.Node leaf : stacks) {
+                if (part.equals(partOf(leaf))) add(mods, modOf(leaf), 1);
+            }
+            final StringBuilder spread = new StringBuilder(SPREAD);
+            for (Map.Entry<String, Integer> mod : sorted(mods).subList(0, Math.min(3, mods.size()))) {
+                spread.append(", ").append(mod.getKey()).append(' ').append(100 * mod.getValue() / whole).append('%');
+            }
+            blame = spread.toString();
+        }
         final StringBuilder rest = new StringBuilder();
         for (int i = 0; i < Math.min(3, order.size()); i++) {
             rest.append(i == 0 ? "" : ", ").append(order.get(i).getKey()).append(' ')
                 .append(100 * order.get(i).getValue() / stacks.size()).append('%');
         }
-        return part + ": " + (named == null ? deepest.name() : owners.of(named) + " (" + named.name() + ")") + "\n             " + rest
+        return part + ": " + blame + "\n             " + rest
             + "\n             " + path + " [" + votes.get(deepest) + " de " + stacks.size() + " amostras]";
+    }
+
+    /** The mod nearest to the running method, or the game. */
+    private String modOf(StackTree.Node leaf) {
+        for (StackTree.Node node = leaf; node.parent != null; node = node.parent) {
+            final String owner = owners.of(node);
+            if (Owners.isMod(owner) && !Owners.isWrapper(node)) return owner;
+        }
+        return Owners.GAME;
     }
 
     /** The outermost part of the frame a call is in. */
