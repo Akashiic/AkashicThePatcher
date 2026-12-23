@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.locks.LockSupport;
 import javax.sound.sampled.AudioFormat;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.InventoryCrafting;
@@ -137,11 +138,9 @@ public final class ShorterStallsGate {
 
         @Override
         public SoundBuffer readAll() {
-            try {
-                Thread.sleep(DECODE_MS);
-            } catch (InterruptedException e) {
-                // The sound library wakes its thread this way.
-            }
+            // The sound library interrupts its thread to wake it, and decoding takes its time all the same. The sixth is a long one.
+            final long end = System.nanoTime() + (name.startsWith("6") ? 10 : 1) * DECODE_MS * 1000000L;
+            while (System.nanoTime() < end) LockSupport.parkNanos(end - System.nanoTime());
             decoded.add(name);
             if (name.startsWith("bad")) return null;
             return new SoundBuffer(new byte[2 * Integer.parseInt(name.replaceAll("\\D", ""))], getAudioFormat());
@@ -210,7 +209,11 @@ public final class ShorterStallsGate {
         start(system, "new", "6.slow");
         system.stop("new");
         start(system, "again", "1.slow");
-        if (enabled) check(state(system, "again") && !SlowCodec.decoded.contains("6.slow"), "a known sound does not wait");
+        if (enabled) {
+            final boolean early = !SlowCodec.decoded.contains("6.slow");
+            check(state(system, "again"), "a known sound plays at once");
+            check(early, "a known sound does not wait for a new one");
+        }
         for (int wait = 0; wait < 100 && AL10.UPLOADED.size() < 5; wait++) Thread.sleep(50);
         Thread.sleep(200);
         check(state(system, "again") && !state(system, "new"), "a sound that was stopped does not play");

@@ -2068,7 +2068,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/paulscode/sound/So
 versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/thaumcraft/api/crafting/CrucibleRecipe.java	Claude Code session 2026-12-23	153	bc7da36a1c983a9b0a49cf63e1198a2ad6e66c09449f5b67bdc6c932b3252eb7
 versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/thaumcraft/api/crafting/IArcaneRecipe.java	Claude Code session 2026-12-23	121	5ac0638d930a6a8d0563a23ae4392ffb55308caa232abd6b958b67bc18423a35
 versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/stubs/thaumcraft/api/crafting/InfusionRecipe.java	Claude Code session 2026-12-23	131	a1ed23a9b1c2ee764c041e5c9cb39592ecb1f4028fcbecb5126e4a4bacdd0f13
-versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/ShorterStallsGate.java	Claude Code session 2026-12-23	22032	bb9d4a6e2f5182ca81a1ea628631a23381df3919e1772da8ea5cf1302b062921
+versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/ShorterStallsGate.java	Claude Code session 2026-12-23	22353	bcb8d18c0a70f462bc6a474a5b8426e84071b7f945680e6deaa11ec727c20925
 versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/check.sh	Claude Code session 2026-12-23	5123	99451e8716c6ed04d215dc3cecda12eea3142bccab9d3d387f9d8907bfca032b
 versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/Auxiliary/RecipeManagers/CastingRecipe.java	Claude Code session 2026-12-23	328	54d91eca029f1f1c4299225fc6c27a77e505e202242be2bda17db19f2e8f2c9b
 versions/Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls/test/fixtures/Reika/ChromatiCraft/Auxiliary/RecipeManagers/RecipesCastingTable.java	Claude Code session 2026-12-23	1162	d31f6114dfcfe59b6ec77242cfc8046c692c078d3ad6df8cb737b0c9035f2b09
