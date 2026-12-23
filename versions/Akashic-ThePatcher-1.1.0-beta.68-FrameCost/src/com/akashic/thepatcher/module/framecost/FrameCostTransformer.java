@@ -15,6 +15,7 @@ import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 /**
  * Work that some classes repeat for every entity, every tick or every frame, with the same result each time.
@@ -32,6 +33,7 @@ import org.objectweb.asm.Opcodes;
  *   ArchaicFix LightingEngine: asks the renderer for each section once in each run, not once for each block (LightMarks).
  *   Forge OBJ GroupObject: a part of a model is a buffer from its second draw on (see ModelPart).
  *   Witching Gadgets mirror: its frame, always the same, is one buffer (see MirrorFrame).
+ *   Industrial Upgrade magnet: looks for another magnet in the lists of the chunks (see MagnetScan).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
  * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
@@ -59,6 +61,8 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String PART_FIELD = "akashic$part";
     static final String MIRROR = "witchinggadgets.client.render.TileRenderWallMirror";
     private static final String FRAME = "com/akashic/thepatcher/module/framecost/MirrorFrame";
+    static final String MAGNET = "com.denfop.tiles.mechanism.TileEntityMagnet";
+    private static final String SCAN = "com/akashic/thepatcher/module/framecost/MagnetScan";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
     static final String CREATURE = "journeymap.client.render.draw.DrawEntityStep";
     private static final String BATCH = "com/akashic/thepatcher/module/framecost/MinimapBatch";
@@ -125,6 +129,7 @@ public final class FrameCostTransformer implements IClassTransformer {
             case LIGHT: return 2;
             case GROUP: return 1;
             case MIRROR: return 9;
+            case MAGNET: return 2;
             case MINIMAP: return 5;
             case CREATURE: return 17;
             case FISH_KINDS + "Coelacanth": return -1;
@@ -280,6 +285,34 @@ public final class FrameCostTransformer implements IClassTransformer {
                     visitInsn(Opcodes.POP);
                 }
 
+                /** if (MagnetScan.blocked(this, TileEntityMagnet.class, time)) return; and the first search gets another time. */
+                private boolean magnet(int opcode, String owner, String called, String type) {
+                    final String provider = "net/minecraft/world/WorldProvider";
+                    if (edits == 0 && opcode == Opcodes.INVOKESPECIAL && method.equals(called)) {
+                        final Label go = new Label();
+                        super.visitMethodInsn(opcode, owner, called, type, false);
+                        super.visitVarInsn(Opcodes.ALOAD, 0);
+                        super.visitLdcInsn(Type.getObjectType(internal));
+                        super.visitVarInsn(Opcodes.ALOAD, 0);
+                        super.visitFieldInsn(Opcodes.GETFIELD, internal, "field_145850_b", "Lnet/minecraft/world/World;");
+                        super.visitFieldInsn(Opcodes.GETFIELD, "net/minecraft/world/World", "field_73011_w", "L" + provider + ";");
+                        super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, provider, "getWorldTime", "()J", false);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, SCAN, "blocked",
+                            "(Lnet/minecraft/tileentity/TileEntity;Ljava/lang/Class;J)Z", false);
+                        super.visitJumpInsn(Opcodes.IFEQ, go);
+                        super.visitInsn(Opcodes.RETURN);
+                        super.visitLabel(go);
+                        super.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                    } else if (edits == 1 && provider.equals(owner) && "getWorldTime".equals(called)) {
+                        super.visitMethodInsn(opcode, owner, called, type, false);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, SCAN, "time", "(J)J", false);
+                    } else {
+                        return false;
+                    }
+                    edits++;
+                    return true;
+                }
+
                 /** Calls of the minimap that go through MinimapBatch, which gets the object as its first argument. */
                 private String batched(String owner, String called) {
                     if (MINIMAP.equals(target) && "drawOnMapEntities".equals(method)) {
@@ -342,6 +375,7 @@ public final class FrameCostTransformer implements IClassTransformer {
                 public void visitMethodInsn(int opcode, String owner, String called, String type, boolean isInterface) {
                     final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
                     if (mirror && mirror(owner, called, type)) return;
+                    if (MAGNET.equals(target) && "updateEntityServer".equals(method) && magnet(opcode, owner, called, type)) return;
                     if (batched != null) {
                         edits++;
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCH, batched, "(L" + owner + ";" + type.substring(1), false);

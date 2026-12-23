@@ -7,11 +7,13 @@ import com.akashic.thepatcher.module.framecost.EventLanes;
 import com.akashic.thepatcher.module.framecost.FrameCostTransformer;
 import com.akashic.thepatcher.module.framecost.FrameCosts;
 import com.akashic.thepatcher.module.framecost.LightMarks;
+import com.akashic.thepatcher.module.framecost.MagnetScan;
 import com.akashic.thepatcher.module.framecost.MinimapBatch;
 import com.akashic.thepatcher.module.framecost.MirrorFrame;
 import com.akashic.thepatcher.module.framecost.ModelPart;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
 import com.akashic.thepatcher.module.framecost.VertexWriters;
+import com.denfop.tiles.mechanism.TileEntityMagnet;
 import com.gildedgames.the_aether.player.PlayerAether;
 import com.gtnewhorizon.gtnhlib.bytebuf.MemoryUtilities;
 import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
@@ -29,8 +31,10 @@ import fossilsarcheology.server.entity.EntityFishBase;
 import fossilsarcheology.server.entity.mob.EntityNautilus;
 import java.io.File;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,8 +56,11 @@ import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.item.ItemStack;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.client.model.obj.Face;
 import net.minecraftforge.client.model.obj.GroupObject;
 import net.minecraftforge.client.model.obj.TextureCoordinate;
@@ -104,6 +111,7 @@ public final class FrameCostGate {
         lookups();
         buffs();
         fish();
+        magnets();
         priorities();
         System.out.println("FRAME_COST_GATE PASS java " + System.getProperty("java.version"));
     }
@@ -590,6 +598,93 @@ public final class FrameCostGate {
         }
         sea.near = new ArrayList<Object>();
         return sea;
+    }
+
+    // ---- Magnets: each one gives way to another magnet in the same cases, without asking for every position
+
+    public static class Ground extends Water {
+        Map<Long, Chunk> chunks;
+        int asked;
+
+        @Override
+        public IChunkProvider func_72863_F() {
+            return (IChunkProvider) Proxy.newProxyInstance(Ground.class.getClassLoader(), new Class<?>[] { IChunkProvider.class },
+                new InvocationHandler() {
+                    @Override
+                    public Object invoke(Object proxy, Method method, Object[] at) {
+                        check("func_73149_a".equals(method.getName()), "only asks whether a chunk is loaded");
+                        return chunks.containsKey(key((Integer) at[0], (Integer) at[1]));
+                    }
+                });
+        }
+
+        static long key(int x, int z) {
+            return (long) x << 32 | z & 0xFFFFFFFFL;
+        }
+
+        @Override
+        public Chunk func_72964_e(int x, int z) {
+            return chunks.get(key(x, z));
+        }
+
+        @Override
+        public TileEntity func_147438_o(int x, int y, int z) {
+            asked++;
+            final Chunk chunk = func_72964_e(x >> 4, z >> 4);
+            if (chunk == null) return null;
+            for (Object machine : chunk.field_150816_i.values()) {
+                final TileEntity at = (TileEntity) machine;
+                if (at.field_145851_c == x && at.field_145848_d == y && at.field_145849_e == z && !at.func_145837_r()) return at;
+            }
+            return null;
+        }
+    }
+
+    private static void magnets() throws Exception {
+        final Random random = new Random(68);
+        int blocked = 0, before = 0, after = 0;
+        for (int round = 0; round < 120; round++) {
+            final Ground ground = (Ground) unsafe().allocateInstance(Ground.class);
+            ground.chunks = new HashMap<>();
+            final net.minecraft.world.WorldProvider provider = new net.minecraft.world.WorldProvider();
+            provider.time = random.nextInt(3) == 0 ? random.nextInt(100) : 10 * random.nextInt(10);
+            unsafe().putObject(ground, unsafe().objectFieldOffset(World.class.getField("field_73011_w")), provider);
+            final List<TileEntityMagnet> magnets = new ArrayList<>();
+            for (int i = 1 + random.nextInt(4); i > 0; i--) {
+                final TileEntity machine = i == 4 ? new TileEntity() : new TileEntityMagnet();
+                machine.field_145851_c = random.nextInt(30) - 15;
+                machine.field_145848_d = 64 + random.nextInt(25);
+                machine.field_145849_e = random.nextInt(30) - 15;
+                machine.func_145834_a(ground);
+                if (random.nextInt(6) == 0) machine.func_145843_s();
+                final long key = Ground.key(machine.field_145851_c >> 4, machine.field_145849_e >> 4);
+                Chunk chunk = ground.chunks.get(key);
+                if (chunk == null) {
+                    chunk = (Chunk) unsafe().allocateInstance(Chunk.class);
+                    unsafe().putObject(chunk, unsafe().objectFieldOffset(Chunk.class.getField("field_150816_i")), new HashMap<Object, Object>());
+                    ground.chunks.put(key, chunk);
+                }
+                @SuppressWarnings("unchecked")
+                final Map<Object, Object> machines = chunk.field_150816_i;
+                machines.put(machines.size(), machine);
+                if (machine instanceof TileEntityMagnet) magnets.add((TileEntityMagnet) machine);
+            }
+            for (TileEntityMagnet magnet : magnets) {
+                final int[][] seen = new int[2][];
+                for (int k = 0; k < 2; k++) {
+                    MagnetScan.enabled = k == 1;
+                    magnet.pulls = magnet.rests = magnet.ticks = ground.asked = 0;
+                    magnet.updateEntityServer();
+                    seen[k] = new int[] { magnet.ticks, magnet.pulls, magnet.rests };
+                    if (k == 0) before += ground.asked;
+                    else after += ground.asked;
+                }
+                check(Arrays.equals(seen[0], seen[1]), "same tick " + Arrays.toString(seen[0]) + Arrays.toString(seen[1]));
+                if (provider.time % 10 == 0 && seen[0][1] == 0) blocked++;
+            }
+        }
+        check(blocked > 20 && after == 0, "blocked " + blocked + ", asked " + after);
+        System.out.println("MAGNETS PASS blocked=" + blocked + " asked " + before + " -> " + after);
     }
 
     private static void fish() throws Exception {
