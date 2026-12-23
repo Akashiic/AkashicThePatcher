@@ -26,6 +26,7 @@ import org.objectweb.asm.Opcodes;
  *   FTB Chunks MapRegionData: see MapWrites.
  *   Mirai MiraiRuntimeGovernor: see DistantTerrain.
  *   Akashic Bellow DeepDataManager: see ChunkSweep.withTiles.
+ *   Akashic Leveza ImageScaler: see ImagePixels.
  *
  * A class with another number of matches is left as it is.
  */
@@ -37,6 +38,7 @@ public final class DimensionSwitchTransformer implements IClassTransformer {
     static final String FTB_CHUNKS = "dev.ftb.mods.ftbchunks.client.map.MapRegionData";
     static final String MIRAI = "com.seibel.distanthorizons.core.util.threading.MiraiRuntimeGovernor";
     static final String BELLOW = "com.akashiic.bellow.storage.DeepDataManager";
+    static final String LEVEZA = "br.com.redeakashic.leveza.ImageScaler";
     private static final String PKG = "com/akashic/thepatcher/module/dimensionswitch/";
     private static final String SECTION = "Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
     private static final String SEMAPHORE = "Ljava/util/concurrent/Semaphore;";
@@ -50,6 +52,7 @@ public final class DimensionSwitchTransformer implements IClassTransformer {
         EDITS.put(FTB_CHUNKS, 1);
         EDITS.put(MIRAI, 2);
         EDITS.put(BELLOW, 1);
+        EDITS.put(LEVEZA, 2);
     }
 
     /** Called by StartupWaitTransformer.register. */
@@ -127,6 +130,20 @@ public final class DimensionSwitchTransformer implements IClassTransformer {
                                 "(" + SEMAPHORE + ")" + SEMAPHORE, false);
                         }
                         super.visitFieldInsn(opcode, owner, field, type);
+                    }
+                };
+            }
+            if (LEVEZA.equals(target)) {
+                return new MethodVisitor(Opcodes.ASM5, out) {
+                    @Override
+                    public void visitMethodInsn(int opcode, String owner, String called, String type, boolean onInterface) {
+                        if ("java/awt/image/BufferedImage".equals(owner) && "getRGB".equals(called) && "(IIII[III)[I".equals(type)) {
+                            edits++;
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PKG + "ImagePixels", "read",
+                                "(Ljava/awt/image/BufferedImage;IIII[III)[I", false);
+                        } else {
+                            super.visitMethodInsn(opcode, owner, called, type, onInterface);
+                        }
                     }
                 };
             }

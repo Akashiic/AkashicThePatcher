@@ -1,6 +1,6 @@
 # Akashic-ThePatcher 1.1.0-beta.67 — DimensionSwitch
 
-Shorter freezes when the player goes from one dimension to another, and a faster return to the normal frame rate. It is beta.66 plus one Mixin config, one transformer and seven independent changes. The server needs nothing.
+Shorter freezes when the player goes from one dimension to another, and a faster return to the normal frame rate. It is beta.66 plus one Mixin config, one transformer and eight independent changes. The server needs nothing.
 
 ## What changes
 
@@ -12,6 +12,7 @@ Shorter freezes when the player goes from one dimension to another, and a faster
 | `distantTerrainLimit` | Mirai (Distant Horizons) built distant terrain with up to 6 threads right after a switch, even with its renderer set to `DISABLED`, as TEOF ships it. | One thread while the renderer is disabled; a quarter of the cores in the first 6 s of a world when it is enabled. | `distantTerrainLimit` |
 | `mapWrites` | FTB Chunks lets two map files be written at a time, and the game thread waited for its turn. | 16 can be pending. On exit the game waits up to 5 s for them. | `mapWrites` |
 | `mapSettings` | JourneyMap read all its settings files again on every switch. | It keeps the ones in memory for the same server and world, and saves on another thread. | `mapSettings` |
+| `fastImageRead` | Akashic Leveza reduces big textures the first time they are drawn, and read them pixel by pixel through Java's color conversion: over 1 s for the 4096x4096 clouds of ChromatiCraft's dimension. | The same pixels, straight from the bytes. | `fastImageRead` |
 | `timeCommandCheck` | Galacticraft walked the whole call stack every time the time of a space dimension was set, to see whether `/time` did it. | `CommandTime` leaves a mark, and Galacticraft reads it. | `timeCommandCheck` |
 
 `-Dakashic.dimensionSwitch.disable=true` turns all of them off. Every switch is read while the game runs, so it also works on a start served by the class vault.
@@ -31,4 +32,4 @@ bash versions/Akashic-ThePatcher-1.1.0-beta.67-DimensionSwitch/test/check.sh \
 ## Gates (`test/check.sh`)
 
 * Deterministic double build. Exact delta against beta.66: the manifest, `mcmod.info`, the mod class (version) and `StartupWaitTransformer` (registers the new transformer) change; the Mixin config and its classes are added.
-* `DimensionSwitchGate`, `-Xverify:all`, Java 8 and 21, client and server: Mixin applies every mixin to the real 1.7.10 classes. The transformer edits classes with the names and shapes of the six it targets (`test/fixtures`), they load and run, and a class of another shape comes back untouched.
+* `DimensionSwitchGate`, `-Xverify:all`, Java 8 and 21, client and server: Mixin applies every mixin to the real 1.7.10 classes. The transformer edits classes with the names and shapes of the seven it targets (`test/fixtures`), they load and run, and a class of another shape comes back untouched. The fast image read equals `BufferedImage.getRGB` for 21 kinds of picture (and, outside the gate, for the 94 big textures of ChromatiCraft, in 0.34 s instead of 2.4 s).

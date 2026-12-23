@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
 /**
  * Applies the beta.67 mixins to the real 1.7.10 classes and checks that each hook is in place. Then runs the transformer
- * on classes with the names and shapes of the six it edits (test/fixtures) and calls them.
+ * on classes with the names and shapes of the seven it edits (test/fixtures) and calls them.
  *
  *   DimensionSwitchGate patched.jar CLIENT|SERVER
  */
@@ -88,6 +88,7 @@ public final class DimensionSwitchGate {
             {"dev.ftb.mods.ftbchunks.client.map.MapRegionData", "MapWrites", "permits", "1"},
             {"com.seibel.distanthorizons.core.util.threading.MiraiRuntimeGovernor", "DistantTerrain", "limit", "2"},
             {"com.akashiic.bellow.storage.DeepDataManager", "ChunkSweep", "withTiles", "1"},
+            {"br.com.redeakashic.leveza.ImageScaler", "ImagePixels", "read", "2"},
         };
         java.lang.reflect.Constructor<?> make = Class.forName(
             "com.akashic.thepatcher.module.dimensionswitch.DimensionSwitchTransformer").getConstructor();
@@ -121,7 +122,40 @@ public final class DimensionSwitchGate {
             java.util.concurrent.Semaphore permits = (java.util.concurrent.Semaphore) loader.loadClass(edits[3][0]).getField("WRITE_PERMITS").get(null);
             check(permits.availablePermits() == 16, "map writes that can wait");
         }
+        if (client) images(loader.loadClass(edits[6][0]).getMethod("read", java.awt.image.BufferedImage.class, int.class));
         System.out.println("TRANSFORMER PASS " + edits.length + " classes");
+    }
+
+    /** Pictures of every kind that ImageIO can return, read by the edited class and by Java. */
+    private static void images(Method read) throws Exception {
+        java.util.Random random = new java.util.Random(67);
+        java.awt.color.ColorSpace rgb = java.awt.color.ColorSpace.getInstance(java.awt.color.ColorSpace.CS_sRGB);
+        java.awt.color.ColorSpace gray = java.awt.color.ColorSpace.getInstance(java.awt.color.ColorSpace.CS_GRAY);
+        List<java.awt.image.BufferedImage> images = new ArrayList<>();
+        for (int type = 1; type <= 13; type++) images.add(new java.awt.image.BufferedImage(37, 29, type));
+        for (int[] bands : new int[][] {{0, 1, 2}, {2, 1, 0}, {0, 1, 2, 3}, {3, 2, 1, 0}, {0}, {0, 1}}) {
+            boolean alpha = bands.length % 2 == 0;
+            java.awt.image.WritableRaster raster = java.awt.image.Raster.createInterleavedRaster(0, 37, 29,
+                37 * bands.length, bands.length, bands, null);
+            images.add(new java.awt.image.BufferedImage(new java.awt.image.ComponentColorModel(bands.length < 3 ? gray : rgb,
+                alpha, false, alpha ? 3 : 1, 0), raster, false, null));
+        }
+        for (int size : new int[] {256, 200}) {
+            byte[][] palette = new byte[4][size];
+            for (byte[] channel : palette) random.nextBytes(channel);
+            images.add(new java.awt.image.BufferedImage(37, 29, 13, new java.awt.image.IndexColorModel(8, size,
+                palette[0], palette[1], palette[2], palette[3])));
+        }
+        for (java.awt.image.BufferedImage image : images) {
+            for (int y = 0; y < 29; y++) for (int x = 0; x < 37; x++) image.setRGB(x, y, random.nextInt());
+            for (java.awt.image.BufferedImage part : new java.awt.image.BufferedImage[] {image, image.getSubimage(5, 3, 20, 17)}) {
+                int width = part.getWidth();
+                int[] got = (int[]) read.invoke(null, part, 2);
+                int[] wanted = part.getRGB(0, 2, width, part.getHeight() - 2, null, 0, width);
+                check(java.util.Arrays.equals(got, wanted), "pixels of " + part);
+            }
+        }
+        System.out.println("IMAGES PASS " + images.size() + " kinds");
     }
 
     private static byte[] raw(String name) throws Exception {
