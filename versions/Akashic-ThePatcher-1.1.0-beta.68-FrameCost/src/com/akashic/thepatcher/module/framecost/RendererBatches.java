@@ -54,6 +54,9 @@ public final class RendererBatches {
             // Parts that hide one another, in the order they are drawn.
             "mekanism.client.render.tileentity.RenderLaserAmplifier", "mekanism.client.render.tileentity.RenderLaserTractorBeam",
             "tb.client.render.tile.RenderOverchanter",
+            "flaxbeard.thaumicexploration.client.render.TileEntityThinkTankRender",
+            "thaumicenergistics.client.render.RenderTileGearbox", "thaumicenergistics.client.render.RenderTileArcaneAssembler",
+            "WayofTime.alchemicalWizardry.common.renderer.block.RenderConduit",
             "fossilsarcheology.client.render.tileentity.TileEntityAnubiteStatueRender",
             "blusunrize.immersiveengineering.client.render.TileRenderWallmount",
             "blusunrize.immersiveengineering.client.render.TileRenderWatermill",
