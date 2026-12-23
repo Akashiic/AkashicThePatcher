@@ -27,6 +27,9 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
  *   A grid that holds what it held a moment ago, only less of it, gets the recipe of a moment ago: those before it in the
  *   list still say no, and the recipe itself is asked again. This does not apply to items with data of their own.
  *
+ * Machines and workbenches of ten mods have loops of their own over the same list. Those get the first of the two, by open
+ * and fits: see SteadyTransformer.
+ *
  * One of these for each thread that looks.
  */
 public final class RecipeLooks {
@@ -74,6 +77,12 @@ public final class RecipeLooks {
     private InventoryCrafting oldGrid;
     private World oldWorld;
 
+    // The loop of a mod: which recipe of the list comes next, and the grid once it is counted.
+    private int modNext;
+    private InventoryCrafting modGrid;
+    private int modSquare;
+    private int modSlots;
+
     // How many ingredients each recipe of the list has.
     private IRecipe[] counted = new IRecipe[0];
     private byte[] counts = new byte[0];
@@ -96,12 +105,7 @@ public final class RecipeLooks {
         found = false;
         this.grid = grid;
         this.world = world;
-        square = 0;
-        for (int column = 0; column < 3; column++) {
-            for (int row = 0; row < 3; row++) {
-                if (grid.func_70463_b(column, row) != null) square++;
-            }
-        }
+        square = square(grid);
         final int length = grid.func_70302_i_();
         slots = 0;
         plain = length <= SLOTS;
@@ -124,6 +128,16 @@ public final class RecipeLooks {
         }
         known = answered && plain && grid == oldGrid && world == oldWorld && now - answeredAt < KEEP && Arrays.equals(items, oldItems)
             && Arrays.equals(damages, oldDamages) && noMore();
+    }
+
+    private static int square(InventoryCrafting grid) {
+        int full = 0;
+        for (int column = 0; column < 3; column++) {
+            for (int row = 0; row < 3; row++) {
+                if (grid.func_70463_b(column, row) != null) full++;
+            }
+        }
+        return full;
     }
 
     private boolean noMore() {
@@ -169,7 +183,44 @@ public final class RecipeLooks {
         if (!known && !found && next == length) remember(length, null, System.nanoTime());
         grid = null;
         world = null;
+        modGrid = null;
         busy = false;
+    }
+
+    /** At the start of a method of a mod that goes through the list. */
+    public static void open() {
+        final RecipeLooks own = OWN.get();
+        own.modNext = 0;
+        own.modGrid = null;
+    }
+
+    /** What the loop of a mod asks each recipe of the list, instead of asking the recipe itself. */
+    public static boolean fits(IRecipe candidate, InventoryCrafting grid, World world) {
+        if (!enabled || grid == null) return candidate.func_77569_a(grid, world);
+        final RecipeLooks own = OWN.get();
+        if (own.modGrid != grid) own.count(grid);
+        final int index = own.modNext++;
+        final int count = own.count(index, candidate);
+        if (count != NOT_KNOWN) {
+            return count == (candidate.getClass() == ShapelessOreRecipe.class ? own.modSlots : own.modSquare)
+                && candidate.func_77569_a(grid, world);
+        }
+        final boolean fits = candidate.func_77569_a(grid, world);
+        // The recipe of a mod may have gone through the list itself.
+        if (own.modNext != index + 1 || own.modGrid != grid) {
+            own.modNext = index + 1;
+            own.modGrid = null;
+        }
+        return fits;
+    }
+
+    private void count(InventoryCrafting grid) {
+        modGrid = grid;
+        modSquare = square(grid);
+        modSlots = 0;
+        for (int i = grid.func_70302_i_() - 1; i >= 0; i--) {
+            if (grid.func_70301_a(i) != null) modSlots++;
+        }
     }
 
     private void remember(int index, IRecipe fitting, long now) {

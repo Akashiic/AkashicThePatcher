@@ -23,6 +23,7 @@ import org.objectweb.asm.Type;
  *   SimpleTexture.loadTexture (the game): the picture is read as in ImagePixels (beta.67), which DragonAPI's already were.
  *   ReikaWorldHelper.getOrCreateTemperatureNoise (DragonAPI): see WorldNoise.
  *   VersionCheckHandler (Wireless Crafting Terminal), Updater (Salis Arcana), SoulbindRequirement (CustomNPC+): see WebLookups.
+ *   Machines and workbenches of ten mods that go through all crafting recipes themselves: see RecipeLooks.
  *
  * A class with another shape is left as it is. Kill-switches: -Dakashic.steady.disable=true for all, or
  * -Dakashic.steady.skip=ParticleList,... (simple class names) for some.
@@ -45,7 +46,21 @@ public final class SteadyTransformer implements IClassTransformer {
     static final String BOUND_ITEM = "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement";
     static final String WORLD_HELPER = "Reika.DragonAPI.Libraries.World.ReikaWorldHelper";
 
+    /** The class, the method with the loop, and how many recipes it asks before the loop over the whole list. */
+    static final String[][] LOOPS = {
+        {"cofh.lib.util.helpers.ItemHelper", "findMatchingRecipe", "0"},
+        {"mekanism.common.util.MekanismUtils", "findMatchingRecipe", "0"},
+        {"mekanism.common.util.RecipeUtils", "getRecipeFromGrid", "0"},
+        {"blusunrize.immersiveengineering.common.util.Utils", "findRecipe", "0"},
+        {"powercrystals.minefactoryreloaded.tile.machine.TileEntityLiquiCrafter", "findMatchingRecipe", "0"},
+        {"com.jaquadro.minecraft.storagedrawers.block.tile.TileEntityDrawersComp", "findAllMatchingRecipes", "0"},
+        {"vazkii.botania.common.block.tile.TileCraftCrate", "craft", "0"},
+        {"forestry.core.recipes.RecipeUtil", "findMatchingRecipes", "1"},
+        {"tconstruct.tools.inventory.CraftingStationContainer", "findMatchingRecipeCached", "1"},
+    };
+
     private static final String IMAGE = "Ljava/awt/image/BufferedImage;";
+    private static final String RECIPE = "net/minecraft/item/crafting/IRecipe";
     private static final String HERE = "com/akashic/thepatcher/module/steady/";
 
     public static void register(List<String> transformers) {
@@ -75,8 +90,16 @@ public final class SteadyTransformer implements IClassTransformer {
             case AM2_PARTICLES:
                 return 4;
             default:
-                return 0;
+                final String[] loop = loop(type);
+                return loop == null ? 0 : 2 + Integer.parseInt(loop[2]);
         }
+    }
+
+    private static String[] loop(String type) {
+        for (String[] loop : LOOPS) {
+            if (loop[0].equals(type)) return loop;
+        }
+        return null;
     }
 
     @Override
@@ -148,6 +171,8 @@ public final class SteadyTransformer implements IClassTransformer {
                 case SALIS_VERSION:
                     return method.equals("onLogin") ? new Head(out, "WebLookups", "joined", "(Ljava/lang/Object;Ljava/lang/Object;)Z") : out;
                 default:
+                    final String[] recipes = loop(target);
+                    if (recipes != null) return method.equals(recipes[1]) ? new Recipes(out, Integer.parseInt(recipes[2])) : out;
                     final boolean loop = desc.equals("()V") && (method.equals("tick") || method.equals("update") || method.equals("updateParticles"));
                     return loop ? new Sweeps(out) : out;
             }
@@ -166,6 +191,34 @@ public final class SteadyTransformer implements IClassTransformer {
                 } else {
                     super.visitMethodInsn(opcode, owner, name, desc, itf);
                 }
+            }
+        }
+
+        private final class Recipes extends MethodVisitor {
+            private int before;
+
+            Recipes(MethodVisitor out, int before) {
+                super(Opcodes.ASM5, out);
+                this.before = before;
+            }
+
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                edits++;
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "RecipeLooks", "open", "()V", false);
+            }
+
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                if (opcode == Opcodes.INVOKEINTERFACE && owner.equals(RECIPE) && (name.equals("func_77569_a") || name.equals("matches"))) {
+                    edits++;
+                    if (before-- <= 0) {
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, HERE + "RecipeLooks", "fits", "(L" + RECIPE + ";" + desc.substring(1), false);
+                        return;
+                    }
+                }
+                super.visitMethodInsn(opcode, owner, name, desc, itf);
             }
         }
 

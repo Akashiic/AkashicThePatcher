@@ -36,6 +36,9 @@ import net.minecraft.item.crafting.ShapedRecipes;
 import net.minecraft.item.crafting.ShapelessRecipes;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
+
+import mekanism.common.util.RecipeUtils;
+import tconstruct.tools.inventory.CraftingStationContainer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.oredict.ShapedOreRecipe;
@@ -434,7 +437,7 @@ public final class SteadyFramesGate {
     // Crafting
 
     /** A recipe of a mod: wants one kind of item, and at least so many of it in one slot. */
-    private static final class Heap implements IRecipe {
+    private static class Heap implements IRecipe {
         final Item item;
         final int size;
         int asked;
@@ -530,6 +533,26 @@ public final class SteadyFramesGate {
                 default: recipes.add(new Heap(items[random.nextInt(3)], 20 + random.nextInt(60)));
             }
         }
+        // A recipe of a mod that goes through the list of Mekanism itself, with another grid.
+        final InventoryCrafting single = new InventoryCrafting(none, 3, 3);
+        single.func_70299_a(4, new ItemStack(items[0], 64, 0));
+        final boolean[] inside = {false};
+        final Heap nested = new Heap(items[0], 1000) {
+            @Override
+            public boolean func_77569_a(InventoryCrafting grid, World world) {
+                if (!inside[0]) {
+                    inside[0] = true;
+                    RecipeUtils.getRecipeFromGrid(single, world);
+                    inside[0] = false;
+                }
+                return super.func_77569_a(grid, world);
+            }
+        };
+        recipes.add(recipes.size() / 2, nested);
+        RecipeUtils.all = recipes;
+        final CraftingStationContainer station = new CraftingStationContainer();
+        station.recipes = recipes;
+
         // Recipes for nothing would take every empty grid.
         recipes.removeIf(recipe -> recipe.func_77569_a(new InventoryCrafting(none, 3, 3), null));
 
@@ -547,6 +570,10 @@ public final class SteadyFramesGate {
             for (int step = 0; step < 6; step++) {
                 final IRecipe expected = plain(recipes, grid);
                 check(ours(recipes, grid) == expected, "the same recipe, round " + round + " step " + step);
+                check(RecipeUtils.getRecipeFromGrid(grid, null) == expected, "the loop of a mod, round " + round + " step " + step);
+                station.craftMatrix = grid;
+                final IRecipe there = station.look();
+                check(there == expected || there != null && expected != null && there.func_77569_a(grid, null), "a loop with a last recipe");
                 if (expected != null) found++;
                 if (step > 0 && asked <= 1) again++;
                 plainly += expected == null ? recipes.size() : recipes.indexOf(expected) + 1;
@@ -563,6 +590,26 @@ public final class SteadyFramesGate {
         }
         check(found > 2000 && again > 5000, "tried both: " + found + " " + again);
         check(faster * 4 < plainly, "asks less: " + faster + " of " + plainly);
+
+        // The loop of a mod leaves out what cannot fit.
+        final Heap[] heaps = new Heap[50];
+        final List<IRecipe> mixed = new ArrayList<>();
+        final int[] misses = {0};
+        for (int i = 0; i < heaps.length; i++) {
+            mixed.add(heaps[i] = new Heap(items[2], 1000));
+            mixed.add(new ShapelessRecipes(null, new ArrayList<ItemStack>(Arrays.asList(new ItemStack(items[2]), new ItemStack(items[2])))));
+        }
+        RecipeUtils.all = mixed;
+        final InventoryCrafting one = new InventoryCrafting(none, 3, 3) {
+            @Override
+            public ItemStack func_70463_b(int column, int row) {
+                misses[0]++;
+                return super.func_70463_b(column, row);
+            }
+        };
+        one.func_70299_a(0, new ItemStack(items[1]));
+        check(RecipeUtils.getRecipeFromGrid(one, null) == null && misses[0] == 9, "the grid is read once: " + misses[0]);
+        for (Heap heap : heaps) check(heap.asked == 1, "each recipe of a mod is asked");
 
         // A recipe that looks for another one in the middle.
         final InventoryCrafting outer = new InventoryCrafting(none, 3, 3), inner = new InventoryCrafting(none, 3, 3);
