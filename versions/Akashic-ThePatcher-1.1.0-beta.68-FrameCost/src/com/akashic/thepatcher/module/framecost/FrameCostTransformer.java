@@ -30,6 +30,8 @@ import org.objectweb.asm.Opcodes;
  *       spawner stops at a crowd (see FishCrowd): they are not water creatures for the game, so nothing limited them.
  *   GTNHLib VertexFormat: the integers of each Tessellator draw are copied by VertexWriters.
  *   ArchaicFix LightingEngine: asks the renderer for each section once in each run, not once for each block (LightMarks).
+ *   Forge OBJ GroupObject: a part of a model is a buffer from its second draw on (see ModelPart).
+ *   Witching Gadgets mirror: its frame, always the same, is one buffer (see MirrorFrame).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
  * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
@@ -52,6 +54,11 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String WRITERS = "com/akashic/thepatcher/module/framecost/VertexWriters";
     static final String LIGHT = "org.embeddedt.archaicfix.lighting.world.lighting.LightingEngine";
     private static final String MARKS = "com/akashic/thepatcher/module/framecost/LightMarks";
+    static final String GROUP = "net.minecraftforge.client.model.obj.GroupObject";
+    private static final String PART = "com/akashic/thepatcher/module/framecost/ModelPart";
+    private static final String PART_FIELD = "akashic$part";
+    static final String MIRROR = "witchinggadgets.client.render.TileRenderWallMirror";
+    private static final String FRAME = "com/akashic/thepatcher/module/framecost/MirrorFrame";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
     static final String CREATURE = "journeymap.client.render.draw.DrawEntityStep";
     private static final String BATCH = "com/akashic/thepatcher/module/framecost/MinimapBatch";
@@ -116,6 +123,8 @@ public final class FrameCostTransformer implements IClassTransformer {
             case FISH: return 2;
             case VERTICES: return 1;
             case LIGHT: return 2;
+            case GROUP: return 1;
+            case MIRROR: return 9;
             case MINIMAP: return 5;
             case CREATURE: return 17;
             case FISH_KINDS + "Coelacanth": return -1;
@@ -149,9 +158,22 @@ public final class FrameCostTransformer implements IClassTransformer {
         }
 
         @Override
+        public void visitEnd() {
+            if (GROUP.equals(target)) {
+                super.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_TRANSIENT, PART_FIELD,
+                    "L" + PART + ";", null, null).visitEnd();
+            }
+            super.visitEnd();
+        }
+
+        @Override
         public MethodVisitor visitMethod(int access, final String method, final String desc, String signature, String[] exceptions) {
             final MethodVisitor out = super.visitMethod(access, method, desc, signature, exceptions);
+            final boolean mirror = MIRROR.equals(target) && "renderTileEntityAt".equals(method);
             return new MethodVisitor(Opcodes.ASM5, out) {
+                /** 0 before the frame of the mirror, then the texture, the loop, and what comes after it. */
+                private int frame;
+
                 @Override
                 public void visitCode() {
                     super.visitCode();
@@ -163,6 +185,8 @@ public final class FrameCostTransformer implements IClassTransformer {
                     } else if (LIGHT.equals(target) && "processLightUpdatesForTypeInner".equals(method)) {
                         edits++;
                         visitMethodInsn(Opcodes.INVOKESTATIC, MARKS, "begin", "()V", false);
+                    } else if (GROUP.equals(target) && "render".equals(method) && "()V".equals(desc)) {
+                        part();
                     } else if (BUFFS.equals(target) && "applyStatModifiersBasedOnBuffs".equals(method)
                         && ("(L" + LIVING_BASE + ";)V").equals(desc)) {
                         edits++;
@@ -191,6 +215,31 @@ public final class FrameCostTransformer implements IClassTransformer {
                     visitInsn(value);
                     visitInsn(result);
                     visitLabel(go);
+                    visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                }
+
+                /** if (part == null) part = new ModelPart(); if (part.draw(this)) return; */
+                private void part() {
+                    edits++;
+                    final Label known = new Label();
+                    final Label original = new Label();
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitFieldInsn(Opcodes.GETFIELD, internal, PART_FIELD, "L" + PART + ";");
+                    visitJumpInsn(Opcodes.IFNONNULL, known);
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitTypeInsn(Opcodes.NEW, PART);
+                    visitInsn(Opcodes.DUP);
+                    visitMethodInsn(Opcodes.INVOKESPECIAL, PART, "<init>", "()V", false);
+                    visitFieldInsn(Opcodes.PUTFIELD, internal, PART_FIELD, "L" + PART + ";");
+                    visitLabel(known);
+                    visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitFieldInsn(Opcodes.GETFIELD, internal, PART_FIELD, "L" + PART + ";");
+                    visitVarInsn(Opcodes.ALOAD, 0);
+                    visitMethodInsn(Opcodes.INVOKEVIRTUAL, PART, "draw", "(L" + internal + ";)Z", false);
+                    visitJumpInsn(Opcodes.IFEQ, original);
+                    visitInsn(Opcodes.RETURN);
+                    visitLabel(original);
                     visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                 }
 
@@ -255,11 +304,44 @@ public final class FrameCostTransformer implements IClassTransformer {
                         super.visitMethodInsn(Opcodes.INVOKEINTERFACE, JM_CONTEXT, "flushLayers", "()V", true);
                     }
                     super.visitInsn(opcode);
+                    if (opcode == Opcodes.ARRAYLENGTH && frame == 2) {
+                        edits++;
+                        frame = 3;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, FRAME, "rows", "(I)I", false);
+                    }
+                }
+
+                @Override
+                public void visitLdcInsn(Object value) {
+                    if (mirror && frame == 0 && "witchinggadgets:textures/blocks/white.png".equals(value)) frame = 1;
+                    super.visitLdcInsn(value);
+                }
+
+                /** The loop that draws the frame of the mirror. */
+                private boolean mirror(String owner, String called, String type) {
+                    if (frame == 1 && "bindTexture".equals(called)) {
+                        frame = 2;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, owner, called, type, false);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, FRAME, "begin", "()V", false);
+                    } else if (frame == 3 && "glColor3d".equals(called)) {
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, FRAME, "color", type, false);
+                    } else if (frame == 3 && "renderPixelBlock".equals(called)) {
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, FRAME, "block", type, false);
+                    } else if (frame == 3 && "getMirroredPlayers".equals(called)) {
+                        frame = 4;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, FRAME, "end", "()V", false);
+                        super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, owner, called, type, false);
+                    } else {
+                        return false;
+                    }
+                    edits++;
+                    return true;
                 }
 
                 @Override
                 public void visitMethodInsn(int opcode, String owner, String called, String type, boolean isInterface) {
                     final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
+                    if (mirror && mirror(owner, called, type)) return;
                     if (batched != null) {
                         edits++;
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCH, batched, "(L" + owner + ";" + type.substring(1), false);

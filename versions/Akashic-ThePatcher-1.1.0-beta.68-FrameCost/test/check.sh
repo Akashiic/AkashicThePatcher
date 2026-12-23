@@ -68,8 +68,10 @@ PY
 # The real EventBus and its listeners come from the Forge development JAR, where they have their names.
 unzip -q "$work/forge-userdev.jar" binaries.jar -d "$work"
 unzip -q "$work/binaries.jar" 'cpw/*' -d "$work/forge"
+# Unpacked, because the LWJGL JAR is sealed and the gate has its own GL11 in front of it.
+unzip -q "$libs/lwjgl-2.9.1.jar" 'org/*' -d "$work/lwjgl"
 classpath="$work/forge:$libs/asm-9.7.jar:$libs/asm-tree-9.7.jar:$libs/launchwrapper-1.12.jar:$libs/log4j-api.jar:$libs/log4j-core.jar"
-classpath="$classpath:$libs/gtnhlib-0.11.54.jar:$libs/lwjgl-2.9.1.jar:$libs/joml-1.10.5.jar:$libs/fastutil-core-8.5.12.jar"
+classpath="$classpath:$libs/gtnhlib-0.11.54.jar:$work/lwjgl:$libs/joml-1.10.5.jar:$libs/fastutil-core-8.5.12.jar"
 classpath="$classpath:$libs/guava-17.0.jar:$libs/jopt-simple-4.5.jar:$work/commons-lang3.jar:$work/minecraft-srg.jar:$out"
 mkdir -p "$work/gate"
 { find "$project/test/fixtures" -name '*.java' -print0; find "$project/stubs/journeymap" -name '*.java' -print0; } |

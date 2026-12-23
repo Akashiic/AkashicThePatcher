@@ -8,12 +8,16 @@ import com.akashic.thepatcher.module.framecost.FrameCostTransformer;
 import com.akashic.thepatcher.module.framecost.FrameCosts;
 import com.akashic.thepatcher.module.framecost.LightMarks;
 import com.akashic.thepatcher.module.framecost.MinimapBatch;
+import com.akashic.thepatcher.module.framecost.MirrorFrame;
+import com.akashic.thepatcher.module.framecost.ModelPart;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
 import com.akashic.thepatcher.module.framecost.VertexWriters;
 import com.gildedgames.the_aether.player.PlayerAether;
 import com.gtnewhorizon.gtnhlib.bytebuf.MemoryUtilities;
+import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.DefaultVertexFormat;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat;
+import com.gtnewhorizons.angelica.glsm.DisplayListManager;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventBus;
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -42,6 +46,7 @@ import journeymap.client.render.draw.DrawStep;
 import journeymap.client.ui.minimap.MiniMap;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import net.minecraft.client.renderer.RenderGlobal;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.item.ItemStack;
@@ -49,8 +54,15 @@ import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
+import net.minecraftforge.client.model.obj.Face;
+import net.minecraftforge.client.model.obj.GroupObject;
+import net.minecraftforge.client.model.obj.TextureCoordinate;
+import net.minecraftforge.client.model.obj.Vertex;
 import org.embeddedt.archaicfix.lighting.world.lighting.LightingEngine;
+import org.lwjgl.opengl.GL11;
 import sun.misc.Unsafe;
+import witchinggadgets.client.render.TileRenderWallMirror;
+import witchinggadgets.common.blocks.tiles.TileEntityWallMirror;
 
 /**
  * Loads the real EventBus (Forge 1614) and VertexFormat (GTNHLib 0.11.54), and classes with the shapes of the other ones
@@ -87,6 +99,8 @@ public final class FrameCostGate {
         vertices();
         minimap();
         light();
+        parts();
+        mirror();
         lookups();
         buffs();
         fish();
@@ -356,6 +370,104 @@ public final class FrameCostGate {
         Thread.currentThread().setName(thread);
         check(after * 2 < before, "asked " + before + " to " + after);
         System.out.println("LIGHT PASS asked " + before + " -> " + after);
+    }
+
+    // ---- Fixed models: the same vertices with the same colors, in fewer draws
+
+    private static String drawn() {
+        final StringBuilder text = new StringBuilder();
+        for (double[] at : GL11.drawn) {
+            for (int i = 0; i < 5; i++) text.append((float) at[i]).append(' ');
+            // A vertex keeps its color in 8 bits.
+            for (int i = 5; i < 8; i++) text.append(Math.round(at[i] * 255)).append(' ');
+        }
+        GL11.drawn.clear();
+        GL11.draws = 0;
+        return text.toString();
+    }
+
+    private static void parts() {
+        final Random random = new Random(68);
+        final GroupObject group = new GroupObject();
+        for (int i = 0; i < 40; i++) {
+            final Face face = new Face();
+            face.vertices = new Vertex[4];
+            face.textureCoordinates = new TextureCoordinate[4];
+            for (int k = 0; k < 4; k++) {
+                face.vertices[k] = new Vertex(random.nextFloat(), random.nextFloat(), random.nextFloat());
+                face.textureCoordinates[k] = new TextureCoordinate(random.nextFloat(), random.nextFloat());
+            }
+            group.faces.add(face);
+        }
+        final Tessellator game = Tessellator.field_78398_a;
+        int buffers = 0;
+        for (int round = 0; round < 300; round++) {
+            // The changes a mod can make, one at a time: an icon for the texture, a face less, a new color, a moved Tessellator.
+            final boolean icon = round == 50 || round == 90, less = round == 120, moved = round % 7 == 3;
+            if (icon) {
+                for (Face face : group.faces) {
+                    for (int k = 0; k < 4; k++) {
+                        final TextureCoordinate old = face.textureCoordinates[k];
+                        face.textureCoordinates[k] = new TextureCoordinate(old.u / 2, old.v / 2);
+                    }
+                }
+            }
+            if (less) group.faces.remove(5);
+            GL11.glColor3d(random.nextDouble(), random.nextDouble(), random.nextDouble());
+            game.func_78373_b(moved ? 3 : 0, 0, 0);
+            DisplayListManager.recording = round % 11 == 5;
+            TessellatorManager.capturing = round % 13 == 6;
+            ModelPart.enabled = false;
+            group.render();
+            final String before = drawn();
+            ModelPart.enabled = true;
+            group.render();
+            check(before.equals(drawn()), "same picture in round " + round);
+            buffers = Math.max(buffers, TessellatorManager.alive);
+        }
+        DisplayListManager.recording = TessellatorManager.capturing = false;
+        game.func_78373_b(0, 0, 0);
+        check(buffers == 1 && TessellatorManager.alive == 1, "one buffer at a time");
+        // A model that moves by itself goes back to the original draw, without a buffer left behind.
+        for (int round = 0; round < 60; round++) {
+            for (Face face : group.faces) face.vertices[0].x += 1;
+            ModelPart.enabled = false;
+            group.render();
+            final String before = drawn();
+            ModelPart.enabled = true;
+            group.render();
+            check(before.equals(drawn()), "same moving picture");
+        }
+        check(TessellatorManager.alive == 0, "no buffer for a moving model");
+        System.out.println("PARTS PASS");
+    }
+
+    private static void mirror() throws Exception {
+        // The class as the mod has it, from the loader that transforms nothing.
+        final ClassLoader plainLoader = Launch.class.getClassLoader();
+        final Class<?> plainRender = plainLoader.loadClass(TileRenderWallMirror.class.getName());
+        final Class<?> plainTile = plainLoader.loadClass(TileEntityWallMirror.class.getName());
+        GL11.glColor3d(1, 1, 1);
+        plainRender.getMethod("renderTileEntityAt", plainTile, double.class, double.class, double.class, float.class)
+            .invoke(plainRender.newInstance(), plainTile.newInstance(), 0, 0, 0, 0);
+        final int plain = GL11.draws;
+        final String before = drawn();
+        final TileRenderWallMirror render = new TileRenderWallMirror();
+        final TileEntityWallMirror tile = new TileEntityWallMirror();
+        MirrorFrame.enabled = false;
+        render.renderTileEntityAt(tile, 0, 0, 0, 0);
+        check(before.equals(drawn()), "same mirror without buffers");
+        MirrorFrame.enabled = true;
+        int buffered = 0;
+        for (int round = 0; round < 20; round++) {
+            DisplayListManager.recording = round == 0 || round == 9;
+            render.renderTileEntityAt(tile, 0, 0, 0, 0);
+            buffered = GL11.draws;
+            check(GL11.color[0] == 1 && GL11.color[1] == 1 && GL11.color[2] == 1, "white afterwards");
+            check(before.equals(drawn()), "same mirror in round " + round);
+        }
+        check(buffered == 3, "glass, frame, glass: " + buffered);
+        System.out.println("MIRROR PASS draws " + plain + " -> " + buffered);
     }
 
     // ---- Lookups remembered
