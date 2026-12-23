@@ -1283,7 +1283,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Claude Code session 2026-12-23	19792	5479a097dbc4b44e291b09c434dae478f36f9009480e36e832121ee96e45a006
+.github/workflows/ci.yml	Claude Code session 2026-12-23	20268	227b2e64c3c57faba953ca5474366ead3f17904c0fcf05176c27d53e87a8c0f7
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
@@ -2025,3 +2025,19 @@ versions/Akashic-ThePatcher-1.1.0-beta.68-FrameCost/test/fixtures/witchinggadget
 versions/Akashic-ThePatcher-1.1.0-beta.68-FrameCost/test/fixtures/witchinggadgets/common/blocks/tiles/TileEntityWallMirror.java	Claude Code session 2026-12-23	231	a7dba0fc8223831b728805b0bd87f9f8397199855fdcf2b8cd0aaea7ebe866a3
 versions/Akashic-ThePatcher-1.1.0-beta.68-FrameCost/tools/PatchBeta68.java	Claude Code session 2026-12-23	9157	c1fc68b59455aad0b6f3e05c531c83089a337bad4253fcaa34becbcb41d20f91
 releases/v1.1.0-beta.68-FrameCost/!Akashic-ThePatcher-1.1.0-beta.68-FrameCost.jar	Claude Code session 2026-12-23	729264	b373f3ec1d43a9c13410eeb5f491a1d352c65226bf93d2dfb2e1b9affcf56615
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/README.md	Claude Code session 2026-12-23	4645	52d3c14e1c33e546fc1abf193ec9305778fccd9279f87086d8b1f4438ba2e3a7
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/build.py	Claude Code session 2026-12-23	7502	4588278bae2e08e94fdf659d6208a1e3854b633eaaa5fa6249b20e73717d0c86
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/reports/final-build-audit.json	Claude Code session 2026-12-23	2174	845cfa45250edde12bee01fbe0c3797fd435ef6f2ba12d83a9b486cc4e4be445
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/src/com/akashic/thepatcher/module/framecost/DrawStateTransformer.java	Claude Code session 2026-12-23	5407	56173d28def166088f5e911eca5cb9b6eccf073404563321d62020ce5fa95a43
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/src/com/akashic/thepatcher/module/framecost/DrawStates.java	Claude Code session 2026-12-23	2105	5281beb1b835b567ff2637d4997148a65c55bbf9992095061eda38d13954ffee
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/src/com/akashic/thepatcher/module/framecost/PipeContents.java	Claude Code session 2026-12-23	14520	aae9377666df70c1a2901e5294e5ed35598815db6125191ac2c8405ad2bf57a3
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/src/com/akashic/thepatcher/module/framecost/RendererBatches.java	Claude Code session 2026-12-23	8740	167ab98e3c52bcefcd70df713a086e8c037cec98291aac3d4ee2d2542b09c6fc
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/src/com/akashic/thepatcher/module/profiler/GpuDelay.java	Claude Code session 2026-12-23	2758	046db6f7262a5058d3f477eee9927962115a58879daeae8956b6f983da8f7e93
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/src/com/akashic/thepatcher/module/profiler/Owners.java	Claude Code session 2026-12-23	5089	129e1d380aa3c476aa3c4d384d0d06a46c1796367d1d9d065d45ff49ca7f441b
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/src/com/akashic/thepatcher/module/profiler/Report.java	Claude Code session 2026-12-23	22957	8a077a1b00dbc430aa697c74f1b64e9ee0f5977be370267261d3062f7e50d8d1
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/test/RestoredFacesGate.java	Claude Code session 2026-12-23	12236	8ce459cf0bd0f9161cf282e8d308d9276f784055daf16f5f2c90298d6da7090a
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/test/check.sh	Claude Code session 2026-12-23	6101	9c514944c0dad24fc827afcb40832b82939f4fe8b2799c6dff2692316a674841
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/test/fixtures/com/gtnewhorizons/angelica/api/tesr/TesrMeshCache.java	Claude Code session 2026-12-23	599	496affc72574bfd0d6bcda7ebfb1e6f05f4517e752a6ab65c428b6ee36e75efe
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/test/fixtures/com/gtnewhorizons/angelica/glsm/GLSMRasterizer.java	Claude Code session 2026-12-23	557	bdb132da09476c2028d6d39888bd3567554c0b53c9d4867a2cb639bb913f5f33
+versions/Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces/tools/PatchBeta69.java	Claude Code session 2026-12-23	5070	fca5fecc82974842d02af9d862786929effe8a350c634f79ba3b6623bf53970f
+releases/v1.1.0-beta.69-RestoredFaces/!Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces.jar	Claude Code session 2026-12-23	736603	ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e

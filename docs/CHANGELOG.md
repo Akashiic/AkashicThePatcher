@@ -1,6 +1,6 @@
 # Changelog
 
-All 71 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 72 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,17 @@ All 71 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.69 - RestoredFaces - 2026-12-23
+*Replaces beta.68 in the client.* SHA-256 `ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e` - 736603 B - 347 entries.
+* **Base:** beta.68. 11 entries change, 5 are added, the other 331 are byte-identical: the manifest, `mcmod.info`, the mod class (version), the loading plugin, `RendererBatches`, `PipeContents` and three classes of the debugger; `DrawStates` and `DrawStateTransformer` are new.
+* **Problem:** with beta.68, looking away from Mekanism cables in a full base left the game inside out: solid blocks vanished, the hand was seen from the inside, and the hotbar, the texts and the map were gone. Angelica saves the OpenGL state once for its queued model parts and once for its queued meshes, and closed the two in the wrong order, so the side of the faces that a cable hides stayed hidden for everything. It takes both changes of beta.68, `RendererBatches` and `PipeContents`, to show.
+* **Change:** each group closes its save when its opaque part is done. Below that, the side is put back after each creature or block that changes it and at the start of each frame, and the log names who left it. The debugger asks the graphics card for the time every 20 s, not on every frame, shows its own cost, gives the time in shared events to the mod they call, and says when Java was still compiling.
+* **Kill-switch:** `-Dakashic.drawStates.disable=true`.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, `FrameCostGate` of beta.68 on the new classes, and `RestoredFacesGate`, which edits the real classes of Angelica 2.2.57 (for Java 8 and 17) and of the game, and checks that a renderer that changes the side, or fails, leaves it as it was.
+* **Live status:** the defect was reproduced in the cloud (TEOF 7.6, OpenJDK 21, single-player, no graphics card) with 50 kinds of machine, cables and pipes: 247 wrong readings of the OpenGL state in each of 4 passes with beta.68, none in 4 passes with beta.69, two of them without the net, and none with another 300 kinds of machine. Not tried on Windows, on a real graphics card, with a shader pack or in the base where it was seen.
+
 ## 1.1.0-beta.68 - FrameCost - 2026-12-23
-*Replaces beta.66 in the client.* SHA-256 `b373f3ec1d43a9c13410eeb5f491a1d352c65226bf93d2dfb2e1b9affcf56615` - 729264 B - 342 entries.
+*Superseded by beta.69, which fixes a defect of this one.* SHA-256 `b373f3ec1d43a9c13410eeb5f491a1d352c65226bf93d2dfb2e1b9affcf56615` - 729264 B - 342 entries.
 * **Base:** beta.67. 7 entries change, 56 are added, the other 279 are byte-identical: the manifest, `mcmod.info`, the mod class (version, and the line that installs the debugger), the loading plugin and three `Reflect` classes; the classes of two packages are new.
 * **Problem:** after beta.66 the client thread still set the frame rate, with the time spread over many mods that repeat the same work.
 * **Change:** Angelica draws creatures and machines in groups again (DragonAPI replaced the line it hooks, and bound its textures without a name), with the scale the game keeps for each model part; hot Forge events run through generated code; JourneyMap, OBJ model parts and the Witching Gadgets mirror take fewer draws; vertices are copied in one loop; new light asks for each section once; magnets, dinosaurs, spell checks and other lookups stop repeating; the sound thread, not the game, reads the files of Dynamic Surroundings; Fossils fish get the crowd limit the game meant them to have; the contents of the cables and pipes of Mekanism are meshes drawn together, and the small cubes of ChromatiCraft one draw each. Apart from that, a chunk listed twice no longer stops the server in the chunk outline of JourneyMap.
