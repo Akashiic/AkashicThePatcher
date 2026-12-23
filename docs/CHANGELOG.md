@@ -1,6 +1,6 @@
 # Changelog
 
-All 69 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 71 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,28 @@ All 69 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.68 - FrameCost - 2026-12-23
+*Replaces beta.66 in the client.* SHA-256 `b373f3ec1d43a9c13410eeb5f491a1d352c65226bf93d2dfb2e1b9affcf56615` - 729264 B - 342 entries.
+* **Base:** beta.67. 7 entries change, 56 are added, the other 279 are byte-identical: the manifest, `mcmod.info`, the mod class (version, and the line that installs the debugger), the loading plugin and three `Reflect` classes; the classes of two packages are new.
+* **Problem:** after beta.66 the client thread still set the frame rate, with the time spread over many mods that repeat the same work.
+* **Change:** Angelica draws creatures and machines in groups again (DragonAPI replaced the line it hooks, and bound its textures without a name), with the scale the game keeps for each model part; hot Forge events run through generated code; JourneyMap, OBJ model parts and the Witching Gadgets mirror take fewer draws; vertices are copied in one loop; new light asks for each section once; magnets, dinosaurs, spell checks and other lookups stop repeating; the sound thread, not the game, reads the files of Dynamic Surroundings; Fossils fish get the crowd limit the game meant them to have; the contents of the cables and pipes of Mekanism are meshes drawn together, and the small cubes of ChromatiCraft one draw each. Apart from that, a chunk listed twice no longer stops the server in the chunk outline of JourneyMap.
+* **New:** `/depurador` records a session and writes a report in Portuguese: each frame drop with its cause, what limits the frame rate, memory, threads, and the share of each mod.
+* **Kill-switches:** `-Dakashic.frameCost.disable=true` for all the edits, `-Dakashic.frameCost.skip=<classes>` for some, and one per change in the README.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, and `FrameCostGate`, which compares each change with the original: event calls and exceptions, vertex bytes, minimap squares, model vertices and colors, light, magnets, dinosaurs, sounds, lookups, pipes, cubes, the outline of the loaded chunks.
+* **Live status:** played in the cloud (TEOF 7.6, OpenJDK 21, single-player, no graphics card): each change turned on and off inside one game (table in the version's README), 1,289 kinds of machine and about 850 creatures compared in pictures with the groups on and off, the contents of Mekanism's pipes and the altars of ChromatiCraft too, 56 dimensions visited with the debugger on, and two whole games with every change together. Not tried on Windows, on a real graphics card, with a shader pack or on the real server.
+
+## 1.1.0-beta.67 - DimensionSwitch - 2026-12-23
+*Superseded by beta.68.* SHA-256 `7c7669441abbb4267e1dd2a028f165efeb9d8698aa58591437c0a952f31f92ad` - 621270 B - 286 entries.
+* **Base:** beta.66. 4 entries change, 33 are added, the other 249 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and `StartupWaitTransformer`, which registers the new transformer; the Mixin config `mixins.akashicdimensionswitch.json`, its mixins and their classes are new.
+* **Problem:** going to another dimension froze the game for up to seconds, and the frame rate took long to recover.
+* **Causes:** chunks swept block by block and piled into one frame; loading screen images decoded on every switch; the game thread waiting to write map files; distant terrain built with its renderer off; settings read again; big textures read pixel by pixel; worlds left behind kept in memory. Apart from that, leaving a world could freeze the game for good: FTB Chunks saves its regions while the game holds the lock of its scheduled tasks, and the thread that writes them stopped at that same lock.
+* **Change:** each of them on its own, with the same results; see the README. A map write no longer waits for its turn for more than 0.1 s, so the two threads cannot wait for each other.
+* **Kill-switches:** `-Dakashic.dimensionSwitch.disable=true` for all, one per change in the README.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, and `DimensionSwitchGate`: the mixins apply to the real classes, the transformer edits only the shapes it knows, and the fast image read equals `BufferedImage.getRGB`.
+* **Live status:** played in the cloud (TEOF 7.6, OpenJDK 21, single-player, no graphics card): two games on and two off with 14 dimension switches each, average longest frame 793 to 340 ms and time in frames over 100 ms 2.9 to 1.8 s per switch. Not tried on Windows, on a real graphics card or on the real server.
+
 ## 1.1.0-beta.66 - FrameRate - 2026-12-22
-*Replaces beta.65 in the client.* SHA-256 `fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51` - 584145 B - 253 entries.
+*Superseded by beta.67.* SHA-256 `fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51` - 584145 B - 253 entries.
 * **Base:** beta.65. 3 entries change, 15 are added, the other 235 are byte-identical: the manifest, `mcmod.info` and the mod class (version); the Mixin config `mixins.akashicframerate.json`, its mixins and their classes are new.
 * **Problem:** in TEOF the client thread limits the frame rate (about 20 FPS on a laptop, with the GPU mostly idle).
 * **Change:** entities and block entities that solid blocks cover are not drawn; animated textures nobody draws sleep and catch up when drawn; particles in free air skip the collision search. The sea, the largest single cost, is fixed in OceanWaves itself.
