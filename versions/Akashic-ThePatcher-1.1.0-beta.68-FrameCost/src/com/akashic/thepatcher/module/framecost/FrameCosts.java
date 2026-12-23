@@ -140,7 +140,7 @@ public final class FrameCosts {
 
     private static synchronized void bindContingency(Object properties, Object kind) throws Throwable {
         if (filtered != null) return;
-        final ClassLoader game = properties.getClass().getClassLoader();
+        final ClassLoader game = FrameCosts.class.getClassLoader();
         final MethodHandles.Lookup lookup = MethodHandles.lookup();
         try {
             for (Method method : Class.forName(HELPER, true, game).getMethods()) {

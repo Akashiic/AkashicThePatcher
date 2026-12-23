@@ -63,7 +63,8 @@ final class Owners {
     private String find(String type) {
         if (type.startsWith("java.") || type.startsWith("sun.") || type.startsWith("jdk.") || type.startsWith("javax.")
             || type.startsWith("com.sun.")) return JAVA;
-        if (type.startsWith("org.lwjgl")) return DRIVER;
+        // Angelica passes every OpenGL call of the game on: the call belongs to the one who made it.
+        if (type.startsWith("org.lwjgl") || type.startsWith("com.gtnewhorizons.angelica.glsm.")) return DRIVER;
         if (type.startsWith("com.gtnewhorizons.retrofuturabootstrap") || type.startsWith("me.eigenraven.lwjgl3ify.")) return GAME;
         if (type.startsWith("net.minecraft.") || type.startsWith("cpw.mods.fml.")
             || type.startsWith("net.minecraftforge.") || LISTENER.matcher(type).find()

@@ -48,7 +48,7 @@ public final class MinimapBatch {
             field.setAccessible(true);
             return MethodHandles.lookup().unreflectGetter(field)
                 .asType(java.lang.invoke.MethodType.methodType(Object.class));
-        } catch (ReflectiveOperationException e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             BundleLog.warn("Minimap icons left one by one: " + e);
             return null;
         }

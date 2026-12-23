@@ -1,0 +1,501 @@
+import airburn.am2playground.event.forge.PGCommonEventHandler;
+import airburn.am2playground.preloader.IndependentCompatibilityTransform;
+import airburn.am2playground.utils.helpers.PGContingencyTypesHelper;
+import am2.AMEventHandler;
+import am2.buffs.BuffStatModifiers;
+import com.akashic.thepatcher.module.framecost.EventLanes;
+import com.akashic.thepatcher.module.framecost.FrameCostTransformer;
+import com.akashic.thepatcher.module.framecost.FrameCosts;
+import com.akashic.thepatcher.module.framecost.MinimapBatch;
+import com.akashic.thepatcher.module.framecost.ThreadPriorities;
+import com.akashic.thepatcher.module.framecost.VertexWriters;
+import com.gildedgames.the_aether.player.PlayerAether;
+import com.gtnewhorizon.gtnhlib.bytebuf.MemoryUtilities;
+import com.gtnewhorizon.gtnhlib.client.renderer.vertex.DefaultVertexFormat;
+import com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat;
+import cpw.mods.fml.common.eventhandler.Event;
+import cpw.mods.fml.common.eventhandler.EventBus;
+import cpw.mods.fml.common.eventhandler.EventPriority;
+import cpw.mods.fml.common.eventhandler.IEventExceptionHandler;
+import cpw.mods.fml.common.eventhandler.IEventListener;
+import cpw.mods.fml.common.eventhandler.ListenerList;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import fossilsarcheology.server.entity.EntityFishBase;
+import fossilsarcheology.server.entity.mob.EntityNautilus;
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+import journeymap.client.render.backend.mc17.Mc17RenderContext;
+import journeymap.client.render.draw.DrawEntityStep;
+import journeymap.client.render.draw.DrawStep;
+import journeymap.client.ui.minimap.MiniMap;
+import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.passive.EntityPig;
+import net.minecraft.item.ItemStack;
+import net.minecraft.launchwrapper.Launch;
+import net.minecraft.launchwrapper.LaunchClassLoader;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.world.World;
+import sun.misc.Unsafe;
+
+/**
+ * Loads the real EventBus (Forge 1614) and VertexFormat (GTNHLib 0.11.54), and classes with the shapes of the other ones
+ * (test/fixtures), through FrameCostTransformer under -Xverify:all. Each edited class must do what the original did.
+ *
+ *   FrameCostGate
+ */
+public final class FrameCostGate {
+
+    public static void main(String[] args) throws Exception {
+        final List<URL> path = new ArrayList<>();
+        for (String entry : System.getProperty("java.class.path").split(File.pathSeparator)) path.add(new File(entry).toURI().toURL());
+        Launch.classLoader = new LaunchClassLoader(path.toArray(new URL[0]));
+        Launch.blackboard = new HashMap<>();
+        Launch.classLoader.registerTransformer(FrameCostTransformer.class.getName());
+        Thread.currentThread().setContextClassLoader(Launch.classLoader);
+        try {
+            Class.forName(FrameCostGate.class.getName(), true, Launch.classLoader).getMethod("gates").invoke(null);
+        } catch (InvocationTargetException e) {
+            e.getCause().printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+
+    public static void gates() throws Exception {
+        for (String name : new String[] {"cpw.mods.fml.common.eventhandler.EventBus", "journeymap.client.ui.minimap.MiniMap"}) {
+            final FrameCostTransformer transformer = new FrameCostTransformer();
+            final byte[] other = Launch.classLoader.getClassBytes("am2.buffs.BuffStatModifiers");
+            check(transformer.transform(name, name, other) == other, "another shape comes back untouched: " + name);
+        }
+        events();
+        hotEvents();
+        vertices();
+        minimap();
+        lookups();
+        buffs();
+        fish();
+        priorities();
+        System.out.println("FRAME_COST_GATE PASS java " + System.getProperty("java.version"));
+    }
+
+    // ---- Events: the same calls, in the same order and phase, with the same cancelling, result and exceptions
+
+    private static final List<String> LOG = new ArrayList<>();
+    private static Random actions;
+
+    public static class Common extends Event {
+        static final ListenerList LIST = new ListenerList();
+
+        @Override
+        public ListenerList getListenerList() {
+            return LIST;
+        }
+    }
+
+    public static class Stoppable extends Common {
+        @Override
+        public boolean isCancelable() {
+            return true;
+        }
+    }
+
+    public static class Handlers {
+        final int id;
+
+        public Handlers(int id) {
+            this.id = id;
+        }
+
+        void ran(String method, Common event) {
+            LOG.add(id + method + event.getPhase() + (event.isCancelable() && event.isCanceled()));
+            final int action = actions.nextInt(40);
+            if (event.isCancelable() && action < 6) event.setCanceled(action < 4);
+            if (action == 39) throw new IllegalStateException(id + method);
+            if (action == 38) throw new StackOverflowError(id + method);
+        }
+
+        @SubscribeEvent(priority = EventPriority.HIGHEST) public void a(Common e) { ran("a", e); }
+        @SubscribeEvent(priority = EventPriority.HIGH, receiveCanceled = true) public void b(Common e) { ran("b", e); }
+        @SubscribeEvent public void c(Common e) { ran("c", e); }
+        @SubscribeEvent(receiveCanceled = true) public void d(Common e) { ran("d", e); }
+        @SubscribeEvent(priority = EventPriority.LOW) public long e(Common e) { ran("e", e); return 1; }
+        @SubscribeEvent(priority = EventPriority.LOWEST) public int f(Common e) { ran("f", e); return 1; }
+    }
+
+    private static EventBus bus(Random random, int handlers, String[] error) throws Exception {
+        final EventBus bus = new EventBus(new IEventExceptionHandler() {
+            @Override
+            public void handleException(EventBus bus, Event event, IEventListener[] listeners, int index, Throwable thrown) {
+                error[0] = index + " " + thrown;
+            }
+        });
+        Method register = null;
+        for (Method method : EventBus.class.getDeclaredMethods()) {
+            if (method.getName().equals("register") && method.getParameterTypes().length == 4) register = method;
+        }
+        register.setAccessible(true);
+        for (int i = 0; i < handlers; i++) {
+            final Method method = Handlers.class.getMethod(String.valueOf((char) ('a' + random.nextInt(6))), Common.class);
+            register.invoke(bus, Common.class, new Handlers(i), method, null);
+        }
+        return bus;
+    }
+
+    private static String run(Common event, long seed, String[] error, java.util.concurrent.Callable<?> post) throws Exception {
+        LOG.clear();
+        error[0] = null;
+        actions = new Random(seed);
+        String thrown = "";
+        Object result = null;
+        try {
+            result = post.call();
+        } catch (IllegalStateException | StackOverflowError e) {
+            thrown = e.toString();
+        }
+        return LOG + " " + result + " " + thrown + " " + error[0] + " " + (event.isCancelable() && event.isCanceled()) + event.getPhase();
+    }
+
+    private static int id(EventBus bus) throws Exception {
+        final Field id = EventBus.class.getDeclaredField("busID");
+        id.setAccessible(true);
+        return id.getInt(bus);
+    }
+
+    private static void events() throws Exception {
+        final Method compile = EventLanes.class.getDeclaredMethod("compile", IEventListener[].class);
+        compile.setAccessible(true);
+        final Random random = new Random(68);
+        final String[] error = new String[1];
+        int posts = 0, failures = 0;
+        for (int round = 0; round < 120; round++) {
+            final EventBus bus = bus(random, 1 + random.nextInt(round % 10 == 0 ? 150 : 12), error);
+            final IEventListener[] listeners = Common.LIST.getListeners(id(bus));
+            final EventLanes.Lane lane = (EventLanes.Lane) compile.invoke(null, (Object) listeners);
+            for (int k = 0; k < 40; k++) {
+                final long seed = random.nextLong();
+                final Common before = k % 2 == 0 ? new Common() : new Stoppable();
+                final Common after = k % 2 == 0 ? new Common() : new Stoppable();
+                EventLanes.enabled = false;
+                final String original = run(before, seed, error, () -> bus.post(before));
+                EventLanes.enabled = true;
+                final String compiled = run(after, seed, error, () -> {
+                    lane.run(after, bus, listeners);
+                    return after.isCancelable() && after.isCanceled();
+                });
+                check(original.equals(compiled), "event\n" + original + "\n" + compiled);
+                posts++;
+                if (error[0] != null) failures++;
+            }
+        }
+        check(failures > 100, "exceptions covered: " + failures);
+        System.out.println("EVENTS PASS posts=" + posts + " exceptions=" + failures);
+    }
+
+    public static class Counter {
+        static int lane, loop;
+
+        @SubscribeEvent public void a(Common e) { count(); }
+        @SubscribeEvent public void b(Common e) {}
+        @SubscribeEvent(priority = EventPriority.LOW) public void c(Common e) {}
+
+        private static void count() {
+            for (StackTraceElement frame : new Throwable().getStackTrace()) {
+                if (frame.getClassName().contains("framecost.Lane_")) {
+                    lane++;
+                    return;
+                }
+            }
+            loop++;
+        }
+    }
+
+    /** EventBus.post goes to the compiled class once the list is hot, and leaves it when a handler is added. */
+    private static void hotEvents() throws Exception {
+        final EventBus bus = bus(new Random(1), 0, new String[1]);
+        Method register = null;
+        for (Method method : EventBus.class.getDeclaredMethods()) {
+            if (method.getName().equals("register") && method.getParameterTypes().length == 4) register = method;
+        }
+        register.setAccessible(true);
+        for (String name : new String[] {"a", "b", "c"}) {
+            register.invoke(bus, Common.class, new Counter(), Counter.class.getMethod(name, Common.class), null);
+        }
+        final long end = System.nanoTime() + 20000000000L;
+        while (Counter.lane == 0 && System.nanoTime() < end) bus.post(new Common());
+        check(Counter.loop > 0 && Counter.lane > 0, "hot list compiled");
+        register.invoke(bus, Common.class, new Counter(), Counter.class.getMethod("a", Common.class), null);
+        final int lane = Counter.lane, loop = Counter.loop;
+        bus.post(new Common());
+        check(Counter.lane == lane && Counter.loop == loop + 2, "a new handler is called at once");
+        EventLanes.Pause.set(true);
+        bus.post(new Common());
+        check(Counter.lane == lane, "paused");
+        EventLanes.Pause.set(false);
+        System.out.println("HOT_EVENTS PASS");
+    }
+
+    // ---- Vertices: the same bytes as GTNHLib's own loop
+
+    private static void vertices() throws Exception {
+        final Method write = VertexFormat.class.getDeclaredMethod("writeToBuffer0", long.class, int[].class, int.class);
+        write.setAccessible(true);
+        final Random random = new Random(68);
+        final long memory = MemoryUtilities.nmemAlloc(1 << 16);
+        int formats = 0, copied = 0;
+        for (Field field : DefaultVertexFormat.class.getFields()) {
+            if (field.getType() != VertexFormat.class) continue;
+            final VertexFormat format = (VertexFormat) field.get(null);
+            formats++;
+            for (int round = 0; round < 60; round++) {
+                final int[] data = random.ints(8 * (1 + random.nextInt(200)) + 64).toArray();
+                final int size = round < 50 ? data.length - 64 : data.length - 64 - random.nextInt(8);
+                VertexWriters.enabled = false;
+                final int[][] result = new int[2][];
+                final long[] end = new long[2];
+                for (int k = 0; k < 2; k++) {
+                    for (int i = 0; i < 1 << 14; i++) MemoryUtilities.memPutInt(memory + i * 4L, 0);
+                    end[k] = (Long) write.invoke(format, memory, data, size);
+                    result[k] = new int[1 << 14];
+                    for (int i = 0; i < 1 << 14; i++) result[k][i] = MemoryUtilities.memGetInt(memory + i * 4L);
+                    VertexWriters.enabled = true;
+                }
+                check(end[0] == end[1] && Arrays.equals(result[0], result[1]), "vertices of " + field.getName());
+            }
+            if (VertexWriters.write(format, memory, new int[16], 16) != 0) copied++;
+        }
+        check(formats >= 5 && copied >= 4, "formats " + formats + ", with the short copy " + copied);
+        System.out.println("VERTICES PASS formats=" + formats + " short=" + copied);
+    }
+
+    // ---- Minimap: the same squares, at the same height and in the same order, in fewer draws
+
+    private static void minimap() {
+        final Random random = new Random(68);
+        int before = 0, after = 0;
+        for (int round = 0; round < 200; round++) {
+            final MiniMap map = new MiniMap();
+            map.steps = new ArrayList<DrawStep>();
+            for (int i = random.nextInt(40); i >= 0; i--) {
+                final DrawEntityStep step = new DrawEntityStep();
+                step.icon = 1 + random.nextInt(5) + (random.nextInt(4) == 0 ? 256 : 0);
+                step.ring = 100 + random.nextInt(2) * 2;
+                step.dots = round % 3 == 0;
+                step.arrow = random.nextInt(3) == 0;
+                map.steps.add(step);
+            }
+            final Mc17RenderContext[] drawn = new Mc17RenderContext[2];
+            for (int k = 0; k < 2; k++) {
+                MinimapBatch.enabled = k == 1;
+                map.drawOnMapEntities(drawn[k] = new Mc17RenderContext(), 0);
+                check(drawn[k].settled(), "matrix and layers closed");
+            }
+            check(drawn[0].squares.equals(drawn[1].squares), "squares\n" + drawn[0].squares + "\n" + drawn[1].squares);
+            before += drawn[0].draws;
+            after += drawn[1].draws;
+        }
+        check(after * 4 < before * 3, "draws " + before + " to " + after);
+        System.out.println("MINIMAP PASS draws " + before + " -> " + after);
+    }
+
+    // ---- Lookups remembered
+
+    public static class Parent {
+        private int hidden = 7;
+        public String shown = "x";
+    }
+
+    private static void lookups() throws Exception {
+        for (boolean on : new boolean[] {true, false}) {
+            FrameCosts.enabled = on;
+            check(Arrays.asList(FrameCosts.getDeclaredMethods(Parent.class)).equals(Arrays.asList(Parent.class.getDeclaredMethods())), "methods");
+            check(FrameCosts.getDeclaredField(Parent.class, "hidden").equals(Parent.class.getDeclaredField("hidden")), "field");
+            for (int k = 0; k < 2; k++) {
+                try {
+                    FrameCosts.getDeclaredField(Parent.class, "missing");
+                    check(false, "a field that is not there");
+                } catch (NoSuchFieldException expected) {
+                }
+                final TickHandlerClient galaxy = new TickHandlerClient();
+                check(galaxy.onRenderTick("no.such.Class") == null, "a class that is not there");
+                check(galaxy.onRenderTick("am2.AMEventHandler") == AMEventHandler.class, "a class that is there");
+                final PlayerAether aether = new PlayerAether();
+                check(aether.onUpdate(new PlayerAether.Player(true)) && !aether.onUpdate(new PlayerAether.Player(false)), "private value");
+            }
+
+            final AMEventHandler ars = new AMEventHandler();
+            final UUID id = new UUID(1, 2);
+            AMEventHandler.slowedEntitiesUUIDs.clear();
+            check(!ars.onEntityLiving(id) && ars.asked.isEmpty() == on, "nobody slowed");
+            AMEventHandler.slowedEntitiesUUIDs.put(id.toString(), 1);
+            check(ars.onEntityLiving(id) && !ars.onEntityLiving(new UUID(1, 3)), "one slowed");
+
+            final PGCommonEventHandler playground = new PGCommonEventHandler();
+            final ItemStack found = PGContingencyTypesHelper.found = (ItemStack) unsafe().allocateInstance(ItemStack.class);
+            check(playground.onLivingUpdate("spell", 1) == found, "contingency spell");
+            final int calls = IndependentCompatibilityTransform.calls;
+            check(playground.onLivingUpdate("none", 1) == null, "no contingency spell");
+            check(IndependentCompatibilityTransform.calls == (on ? calls : calls + 1), "the slow search is skipped");
+        }
+        FrameCosts.enabled = true;
+        System.out.println("LOOKUPS PASS");
+    }
+
+    /** An entity without effects is skipped, except when new and in the update after its last effect. */
+    private static void buffs() throws Exception {
+        final BuffStatModifiers modifiers = new BuffStatModifiers();
+        final EntityLivingBase pig = (EntityLivingBase) unsafe().allocateInstance(EntityPig.class);
+        final Map<Object, Object> effects = new HashMap<>();
+        for (Field field : EntityLivingBase.class.getDeclaredFields()) {
+            if (field.getName().equals("field_70713_bf")) {
+                field.setAccessible(true);
+                unsafe().putObject(pig, unsafe().objectFieldOffset(field), effects);
+            }
+        }
+        for (boolean remote : new boolean[] {true, false}) {
+            pig.field_70170_p = world(remote);
+            pig.field_70173_aa = 10;
+            check(runs(modifiers, pig) == 1, "new entity");
+            pig.field_70173_aa = 100;
+            check(runs(modifiers, pig) == 0, "no effect");
+            effects.put(1, "effect");
+            check(runs(modifiers, pig) == 1 && runs(modifiers, pig) == 1, "with an effect");
+            effects.clear();
+            check(runs(modifiers, pig) == 1 && runs(modifiers, pig) == 0, "once after the effect");
+        }
+        System.out.println("BUFFS PASS");
+    }
+
+    private static int runs(BuffStatModifiers modifiers, EntityLivingBase entity) {
+        final int before = modifiers.runs;
+        modifiers.applyStatModifiersBasedOnBuffs(entity);
+        return modifiers.runs - before;
+    }
+
+    // ---- Fish: they live and spawn as before until there is a crowd
+
+    public abstract static class Sea extends World {
+        long time;
+        List<Object> near;
+
+        private Sea() {
+            super(null, null, null, (net.minecraft.world.WorldProvider) null, null);
+        }
+
+        @Override
+        public long func_82737_E() {
+            return time;
+        }
+
+        @Override
+        public List<?> func_72872_a(Class type, AxisAlignedBB box) {
+            return near;
+        }
+    }
+
+    public static class Water extends Sea {
+        @Override
+        protected net.minecraft.world.chunk.IChunkProvider func_72970_h() {
+            return null;
+        }
+
+        @Override
+        protected int func_152379_p() {
+            return 0;
+        }
+
+        @Override
+        public net.minecraft.entity.Entity func_73045_a(int id) {
+            return null;
+        }
+    }
+
+    private static Sea world(boolean remote) throws Exception {
+        final Sea sea = (Sea) unsafe().allocateInstance(Water.class);
+        sea.field_72995_K = remote;
+        for (String name : new String[] {"field_72996_f", "field_73010_i"}) {
+            unsafe().putObject(sea, unsafe().objectFieldOffset(World.class.getField(name)), new ArrayList<Object>());
+        }
+        sea.near = new ArrayList<Object>();
+        return sea;
+    }
+
+    private static void fish() throws Exception {
+        final EntityNautilus fish = (EntityNautilus) unsafe().allocateInstance(EntityNautilus.class);
+        final Sea server = world(false);
+        unsafe().putObject(fish, unsafe().objectFieldOffset(net.minecraft.entity.Entity.class.getField("field_70121_D")),
+            AxisAlignedBB.func_72330_a(0, 0, 0, 1, 1, 1));
+        fish.field_70163_u = 1;
+        fish.field_70170_p = server;
+        check(fish.func_70601_bi(), "spawns in an empty sea");
+        fish.field_70163_u = -1;
+        check(!fish.func_70601_bi(), "its own rule still counts");
+        fish.field_70163_u = 1;
+        for (int i = 0; i < 12; i++) server.near.add(fish);
+        check(!fish.func_70601_bi(), "not in a crowd");
+        server.near.clear();
+        for (int i = 0; i < 40; i++) server.field_72996_f.add(fish);
+        server.time = 100;
+        check(!fish.func_70601_bi(), "not past the limit of the world");
+        server.field_72996_f.clear();
+        server.time = 200;
+        check(fish.func_70601_bi(), "again when they are gone");
+        check(mates(fish) == 1, "a grown fish looks for a mate on the server");
+        fish.field_70170_p = world(true);
+        check(mates(fish) == 0, "never on the client");
+        System.out.println("FISH PASS");
+    }
+
+    private static int mates(EntityFishBase fish) throws Exception {
+        if (!fish.field_70170_p.field_72995_K) {
+            // func_70874_b reads the age from the data watcher.
+            final net.minecraft.entity.DataWatcher watcher = new net.minecraft.entity.DataWatcher(fish);
+            watcher.func_75682_a(12, 0);
+            final Field field = net.minecraft.entity.Entity.class.getDeclaredField("field_70180_af");
+            unsafe().putObject(fish, unsafe().objectFieldOffset(field), watcher);
+        }
+        final int before = fish.searches;
+        final Object mate = fish.getClosestMate();
+        check(mate == null == (fish.searches == before), "result of the search");
+        return fish.searches - before;
+    }
+
+    // ---- Priorities
+
+    private static void priorities() throws Exception {
+        final Method sweep = ThreadPriorities.class.getDeclaredMethod("sweep", Thread[].class);
+        sweep.setAccessible(true);
+        final Thread client = new Thread("Client thread"), server = new Thread("Server thread"), heir = new Thread("heir");
+        final Thread low = new Thread("low"), high = new Thread("high");
+        heir.setPriority(9);
+        low.setPriority(1);
+        high.setPriority(10);
+        final Object threads = new Thread[] {client, server, heir, low, high, null, null};
+        check((Boolean) sweep.invoke(null, threads), "raised");
+        check(!(Boolean) sweep.invoke(null, threads), "nothing left to do");
+        check(client.getPriority() == 9 && server.getPriority() == 7 && heir.getPriority() == 5 && low.getPriority() == 1
+            && high.getPriority() == 10, "priorities");
+        System.out.println("PRIORITIES PASS");
+    }
+
+    private static Unsafe unsafe() throws Exception {
+        final Field field = Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        return (Unsafe) field.get(null);
+    }
+
+    static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}
