@@ -76,6 +76,22 @@ Source coverage of the beta.34 jar: 30 of 104 top-level classes have sources on 
 | `akashic.fieldLookups.disable` [false] | IndustrialCraft 2: look the fields of a machine up on every update | beta.70 |
 | `akashic.nearestPylons.disable` [false] | ChromatiCraft: search the nearest pylon of each color on every frame | beta.70 |
 | `akashic.pillarScans.disable` [false] | Extra Utilities: on the client, every ender pillar searches the machines around it | beta.70 |
+| `akashic.steady.disable` [false] | all of `module/steady` off (`akashic.steady.skip` takes a list of simple class names) | beta.71 |
+| `akashic.tickPacing.disable` [false] | run every late tick in one frame, up to 10 | beta.71 |
+| `akashic.packetPacing.disable` [false] | only the chunks wait for the next frame, as in beta.67 | beta.71 |
+| `akashic.taskPacing.disable` [false] | run every task that other threads left in one frame | beta.71 |
+| `akashic.recipeLooks.disable` [false] | ask every crafting recipe on each look | beta.71 |
+| `akashic.webLookups.disable` [false] | Wireless Crafting Terminal, Salis Arcana, CustomNPC+: ask web sites on the game's thread | beta.71 |
+| `akashic.shaderVariants.disable` [false] | make Angelica's programs when they are first drawn | beta.71 |
+| `akashic.worldNoise.disable` [false] | DragonAPI: a new noise generator for each question | beta.71 |
+| `akashic.particleSweep.disable` [false] | take each dead particle out of its list by itself | beta.71 |
+| `akashic.packetEnds.disable` [false] | IndustrialCraft 2: a full exception at the end of each machine in a packet | beta.71 |
+| `akashic.noOwner.disable` [false] | read the empty owner of an untamed animal as an id | beta.71 |
+| `akashic.sameRules.disable` [false] | read a game rule again when it is set to what it is | beta.71 |
+| `akashic.screenCameras.disable` [false] | RotaryCraft: the camera screen asks for every block up to 64 away, every 8 ticks | beta.71 |
+| `akashic.astralBarriers.disable` [false] | Ars Magica 2: each teleport of an enderman asks for 68,921 blocks | beta.71 |
+| `akashic.playersStay.disable` [false] | a player that is still listed in an unloaded chunk leaves the world with it | beta.71 |
+| `akashic.quietThreads.disable` [false] | all of `module/threads` off (`akashic.quietThreads.skip` takes a list of simple class names) | beta.71 |
 | `akashic.angelicaShaderPackFolders.disable` [false] | Angelica: stop stripping the trailing `/` of `world0/` folder names in `.zip` shader packs (Java 8) | beta.42 |
 | `akashic.hologramFastPath.disable` [false] | HolographicDisplays-style holograms: stop freezing the carriers (horse/item/slime on a wither skull) and drawing their text in one pass | beta.43 |
 | `akashic.hologramFastPath.range` [unset] | hologram text range in blocks measured from the line (unset: the vanilla 1.7 rule, viewer within 64 blocks of the horse) | beta.43 |

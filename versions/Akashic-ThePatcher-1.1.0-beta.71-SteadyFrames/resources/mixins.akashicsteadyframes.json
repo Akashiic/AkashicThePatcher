@@ -1,0 +1,17 @@
+{
+    "required": false,
+    "minVersion": "0.8.3-GTNH",
+    "target": "@env(DEFAULT)",
+    "compatibilityLevel": "JAVA_8",
+    "mixinPriority": 1500,
+    "package": "dev.akashic.steady.mixins",
+    "mixins": [
+        "MixinCraftingManagerLooks",
+        "MixinEntityTameableOwner",
+        "MixinGameRulesValue",
+        "MixinWorldKeepsPlayers"
+    ],
+    "client": [
+        "MixinMinecraftPacing"
+    ]
+}

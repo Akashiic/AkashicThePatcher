@@ -71,3 +71,4 @@ fd35f2b56c0a818c6c6410a433b7fe893bf2ec6d3d71d468ff95ff7bdc1d5a51  releases/v1.1.
 b373f3ec1d43a9c13410eeb5f491a1d352c65226bf93d2dfb2e1b9affcf56615  releases/v1.1.0-beta.68-FrameCost/!Akashic-ThePatcher-1.1.0-beta.68-FrameCost.jar
 ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e  releases/v1.1.0-beta.69-RestoredFaces/!Akashic-ThePatcher-1.1.0-beta.69-RestoredFaces.jar
 66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652  releases/v1.1.0-beta.70-ShorterStalls/!Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls.jar
+34688537858ebc4bd28a060ad608c6030955eddfeab801bae36f516c165dddcf  releases/v1.1.0-beta.71-SteadyFrames/!Akashic-ThePatcher-1.1.0-beta.71-SteadyFrames.jar
