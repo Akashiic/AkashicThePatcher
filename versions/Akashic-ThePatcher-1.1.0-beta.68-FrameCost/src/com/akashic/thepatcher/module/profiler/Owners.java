@@ -18,6 +18,9 @@ final class Owners {
 
     static final String GAME = "Minecraft e Forge";
     static final String JAVA = "Java";
+    static final String DRIVER = "driver de vídeo";
+    /** Libraries: they work for whoever calls them. */
+    static final String LIBRARY = "biblioteca";
 
     private static final Pattern MIXIN = Pattern.compile("^[A-Za-z]+\\$[a-z]{3}[0-9a-z]{3}\\$([a-z0-9_]+)\\$");
     private static final Pattern LISTENER = Pattern.compile("^cpw\\.mods\\.fml\\.common\\.eventhandler\\.ASMEventHandler_\\d+_");
@@ -38,7 +41,7 @@ final class Owners {
     String of(StackTree.Node node) {
         if (node.method.indexOf('$') > 0) {
             final Matcher mixin = MIXIN.matcher(node.method);
-            if (mixin.find()) {
+            if (mixin.find() && !mixin.group(1).startsWith("func_")) {
                 final String name = byId.get(mixin.group(1));
                 return name != null ? name : mixin.group(1);
             }
@@ -49,13 +52,20 @@ final class Owners {
     }
 
     static boolean isMod(String owner) {
-        return owner != GAME && owner != JAVA;
+        return owner != GAME && owner != JAVA && owner != DRIVER && owner != LIBRARY;
+    }
+
+    /** What a mod adds around a method of the game: below it the game goes on, on its own account. */
+    static boolean isWrapper(StackTree.Node node) {
+        return node.method.indexOf('$') > 0 && node.type.startsWith("net.minecraft.");
     }
 
     private String find(String type) {
         if (type.startsWith("java.") || type.startsWith("sun.") || type.startsWith("jdk.") || type.startsWith("javax.")
             || type.startsWith("com.sun.")) return JAVA;
-        if (type.startsWith("org.lwjgl") || type.startsWith("net.minecraft.") || type.startsWith("cpw.mods.fml.")
+        if (type.startsWith("org.lwjgl")) return DRIVER;
+        if (type.startsWith("com.gtnewhorizons.retrofuturabootstrap") || type.startsWith("me.eigenraven.lwjgl3ify.")) return GAME;
+        if (type.startsWith("net.minecraft.") || type.startsWith("cpw.mods.fml.")
             || type.startsWith("net.minecraftforge.") || LISTENER.matcher(type).find()
             || type.indexOf('.') < 0 || type.startsWith("com.akashic.thepatcher.module.framecost.Lane_")) return GAME;
         try {
@@ -63,9 +73,13 @@ final class Owners {
             URL url = Launch.classLoader.getResource((end > 0 ? type.substring(0, end) : type).replace('.', '/') + ".class");
             if (url == null) url = Launch.classLoader.getResource(type.replace('.', '/') + ".class");
             if (url == null || !"jar".equals(url.getProtocol())) return GAME;
-            final String jar = new File(((JarURLConnection) url.openConnection()).getJarFileURL().toURI()).getName();
+            final File file = new File(((JarURLConnection) url.openConnection()).getJarFileURL().toURI());
+            final String jar = file.getName();
             final String name = byJar.get(jar);
-            return name != null ? name : jar.endsWith(".jar") ? jar.substring(0, jar.length() - 4) : jar;
+            if (name != null) return name;
+            // A core mod without an entry in the list of mods is still in the folder of mods.
+            if (!file.getPath().replace('\\', '/').contains("/mods/")) return LIBRARY;
+            return jar.endsWith(".jar") ? jar.substring(0, jar.length() - 4) : jar;
         } catch (Exception e) {
             return GAME;
         }

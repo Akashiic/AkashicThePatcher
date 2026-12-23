@@ -133,11 +133,17 @@ public final class Recording implements Runnable {
             final Thread thread = find(busy.id);
             if (thread == null || thread.getState() != Thread.State.RUNNABLE) continue;
             final StackTraceElement[] stack = thread.getStackTrace();
-            if (stack.length == 0) continue;
+            if (stack.length == 0 || isWaiting(stack[0].getMethodName())) continue;
             final StackTraceElement[] named = Arrays.copyOf(stack, stack.length + 1);
             named[stack.length] = new StackTraceElement("[" + busy.name.replace('.', ' ').replace(';', ' ') + "]", "", null, -1);
             others.add(named);
         }
+    }
+
+    /** Native calls that wait for the network or a file while Java says that the thread runs. */
+    private static boolean isWaiting(String method) {
+        return "wait".equals(method) || "epollWait".equals(method) || "poll0".equals(method) || "poll".equals(method)
+            || "accept0".equals(method) || "socketRead0".equals(method) || "GetQueuedCompletionStatus".equals(method);
     }
 
     private Thread[] all = new Thread[0];

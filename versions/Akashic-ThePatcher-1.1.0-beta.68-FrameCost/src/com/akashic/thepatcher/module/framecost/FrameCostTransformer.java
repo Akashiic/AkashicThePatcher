@@ -24,13 +24,12 @@ import org.objectweb.asm.Opcodes;
  *       method that lists all the methods of a class. That method is now looked up once.
  *   Ars Magica 2 AMEventHandler: writes the UUID of each living entity as text, each tick, only while a "dilute time"
  *       entity exists to compare it with.
+ *   Ars Magica 2 BuffStatModifiers: runs only for entities that have, or just had, an effect.
+ *   Aether PlayerAether and Galacticraft TickHandlerClient: look the same field and class up at each tick and frame.
  *   Fossils and Archeology fish: the search for a mate runs only for a fish that can have one, on the server, and the
  *       spawner stops at a crowd (see FishCrowd): they are not water creatures for the game, so nothing limited them.
- *   Galacticraft WorldProviderSpace: walks the call stack at each question about the time, to find the /time command. It
- *       now does it only while the command runs.
  *   GTNHLib VertexFormat: the integers of each Tessellator draw are copied by VertexWriters.
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
- *   Client watchdogs of this mod: the same lookups, once.
  *
  * A class with another number of matches is left as it is. Kill-switch: -Dakashic.frameCost.disable=true, or one of
  * them with -Dakashic.frameCost.skip=<simple class name>,...
@@ -43,12 +42,11 @@ public final class FrameCostTransformer implements IClassTransformer {
     static final String PLAYGROUND = "airburn.am2playground.event.forge.PGCommonEventHandler";
     private static final String COMPAT = "airburn/am2playground/preloader/IndependentCompatibilityTransform";
     static final String ARS = "am2.AMEventHandler";
+    static final String BUFFS = "am2.buffs.BuffStatModifiers";
+    static final String AETHER = "com.gildedgames.the_aether.player.PlayerAether";
+    static final String GALAXY = "micdoodle8.mods.galacticraft.core.tick.TickHandlerClient";
     static final String FISH = "fossilsarcheology.server.entity.EntityFishBase";
     static final String FISH_KINDS = "fossilsarcheology.server.entity.mob.Entity";
-    static final String SPACE = "micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace";
-    static final String TIME = "net.minecraft.command.CommandTime";
-    static final String HANDOFF = "com.akashic.forbiddenhandoff.util.Reflect";
-    static final String HOLOGRAM = "com.akashic.forbiddenhologram.util.Reflect";
     static final String VERTICES = "com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat";
     private static final String WRITERS = "com/akashic/thepatcher/module/framecost/VertexWriters";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
@@ -61,6 +59,7 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String COSTS = "com/akashic/thepatcher/module/framecost/FrameCosts";
     private static final String CROWD = "com/akashic/thepatcher/module/framecost/FishCrowd";
     private static final String SLOWED = "slowedEntitiesUUIDs";
+    private static final String LIVING_BASE = "net/minecraft/entity/EntityLivingBase";
     private static final String LIVING = "net/minecraft/entity/EntityLiving";
 
     public static void register(List<String> transformers) {
@@ -108,14 +107,13 @@ public final class FrameCostTransformer implements IClassTransformer {
             case BUS: return 1;
             case PLAYGROUND: return 1;
             case ARS: return 1;
+            case BUFFS: return 1;
+            case AETHER: return -1;
+            case GALAXY: return -1;
             case FISH: return 2;
-            case SPACE: return 2;
-            case TIME: return 1;
             case VERTICES: return 1;
             case MINIMAP: return 5;
             case CREATURE: return 17;
-            case HANDOFF: return -1;
-            case HOLOGRAM: return -1;
             case FISH_KINDS + "Coelacanth": return -1;
             case FISH_KINDS + "Nautilus": return -1;
             case FISH_KINDS + "AlligatorGar": return -1;
@@ -158,9 +156,16 @@ public final class FrameCostTransformer implements IClassTransformer {
                         post();
                     } else if (VERTICES.equals(target) && "writeToBuffer0".equals(method) && "(J[II)J".equals(desc)) {
                         vertices();
-                    } else if (TIME.equals(target) && ("func_71515_b".equals(method) || "processCommand".equals(method))) {
+                    } else if (BUFFS.equals(target) && "applyStatModifiersBasedOnBuffs".equals(method)
+                        && ("(L" + LIVING_BASE + ";)V").equals(desc)) {
                         edits++;
-                        visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "timeCommand", "()V", false);
+                        final Label go = new Label();
+                        visitVarInsn(Opcodes.ALOAD, 1);
+                        visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "mayHaveBuffs", "(L" + LIVING_BASE + ";)Z", false);
+                        visitJumpInsn(Opcodes.IFNE, go);
+                        visitInsn(Opcodes.RETURN);
+                        visitLabel(go);
+                        visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                     } else if (fish && "func_70601_bi".equals(method) && "()Z".equals(desc)) {
                         edits++;
                         guard("canSpawn", Opcodes.ICONST_0, Opcodes.IRETURN);
@@ -259,14 +264,14 @@ public final class FrameCostTransformer implements IClassTransformer {
                     } else if (PLAYGROUND.equals(target) && COMPAT.equals(owner) && "filterBlockedTickContingency".equals(called)) {
                         edits++;
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "tickContingency", type, false);
-                    } else if (SPACE.equals(target) && "isCalledBy".equals(called) && "(Ljava/lang/Class;)Z".equals(type)) {
+                    } else if (GALAXY.equals(target) && "onRenderTick".equals(method) && "java/lang/Class".equals(owner)
+                        && "forName".equals(called) && "(Ljava/lang/String;)Ljava/lang/Class;".equals(type)) {
                         edits++;
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, "calledByTimeCommand",
-                            "(Ljava/lang/SecurityManager;Ljava/lang/Class;)Z", false);
-                    } else if ((HANDOFF.equals(target) || HOLOGRAM.equals(target)) && "java/lang/Class".equals(owner)
-                        && ("getMethods".equals(called) || "getDeclaredMethods".equals(called))) {
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, called, type, false);
+                    } else if (AETHER.equals(target) && "onUpdate".equals(method) && "getPrivateValue".equals(called)
+                        && "(Ljava/lang/Class;Ljava/lang/Object;[Ljava/lang/String;)Ljava/lang/Object;".equals(type)) {
                         edits++;
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, called, "(Ljava/lang/Class;)[Ljava/lang/reflect/Method;", false);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, COSTS, called, type, false);
                     } else {
                         super.visitMethodInsn(opcode, owner, called, type, isInterface);
                     }

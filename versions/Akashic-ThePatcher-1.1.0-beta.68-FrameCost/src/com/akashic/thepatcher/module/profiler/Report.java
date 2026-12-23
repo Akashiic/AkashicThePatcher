@@ -172,31 +172,47 @@ final class Report {
         if (stacks == null || stacks.isEmpty()) {
             return "sem amostra (o jogo ficou parado por fora: Windows, driver de vídeo ou coleta)";
         }
-        // Follows the calls while at least half of the samples of the frame agree.
+        // The part that took most of the frame, then the calls that at least half of its samples share.
+        final Map<String, Integer> shares = new HashMap<String, Integer>();
+        for (StackTree.Node leaf : stacks) add(shares, partOf(leaf), 1);
+        final List<Map.Entry<String, Integer>> order = sorted(shares);
+        final String part = order.get(0).getKey();
+        final int whole = order.get(0).getValue();
         final Map<StackTree.Node, Integer> votes = new HashMap<StackTree.Node, Integer>();
         StackTree.Node deepest = null;
         for (StackTree.Node leaf : stacks) {
+            if (!part.equals(partOf(leaf))) continue;
             for (StackTree.Node node = leaf; node.parent != null; node = node.parent) {
                 final Integer now = votes.get(node);
                 votes.put(node, now == null ? 1 : now + 1);
+                if ((now == null ? 1 : now + 1) * 2 >= whole && (deepest == null || node.depth > deepest.depth)) deepest = node;
             }
         }
-        for (Map.Entry<StackTree.Node, Integer> entry : votes.entrySet()) {
-            if (entry.getValue() * 2 >= stacks.size() && (deepest == null || entry.getKey().depth > deepest.depth)) deepest = entry.getKey();
-        }
-        if (deepest == null) return "vários pontos";
-        String part = null;
         StackTree.Node named = null;
         final StringBuilder path = new StringBuilder();
         int steps = 0;
         for (StackTree.Node node = deepest; node.parent != null; node = node.parent) {
-            final String here = Kinds.part(node);
-            if (here != null) part = here;
-            if (named == null && Owners.isMod(owners.of(node))) named = node;
+            if (named == null && Owners.isMod(owners.of(node)) && !Owners.isWrapper(node)) named = node;
             if (steps++ < 7) path.append(steps == 1 ? "" : " < ").append(node.name());
         }
-        return (part == null ? Kinds.OTHER : part) + (named == null ? ", " + deepest.name() : ", " + owners.of(named) + " (" + named.name() + ")")
+        final StringBuilder rest = new StringBuilder();
+        for (int i = 0; i < Math.min(3, order.size()); i++) {
+            rest.append(i == 0 ? "" : ", ").append(order.get(i).getKey()).append(' ')
+                .append(100 * order.get(i).getValue() / stacks.size()).append('%');
+        }
+        return part + ": " + (named == null ? deepest.name() : owners.of(named) + " (" + named.name() + ")") + "\n             " + rest
             + "\n             " + path + " [" + votes.get(deepest) + " de " + stacks.size() + " amostras]";
+    }
+
+    /** The outermost part of the frame a call is in. */
+    private static String partOf(StackTree.Node leaf) {
+        String part = Kinds.OTHER;
+        for (StackTree.Node node = leaf; node.parent != null; node = node.parent) {
+            final String here = Kinds.part(node);
+            if (Kinds.WAITING.equals(here)) return here;
+            if (here != null) part = here;
+        }
+        return part;
     }
 
     // Parts, mods and lists: one walk over the tree.
@@ -205,6 +221,8 @@ final class Report {
         if (part == null) part = Kinds.part(node);
         else if (Kinds.WAITING.equals(Kinds.part(node))) part = Kinds.WAITING;
         final String here = node.parent == null ? null : owners.of(node);
+        // What the game does under a mod's wrapper goes back to the one who called the game.
+        final String below = here != null && Owners.isMod(here) && !Owners.isWrapper(node) ? here : owner;
         if (here != null && Owners.isMod(here)) owner = here;
         String added = null;
         if (list >= 0 && Kinds.item(list, node)) {
@@ -223,7 +241,7 @@ final class Report {
             if (!Kinds.WAITING.equals(part)) add(mods, owner == null ? Owners.GAME : owner, node.self);
             add(self, node.name() + "  [" + here + "]", node.self);
         }
-        for (StackTree.Node child : node.children.values()) walk(child, part, list, owner, counted);
+        for (StackTree.Node child : node.children.values()) walk(child, part, list, below, counted);
         if (added != null) counted.remove(added);
     }
 
@@ -299,8 +317,10 @@ final class Report {
     }
 
     private void speed() {
-        final List<Long> spins = rec.machine.spins;
-        if (spins.size() < 3) return;
+        List<Long> spins = rec.machine.spins;
+        // The first ones ran before Java compiled the sum.
+        if (spins.size() < 6) return;
+        spins = spins.subList(3, spins.size());
         final List<Long> sorted = new ArrayList<Long>(spins);
         Collections.sort(sorted);
         final double best = sorted.get(0);

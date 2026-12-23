@@ -23,43 +23,75 @@ import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
 
 /**
- * Offline-only edit of two binary-only classes for beta.67: getASMTransformerClass also calls
+ * Offline-only edit of five binary-only classes for beta.68: getASMTransformerClass also calls
  * FrameCostTransformer.register(list), right after beta.56's JourneyMapBooleanOpsTransformer.register(list).
  * AkashicThePatcherMod.initialize also calls Profiler.install(), right after its client side check.
- * No branch or stack map frame is added; the rest of both classes is unchanged.
+ * The three Reflect classes look methods and fields up through FrameCosts, which remembers them.
+ * No branch or stack map frame is added; the rest of each class is unchanged.
  *
- *   PatchBeta67 base.jar plugin-output.class mod-output.class
+ *   PatchBeta68 base.jar output-directory
  */
-public final class PatchBeta67 {
+public final class PatchBeta68 {
 
     static final String PLUGIN = "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class";
     static final String MOD = "com/akashic/thepatcher/AkashicThePatcherMod.class";
     static final String CONFIGS = "bootstrapDetailedConfigs";
     static final String PROFILER = "com/akashic/thepatcher/module/profiler/Profiler";
+    static final String COSTS = "com/akashic/thepatcher/module/framecost/FrameCosts";
+    /** Class and number of lookups in it. */
+    static final String[][] REFLECT = {
+        { "com/akashic/forbiddenhandoff/util/Reflect.class", "2" },
+        { "com/akashic/forbiddenhologram/util/Reflect.class", "3" },
+        { "com/akashic/forbiddenbackhand/util/Reflect.class", "2" },
+    };
     static final String ANCHOR_OWNER = "com/akashic/thepatcher/module/java21/JourneyMapBooleanOpsTransformer";
     static final String REGISTER_OWNER = "com/akashic/thepatcher/module/framecost/FrameCostTransformer";
     static final String REGISTER = "register";
     static final String REGISTER_DESC = "(Ljava/util/List;)V";
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 3) {
-            throw new IllegalArgumentException("base.jar plugin-output.class mod-output.class");
+        if (args.length != 2) {
+            throw new IllegalArgumentException("base.jar output-directory");
         }
-        final byte[] plugin;
-        final byte[] mod;
+        final Path out = Paths.get(args[1]);
         try (JarFile jar = new JarFile(args[0])) {
-            try (InputStream in = jar.getInputStream(jar.getJarEntry(PLUGIN))) {
-                plugin = read(in);
-            }
-            try (InputStream in = jar.getInputStream(jar.getJarEntry(MOD))) {
-                mod = read(in);
+            write(out.resolve(PLUGIN), patchPlugin(entry(jar, PLUGIN)));
+            write(out.resolve(MOD), patchMod(entry(jar, MOD)));
+            for (String[] reflect : REFLECT) {
+                write(out.resolve(reflect[0]), patchReflect(entry(jar, reflect[0]), Integer.parseInt(reflect[1])));
             }
         }
-        final byte[] patchedPlugin = patchPlugin(plugin);
-        write(Paths.get(args[1]), patchedPlugin);
-        final byte[] patchedMod = patchMod(mod);
-        write(Paths.get(args[2]), patchedMod);
-        System.out.println("BETA67_PATCH PASS plugin=" + patchedPlugin.length + " mod=" + patchedMod.length);
+        System.out.println("BETA68_PATCH PASS");
+    }
+
+    static byte[] entry(JarFile jar, String name) throws IOException {
+        try (InputStream in = jar.getInputStream(jar.getJarEntry(name))) {
+            return read(in);
+        }
+    }
+
+    /** Class.getDeclaredMethods() and Class.getDeclaredField(String), to static methods with the class as first argument. */
+    static byte[] patchReflect(byte[] original, int expected) throws Exception {
+        final ClassNode node = new ClassNode();
+        new ClassReader(original).accept(node, 0);
+        int found = 0;
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (!(insn instanceof MethodInsnNode)) continue;
+                final MethodInsnNode call = (MethodInsnNode) insn;
+                if (!"java/lang/Class".equals(call.owner)
+                    || !"getDeclaredMethods".equals(call.name) && !"getDeclaredField".equals(call.name)) continue;
+                call.setOpcode(Opcodes.INVOKESTATIC);
+                call.owner = COSTS;
+                call.desc = "(Ljava/lang/Class;" + call.desc.substring(1);
+                found++;
+            }
+            new Analyzer<>(new BasicVerifier()).analyze(node.name, method);
+        }
+        check(found == expected, node.name + ": " + found + " lookups, expected " + expected);
+        final ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        return writer.toByteArray();
     }
 
     /** The first call past the client side check is bootstrapDetailedConfigs(false): the new one goes after it. */
@@ -150,5 +182,5 @@ public final class PatchBeta67 {
         return out.toByteArray();
     }
 
-    private PatchBeta67() {}
+    private PatchBeta68() {}
 }
