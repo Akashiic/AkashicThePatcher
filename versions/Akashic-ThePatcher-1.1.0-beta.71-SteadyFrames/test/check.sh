@@ -66,11 +66,11 @@ with ZipFile(sys.argv[1]) as base, ZipFile(sys.argv[2]) as patched:
     added -= threads
     others = {"mixins.akashicsteadyframes.json", "dev/akashic/steady/mixins/MixinMinecraftPacing.class",
               "dev/akashic/steady/mixins/MixinCraftingManagerLooks.class", "dev/akashic/steady/mixins/MixinGameRulesValue.class",
-              "dev/akashic/steady/mixins/MixinEntityTameableOwner.class"}
+              "dev/akashic/steady/mixins/MixinEntityTameableOwner.class", "dev/akashic/steady/mixins/MixinWorldKeepsPlayers.class"}
     assert others < added, added
     assert all(name.startswith(module) and name.endswith(".class") for name in added - others), added
     assert {name[len(module):].split("$")[0].replace(".class", "") for name in added - others} == {
-        "FrameBudget", "MapPictures", "PacketEnds", "RecipeLooks", "ShaderVariants", "SteadyFrames", "SteadyTransformer", "Sweep", "TaskPacing", "TickPacing",
+        "AstralBarriers", "FrameBudget", "MapPictures", "PacketEnds", "PlayersStay", "RecipeLooks", "ScreenCameras", "ShaderVariants", "SteadyFrames", "SteadyTransformer", "Sweep", "TaskPacing", "TickPacing",
         "WebLookups", "WorldNoise"}
     for name in patched.namelist():
         if name.endswith(".class"):

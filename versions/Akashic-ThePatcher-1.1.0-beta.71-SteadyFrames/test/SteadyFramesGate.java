@@ -1,11 +1,16 @@
 import Reika.DragonAPI.Libraries.World.ReikaWorldHelper;
+import Reika.RotaryCraft.Base.TileEntity.RemoteControlMachine;
+import Reika.RotaryCraft.TileEntities.Auxiliary.TileEntityScreen;
 import com.akashic.thepatcher.module.steady.FrameBudget;
 import com.akashic.thepatcher.module.steady.MapPictures;
+import com.akashic.thepatcher.module.steady.PlayersStay;
 import com.akashic.thepatcher.module.steady.RecipeLooks;
 import com.akashic.thepatcher.module.steady.ShaderVariants;
 import com.akashic.thepatcher.module.steady.SteadyTransformer;
 import com.akashic.thepatcher.module.steady.Sweep;
 import com.akashic.thepatcher.module.steady.TickPacing;
+import am2.blocks.tileentities.TileEntityAstralBarrier;
+import am2.utility.DimensionUtilities;
 import dev.rndmorris.salisarcana.notifications.Updater;
 import forestry.apiculture.render.ParticleRenderer;
 import java.awt.image.BufferedImage;
@@ -66,7 +71,7 @@ public final class SteadyFramesGate {
         Thread.currentThread().setContextClassLoader(Launch.classLoader);
         try {
             final Class<?> gate = Class.forName(SteadyFramesGate.class.getName(), true, Launch.classLoader);
-            for (String test : new String[] {"shapes", "targets", "ticks", "budget", "sweep", "particles", "pictures", "variants", "versions", "noise", "recipes", "errors"}) {
+            for (String test : new String[] {"shapes", "targets", "ticks", "budget", "sweep", "particles", "pictures", "variants", "versions", "noise", "recipes", "errors", "cameras", "barriers", "players"}) {
                 gate.getMethod(test).invoke(null);
                 System.out.println(test + " PASS");
             }
@@ -95,7 +100,7 @@ public final class SteadyFramesGate {
             "net.minecraft.client.renderer.texture.SimpleTexture", "dev.rndmorris.salisarcana.notifications.Updater",
             "net.p455w0rd.wirelesscraftingterminal.handlers.VersionCheckHandler", "Reika.DragonAPI.Libraries.World.ReikaWorldHelper",
             "kamkeel.npcs.controllers.data.attribute.requirement.types.SoulbindRequirement", "ic2.core.network.NetworkManagerClient", "appeng.me.GridAccessException",
-            "cofh.lib.util.helpers.ItemHelper",
+            "cofh.lib.util.helpers.ItemHelper", "Reika.RotaryCraft.TileEntities.Auxiliary.TileEntityScreen", "am2.utility.DimensionUtilities",
             "some.other.Type"}) {
             check(transformer.transform(name, name, other) == other, "another shape comes back untouched: " + name);
         }
@@ -437,6 +442,127 @@ public final class SteadyFramesGate {
     }
 
     // Exceptions that are thrown again and again for the same answer
+
+    private static final class Camera extends RemoteControlMachine {
+        Camera(int... colors) {
+            this.colors = colors;
+        }
+    }
+
+    /** The screen of RotaryCraft finds the camera that the mod finds, without going through every block. */
+    public static void cameras() throws Exception {
+        final java.lang.reflect.Field count = Class.forName("com.akashic.thepatcher.module.steady.ScreenCameras").getDeclaredField("searches");
+        count.setAccessible(true);
+        final Item dye = new Item();
+        final Random random = new Random(71);
+        TileEntityScreen.range = 64;
+        final SmallWorld world = SmallWorld.create();
+        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) world.load(x, z);
+        final TileEntityScreen screen = new TileEntityScreen();
+        world.put(screen, -3, 70, 5);
+        final int[] here = {-3, 70, 5};
+        for (int i = 0; i < 3; i++) screen.inv[i] = new ItemStack(dye, 1, 4);
+
+        // None, for a second: one search, and no block asked.
+        for (world.time = 100; world.time < 140; world.time += 8) check(Arrays.equals(screen.camera(world), here), "no camera");
+        check(count.getInt(null) == 2 && world.asked == 0, "one search a second: " + count.getInt(null) + ", " + world.asked);
+
+        // At the edge of the reach, one past it, and with other colors.
+        final Camera far = new Camera(4, 4, 4);
+        world.put(far, -3 + 65, 70, 5);
+        world.put(new Camera(4, 4, 5), 0, 70, 0);
+        // Its colors have not arrived yet; the mod's own search fails on one of these.
+        final Camera blank = new Camera();
+        world.put(blank, 1, 70, 0);
+        world.time += 40;
+        check(Arrays.equals(screen.camera(world), here), "past the reach");
+        world.take(far);
+        world.put(far, -3 + 64, 70 + 64, 5 - 64);
+        world.time += 40;
+        check(Arrays.equals(screen.camera(world), new int[] {61, 134, -59}), "at the edge");
+        final int before = count.getInt(null);
+        check(Arrays.equals(screen.camera(world), new int[] {61, 134, -59}) && count.getInt(null) == before, "remembers");
+        far.colors = new int[] {1, 2, 3};
+        check(Arrays.equals(screen.camera(world), here), "other colors now");
+        far.colors = new int[] {4, 4, 4};
+        screen.activate(null);
+        check(Arrays.equals(screen.camera(world), new int[] {61, 134, -59}) && screen.clicks == 1, "a click looks again");
+        world.take(far);
+        check(Arrays.equals(screen.camera(world), here), "taken away");
+        world.put(far, 61, 134, -59);
+        world.time = 3;
+        check(Arrays.equals(screen.camera(world), new int[] {61, 134, -59}), "the clock was set back");
+        world.unload(3, -4);
+        check(Arrays.equals(screen.camera(world), here), "its chunk is gone");
+        world.load(3, -4);
+        screen.inv[1] = null;
+        check(Arrays.equals(screen.camera(world), here), "an empty slot");
+
+        world.take(blank);
+        // Many cameras: always the one that the mod itself picks.
+        TileEntityScreen.range = 64;
+        int found = 0;
+        for (int round = 0; round < 12; round++) {
+            final List<Camera> all = new ArrayList<>();
+            for (int i = 0; i < 40; i++) {
+                final Camera camera = new Camera(random.nextInt(2), random.nextInt(2), random.nextInt(2));
+                world.put(camera, random.nextInt(140) - 70, 10 + random.nextInt(130), random.nextInt(140) - 70);
+                all.add(camera);
+            }
+            for (int i = 0; i < 3; i++) screen.inv[i] = new ItemStack(dye, 1, random.nextInt(2));
+            screen.activate(null);
+            final int[] slow = screen.slow(world);
+            check(Arrays.equals(screen.camera(world), slow == null ? here : slow), "round " + round);
+            if (slow != null) found++;
+            for (Camera camera : all) world.take(camera);
+        }
+        check(found > 8, "rounds with a camera: " + found);
+    }
+
+    /** A chunk that leaves takes its entities with it, but no player. */
+    public static void players() throws Exception {
+        final java.lang.reflect.Field field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        final sun.misc.Unsafe unsafe = (sun.misc.Unsafe) field.get(null);
+        final Object player = unsafe.allocateInstance(net.minecraft.client.entity.EntityOtherPlayerMP.class);
+        final Object pig = unsafe.allocateInstance(net.minecraft.entity.passive.EntityPig.class);
+        final Object item = unsafe.allocateInstance(net.minecraft.entity.item.EntityItem.class);
+        final List<Object> animals = Arrays.asList(pig, item);
+        check(PlayersStay.without(animals) == animals, "the list of the game itself");
+        final List<Object> all = new ArrayList<>(Arrays.asList(pig, player, item));
+        final List<?> leaving = PlayersStay.without(all);
+        check(leaving.size() == 2 && leaving.get(0) == pig && leaving.get(1) == item && all.size() == 3, "the others leave, in order");
+
+        final ClassNode world = new ClassNode();
+        new ClassReader(bytes("net/minecraft/world/World")).accept(world, 0);
+        int unloads = 0;
+        for (MethodNode method : world.methods) if (method.name.equals("func_72828_b") && method.desc.equals("(Ljava/util/List;)V")) unloads++;
+        check(unloads == 1, "the place in World");
+    }
+
+    /** Ars Magica 2 looks for a barrier only where one can be. */
+    public static void barriers() throws Exception {
+        final SmallWorld world = SmallWorld.create();
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) world.load(x, z);
+        final ArrayList<Long> keys = new ArrayList<>();
+        world.put(new Camera(1, 1, 1), 3, 64, 3);
+        check(DimensionUtilities.GetBlockingAstralBarrier(world, 0, 64, 0, keys) == null && DimensionUtilities.searches == 0 && world.asked == 0,
+            "none, without a search");
+        final TileEntityAstralBarrier barrier = new TileEntityAstralBarrier();
+        for (int[] at : new int[][] {{20, 84, -20}, {-20, 44, 20}, {0, 64, 0}}) {
+            world.put(barrier, at[0], at[1], at[2]);
+            check(DimensionUtilities.GetBlockingAstralBarrier(world, 0, 64, 0, keys) == barrier, "at the edge of the reach");
+            world.take(barrier);
+        }
+        check(DimensionUtilities.searches == 3, "the mod's own search");
+        // In a chunk in reach but one block too far: the mod says no by itself.
+        world.put(barrier, 21, 64, 0);
+        check(DimensionUtilities.GetBlockingAstralBarrier(world, 0, 64, 0, keys) == null && DimensionUtilities.searches == 4, "too far");
+        world.take(barrier);
+        world.unload(1, 1);
+        check(DimensionUtilities.GetBlockingAstralBarrier(world, 0, 64, 0, keys) == null && DimensionUtilities.searches == 5, "a chunk is missing");
+        check(DimensionUtilities.GetBlockingAstralBarrier(world, -20, 64, -20, keys) == null && DimensionUtilities.searches == 5, "away from it");
+    }
 
     public static void errors() throws Exception {
         final java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();

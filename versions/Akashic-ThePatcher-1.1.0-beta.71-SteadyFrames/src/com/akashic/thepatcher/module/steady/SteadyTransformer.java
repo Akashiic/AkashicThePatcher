@@ -26,6 +26,8 @@ import org.objectweb.asm.Type;
  *   GridAccessException (Applied Energistics 2): "no network" is an everyday answer of its machines, given as an exception.
  *     It no longer carries the list of its callers, which is what takes the time.
  *   NetworkManagerClient.processInitPacket (IndustrialCraft 2): see PacketEnds.
+ *   TileEntityScreen (RotaryCraft): see ScreenCameras.
+ *   DimensionUtilities.GetBlockingAstralBarrier (Ars Magica 2): see AstralBarriers.
  *   Machines and workbenches of eight mods that go through all crafting recipes themselves: see RecipeLooks.
  *
  * A class with another shape is left as it is. Kill-switches: -Dakashic.steady.disable=true for all, or
@@ -51,6 +53,10 @@ public final class SteadyTransformer implements IClassTransformer {
 
     static final String NO_GRID = "appeng.me.GridAccessException";
     static final String IC2_PACKETS = "ic2.core.network.NetworkManagerClient";
+
+    static final String CAMERA_SCREEN = "Reika.RotaryCraft.TileEntities.Auxiliary.TileEntityScreen";
+
+    static final String BARRIERS = "am2.utility.DimensionUtilities";
 
     /** The class, the method with the loop, and how many recipes it asks before the loop over the whole list. */
     static final String[][] LOOPS = {
@@ -90,8 +96,10 @@ public final class SteadyTransformer implements IClassTransformer {
             case SALIS_VERSION:
             case BOUND_ITEM:
             case NO_GRID:
+            case BARRIERS:
                 return 1;
             case TERMINAL_VERSION:
+            case CAMERA_SCREEN:
                 return 2;
             case WORLD_HELPER:
                 return 3;
@@ -181,6 +189,13 @@ public final class SteadyTransformer implements IClassTransformer {
                         return new Head(out, "WebLookups", "waiting", "(Ljava/lang/Object;)Z");
                     }
                     return method.equals("fetchVersion") ? new Head(out, "WebLookups", "answer", "()Ljava/lang/String;") : out;
+                case CAMERA_SCREEN:
+                    if (method.equals("activate") && desc.endsWith(")V")) return new Head(out, "ScreenCameras", "clicked", "(Ljava/lang/Object;)V");
+                    return method.equals("getCameraFromColors") && desc.equals("(Lnet/minecraft/world/World;)[I")
+                        ? new Head(out, "ScreenCameras", "find", "(Ljava/lang/Object;Lnet/minecraft/world/World;)[I") : out;
+                case BARRIERS:
+                    return method.equals("GetBlockingAstralBarrier") && desc.startsWith("(Lnet/minecraft/world/World;III")
+                        ? new Head(out, "AstralBarriers", "none", "(Lnet/minecraft/world/World;III)Z", Opcodes.ACONST_NULL, Opcodes.ARETURN) : out;
                 case BOUND_ITEM:
                     return method.equals("getUsernameFromUUID")
                         ? new Head(out, "WebLookups", "owner", "(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;") : out;
@@ -269,19 +284,26 @@ public final class SteadyTransformer implements IClassTransformer {
         }
 
         /**
-         * At the start of a method, a call to ours with what the method was given. If ours returns true the method returns,
-         * and if it returns an object that is what the method returns. With false or null the method runs as it did.
+         * At the start of a method, a call to ours with what the method was given. If ours returns true the method returns
+         * (nothing, or null when it is made with the instructions for that),
+         * and if it returns an object that is what the method returns. With false or null, or after a void one, the method runs as it did.
          */
         private final class Head extends MethodVisitor {
             private final String owner;
             private final String ours;
             private final String desc;
+            private final int[] leave;
 
             Head(MethodVisitor out, String owner, String ours, String desc) {
+                this(out, owner, ours, desc, Opcodes.RETURN);
+            }
+
+            Head(MethodVisitor out, String owner, String ours, String desc, int... leave) {
                 super(Opcodes.ASM5, out);
                 this.owner = owner;
                 this.ours = ours;
                 this.desc = desc;
+                this.leave = leave;
             }
 
             @Override
@@ -289,11 +311,16 @@ public final class SteadyTransformer implements IClassTransformer {
                 super.visitCode();
                 edits++;
                 final Label rest = new Label();
-                for (int i = 0; i < Type.getArgumentTypes(desc).length; i++) visitVarInsn(Opcodes.ALOAD, i);
+                int slot = 0;
+                for (Type argument : Type.getArgumentTypes(desc)) {
+                    visitVarInsn(argument.getOpcode(Opcodes.ILOAD), slot);
+                    slot += argument.getSize();
+                }
                 visitMethodInsn(Opcodes.INVOKESTATIC, HERE + owner, ours, desc, false);
+                if (desc.endsWith(")V")) return;
                 if (desc.endsWith(")Z")) {
                     visitJumpInsn(Opcodes.IFEQ, rest);
-                    visitInsn(Opcodes.RETURN);
+                    for (int opcode : leave) visitInsn(opcode);
                     visitLabel(rest);
                     if (frames) visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                 } else {

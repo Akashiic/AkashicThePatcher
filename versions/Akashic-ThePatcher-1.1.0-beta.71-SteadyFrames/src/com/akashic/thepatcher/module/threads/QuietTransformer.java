@@ -62,6 +62,7 @@ public final class QuietTransformer implements IClassTransformer {
     private static final String FLUID_STACK = "Lnet/minecraftforge/fluids/FluidStack;";
     private static final String SKY = "Reika/DragonAPI/Instantiable/Event/CanSeeSkyEvent", FALSE_SKY = "Reika/ChromatiCraft/Block/BlockFakeSky$SkyCache";
     private static final String LIGHT = "Reika/DragonAPI/Instantiable/Event/Client/LightVisualBrightnessEvent";
+    private static final String BLOCKS = "Reika/DragonAPI/Extras/WorldAccessHooks";
     private static final String CUBE = "Reika/DragonAPI/Instantiable/Effects/TruncatedCube";
     private static final String ABILITIES = "Reika/ChromatiCraft/Registry/Chromabilities";
     private static final String TILES = "net/tclproject/mysteriumlib/asm/fixes/MysteriumPatchesFixesMagicka";
@@ -98,6 +99,7 @@ public final class QuietTransformer implements IClassTransformer {
             case KEY:
                 return 1;
             case LIGHT:
+            case BLOCKS:
             case NAMES:
                 return 2;
             case COLORS:
@@ -196,6 +198,10 @@ public final class QuietTransformer implements IClassTransformer {
                 case LIGHT:
                     if (id.equals("fire(Lnet/minecraft/world/World;III)F")
                         || id.equals("fireMixed(ILnet/minecraft/world/IBlockAccess;IIIII)I")) return new Shortcut(out, method);
+                    break;
+                case BLOCKS:
+                    // World.markBlockForUpdate and the one for light.
+                    if (id.equals("func_147586_a(III)V") || id.equals("func_147588_b(III)V")) return new Shortcut(out, method);
                     break;
                 case CUBE:
                     if (id.equals("render(DDDIIZF)V")) return new Shortcut(out, method);
@@ -449,6 +455,10 @@ public final class QuietTransformer implements IClassTransformer {
                             visitVarInsn(Opcodes.ILOAD, 0);
                             visitInsn(Opcodes.IRETURN);
                         }
+                        break;
+                    case BLOCKS:
+                        when("blocks", rest);
+                        visitInsn(Opcodes.RETURN);
                         break;
                     case FALSE_SKY:
                         visitVarInsn(Opcodes.ALOAD, 0);
