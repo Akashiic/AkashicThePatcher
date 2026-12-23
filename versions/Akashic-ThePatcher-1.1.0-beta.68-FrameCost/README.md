@@ -6,13 +6,29 @@ Less work repeated on every frame and tick, and a debugger that says where the t
 
 * **Forge events** (`EventLanes`). `EventBus.post` reaches every handler of the pack through the same two call sites, which the JIT cannot resolve. Once a list of handlers proves hot, a class is generated with one direct call per handler: same order, phases, cancelling, results and exceptions. The list stays the source of truth: a new handler takes effect on the next post. It stands aside while Opis or the debugger times handlers.
 * **JourneyMap minimap** (`MinimapBatch`). Three draws per creature become one draw per run of equal textures, with every square at the same place, height and order. Players, names and the full screen map are not touched.
-* **Tessellator vertices** (`VertexWriters`). GTNHLib 0.11.54 copies each attribute of each vertex through an interface call. The order of the integers is read once per format, from the attributes themselves, and copied in one loop.
+* **OBJ models drawn in parts** (`ModelPart`). With Angelica a whole Forge OBJ model is a buffer on the graphics card, but `renderPart`, `renderOnly` and `renderAllExcept` still sent every vertex on every frame (BiblioCraft, Galacticraft, Extra Planets, Thaumcraft, Immersive Engineering and others). From its second draw on, each part is a buffer too. Each draw checks one face in turn, so a mod that changes a model gets a new buffer, and a part that keeps changing goes back to the original draw.
+* **Witching Gadgets mirror** (`MirrorFrame`). Its frame took 1,056 draws per mirror and frame, always the same. It is one buffer.
+* **Light of new terrain** (`LightMarks`). ArchaicFix asked the renderer to rebuild the same few sections once per block whose light changed. It asks once per section in each run; every other listener still hears of every block.
+* **Industrial Upgrade magnet** (`MagnetScan`). Every half second, all in the same tick, each magnet asked for the machine at 9,261 positions to know whether another magnet was near. It looks at the machine lists of the chunks instead. This one also runs on the server.
+* **Tessellator vertices** (`VertexWriters`). GTNHLib (0.11.54 and 0.12.11) copies each attribute of each vertex through an interface call. The order of the integers is read once per format, from the attributes themselves, and copied in one loop.
 * **Repeated lookups** (`FrameCosts`). AM2 PlayGround listed all the methods of a class for each living entity and tick; Ars Magica 2 wrote the UUID of each one as text and took seven modifiers off entities that never had an effect; The Aether, Galacticraft and three `Reflect` classes of this JAR looked the same members up each tick or frame.
 * **Fossils and Archeology fish** (`FishCrowd`). The game counts them as land animals, so the limit of water creatures never stopped them, and thousands gathered in deep water. Natural spawns now stop at 40 fish per player in a world and at 12 within 24 blocks. Eggs, buckets and spawn eggs are not limited. The search for a mate runs only on the server and for a grown fish.
 * **Thread priorities** (`ThreadPriorities`). On Windows the JIT threads run above the threads of the game. The client thread gets priority 9 and the integrated server 7; the threads they create go back to 5. Client only, with more than four logical processors.
 * **Debugger** (`/depurador`). See below.
 
-Kill-switches: `-Dakashic.frameCost.disable=true` for all the edits, or `-Dakashic.frameCost.skip=EventBus,MiniMap,...` (simple class names) for some; `-Dakashic.eventLanes.disable=true`, `-Dakashic.minimapBatch.disable=true`, `-Dakashic.vertexWriters.disable=true`, `-Dakashic.threadPriorities.disable=true`, `-Dakashic.profiler.disable=true`. The limits of the fish: `-Dakashic.fish.perPlayer=40`, `-Dakashic.fish.near=12`.
+Kill-switches: `-Dakashic.frameCost.disable=true` for all the edits, or `-Dakashic.frameCost.skip=EventBus,MiniMap,...` (simple class names) for some; `-Dakashic.eventLanes.disable=true`, `-Dakashic.minimapBatch.disable=true`, `-Dakashic.modelParts.disable=true`, `-Dakashic.mirrorFrame.disable=true`, `-Dakashic.lightMarks.disable=true`, `-Dakashic.magnetScan.disable=true`, `-Dakashic.vertexWriters.disable=true`, `-Dakashic.threadPriorities.disable=true`, `-Dakashic.profiler.disable=true`. The limits of the fish: `-Dakashic.fish.perPlayer=40`, `-Dakashic.fish.near=12`.
+
+## Measured
+
+In the TEOF 7.6 pack, in the cloud without a graphics card, processor time of the client thread. Each change was turned on and off inside one game, in alternating slices.
+
+| Scene | Change | Before | After |
+| --- | --- | --- | --- |
+| Spawn | `EventLanes` | | 6% less per frame, 17% less per tick |
+| Spawn | `MinimapBatch` | | 9% less per frame (2.8 ms) |
+| 16 mirrors | `MirrorFrame` | 22.1 ms per frame | 15.2 ms |
+| 112 BiblioCraft blocks | `ModelPart` | 16.1 ms per frame | 13.8 ms |
+| Open sea | `VertexWriters` | 5.0% of the frame | 0.9% |
 
 ## The debugger
 
@@ -44,5 +60,8 @@ bash versions/Akashic-ThePatcher-1.1.0-beta.68-FrameCost/test/check.sh \
   * 4,800 random posts with up to 150 handlers that cancel, un-cancel and throw: same calls, phases, results and exceptions.
   * all 17 vertex formats of GTNHLib: same bytes and end address.
   * 200 random minimaps: same squares, heights and order, in fewer draws.
+  * a model part that changes its texture, loses a face, moves, or is drawn inside a display list, and the mirror: same vertices and colors as the original, one buffer at most, none for a part that keeps changing.
+  * light: the renderer is asked for the same sections and other listeners hear every block.
+  * 120 random groups of magnets: each gives way in the same cases, without asking for a position.
   * lookups, effects, fish and priorities: same answers, and the skipped work is skipped.
   * a class with another shape comes back untouched.
