@@ -1,6 +1,6 @@
 # Changelog
 
-All 73 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 74 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,18 @@ All 73 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.71 - SteadyFrames - 2026-12-23
+*Replaces beta.70 in the client.* SHA-256 `34688537858ebc4bd28a060ad608c6030955eddfeab801bae36f516c165dddcf` - 854125 B - 432 entries.
+* **Base:** beta.70. 8 entries change, 70 are added, the other 354 are byte-identical: the manifest, `mcmod.info`, the mod class (version), the loading plugin, and `ChunkPacing`, `WorldEntryWarmup`, `LwjglColorCapabilityProbe` and `MixinNetworkManagerPacing`, which are compiled again; the classes of `module/steady`, `module/threads` and `dev/akashic/steady/mixins` and their mixin file are new.
+* **Problem:** in a heavy base one freeze was enough for minutes at 2 FPS. The game runs up to 10 late ticks before it draws again; when those take half a second, the next frame owes 10 more. Besides that, one-off work stopped the frame (25,236 crafting recipes asked up to 576 times for one shift-click, web sites asked on the game's thread, and seven camera screens of RotaryCraft took the server from 6 to 35 ms per tick), and work beside the game filled the memory and the processor (a teleportation pump beside an ocean kept more than 500 MB, 180 idle threads of Distant Horizons, map pictures that nobody looked at, 16 MB for each new texture).
+* **Change:** a frame runs late ticks, packets and tasks only for a few milliseconds and leaves the rest, in order, for the next one. Recipes that cannot fit are not asked. The web is asked by a thread of its own. A camera screen looks at the machines of the loaded chunks, and an enderman no longer goes through 68,921 blocks to find an astral barrier. The server never takes a player out of the world with a chunk. Maps, pumps, idle threads, textures and events do and keep only what is used.
+* **Note:** while the ticks of the client do not fit, the game runs slower instead of standing still.
+* **Kill-switch:** `-Dakashic.steady.disable=true` and `-Dakashic.quietThreads.disable=true`, or one for each change.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, `SteadyFramesGate` and `QuietThreadsGate`: the same results as the original for ticks, recipes, particles, pictures, noise, cameras, barriers, pumps, skills, events, cubes and names.
+* **Live status:** Cloud, whole pack, no graphics card. Base of 4,200 machines with each tick 45 ms longer: 2.0 to 12.2 FPS (19 to 12 ticks per second); frames after a freeze of 600 ms: 385, 311, 242 to 74, 78, 74 ms. A shift-click that makes 64 blocks: 92 to 127 ms to 10 to 18 ms. Seven camera screens of RotaryCraft with no camera near: server tick 35.5 to 5.6 ms. Not tried: Windows, a real graphics card, a dedicated server, the base where the falls were recorded. The normal FPS of a base that keeps up is the same.
+
 ## 1.1.0-beta.70 - ShorterStalls - 2026-12-23
-*Replaces beta.69 in the client.* SHA-256 `66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652` - 759944 B - 362 entries.
+*Superseded by beta.71.* SHA-256 `66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652` - 759944 B - 362 entries.
 * **Base:** beta.69. 4 entries change, 15 are added, the other 343 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the loading plugin; the classes of `module/stalls` are new.
 * **Problem:** a player's recording in a heavy base had one freeze of 2.7 s, when ChromatiCraft worked out the elements of an item by going through every recipe of the pack for each ingredient, and many small ones, when a sound played for the first time and the game itself decoded its file. Beta.68 says that the sound thread reads those files; the queue run that Dynamic Surroundings does after each sound brought it back to the game's thread.
 * **Change:** a new sound is decoded by the thread of the sound library without its lock, and only its own commands wait. Recipes are sorted by what they make, for a second at a time. The field lookups of IndustrialCraft 2 and the nearest pylons of ChromatiCraft's HUD are kept, and idle ender pillars of Extra Utilities do not search on the client.
