@@ -36,7 +36,6 @@ import org.objectweb.asm.Type;
  *   Industrial Upgrade magnet: looks for another magnet in the lists of the chunks (see MagnetScan).
  *   Fossils: searches whose answer is thrown away, and a list that grows forever (see HerdChecks).
  *   DragonAPI TileEntityRenderEvent and EntityRenderEvent: call the renderers through Angelica again (see RendererBatches).
- *   Mekanism models: parts that are drawn one after the other go to the graphics card together (see PartRuns).
  *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
  *
@@ -74,8 +73,6 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String BATCHES = "com/akashic/thepatcher/module/framecost/RendererBatches";
     private static final String TILE_RENDERER = "net/minecraft/client/renderer/tileentity/TileEntitySpecialRenderer";
     private static final String RENDERER = "net/minecraft/client/renderer/entity/Render";
-    private static final String[] MODELS = { "mekanism.client.model.Model", "mekanism.generators.client.model.Model" };
-    private static final String PARTS = "com/akashic/thepatcher/module/framecost/PartRuns";
     static final String SOUNDS = "org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache";
     private static final String READS = "com/akashic/thepatcher/module/framecost/SoundReads";
     static final String MINIMAP = "journeymap.client.ui.minimap.MiniMap";
@@ -155,20 +152,14 @@ public final class FrameCostTransformer implements IClassTransformer {
             case FISH_KINDS + "Nautilus": return -1;
             case FISH_KINDS + "AlligatorGar": return -1;
             case FISH_KINDS + "Sturgeon": return -1;
-            default: return model(name) ? -1 : 0;
+            default: return 0;
         }
-    }
-
-    private static boolean model(String name) {
-        for (String models : MODELS) if (name.startsWith(models)) return true;
-        return false;
     }
 
     private static final class Editor extends ClassVisitor {
         private final String target;
         private final String internal;
         private final boolean fish;
-        private final boolean model;
         /** Type of the map of slowed entities, when the class has it. */
         private String slowed;
         int edits;
@@ -178,7 +169,6 @@ public final class FrameCostTransformer implements IClassTransformer {
             this.target = target;
             internal = target.replace('.', '/');
             fish = target.startsWith("fossilsarcheology.");
-            model = model(target);
         }
 
         @Override
@@ -385,9 +375,6 @@ public final class FrameCostTransformer implements IClassTransformer {
                         super.visitVarInsn(Opcodes.ALOAD, 1);
                         super.visitMethodInsn(Opcodes.INVOKEINTERFACE, JM_CONTEXT, "flushLayers", "()V", true);
                     }
-                    if (model && !method.startsWith("<") && opcode >= Opcodes.IRETURN && opcode <= Opcodes.RETURN) {
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
-                    }
                     super.visitInsn(opcode);
                     if (opcode == Opcodes.ARRAYLENGTH && frame == 2) {
                         edits++;
@@ -423,15 +410,6 @@ public final class FrameCostTransformer implements IClassTransformer {
                     return true;
                 }
 
-                /** A part that is about to change is drawn first, as it is now. */
-                @Override
-                public void visitFieldInsn(int opcode, String owner, String name, String desc) {
-                    if (model && opcode == Opcodes.PUTFIELD && !method.startsWith("<")) {
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
-                    }
-                    super.visitFieldInsn(opcode, owner, name, desc);
-                }
-
                 @Override
                 public void visitMethodInsn(int opcode, String owner, String called, String type, boolean isInterface) {
                     final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
@@ -448,16 +426,6 @@ public final class FrameCostTransformer implements IClassTransformer {
                         edits++;
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCHES, "entity", "(L" + owner + ";" + type.substring(1), false);
                         return;
-                    }
-                    if (model && !method.startsWith("<")) {
-                        if (opcode == Opcodes.INVOKEVIRTUAL && "net/minecraft/client/model/ModelRenderer".equals(owner)
-                            && "func_78785_a".equals(called) && "(F)V".equals(type)) {
-                            edits++;
-                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "add", "(L" + owner + ";F)V", false);
-                            return;
-                        }
-                        // lamps[side.ordinal()].render(size): the place of an enum in its list changes nothing.
-                        if (!"ordinal".equals(called)) super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
                     }
                     if (DINOSAUR.equals(target) && "func_70636_d".equals(method) && "java/util/List".equals(owner)
                         && "add".equals(called) && "(Ljava/lang/Object;)Z".equals(type)) {
