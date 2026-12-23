@@ -1,5 +1,7 @@
 package mekanism.client.model;
 
+import java.lang.annotation.ElementType;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 
@@ -24,9 +26,14 @@ public class ModelMachine extends ModelBase {
             GL11.glPopMatrix();
         }
         door.func_78785_a(size);
+        door.field_78808_h += 0.5f;
+        door.func_78785_a(size);
+        door.field_78808_h -= 0.5f;
         lamps[0].func_78785_a(size);
         if (!glow) return;
         lamp(size, 1);
+        lamps[ElementType.METHOD.ordinal()].func_78785_a(size);
+        lamps[ElementType.PARAMETER.ordinal()].func_78785_a(size);
         lamps[2].func_78785_a(2 * size);
         lamps[3].func_78785_a(size);
     }

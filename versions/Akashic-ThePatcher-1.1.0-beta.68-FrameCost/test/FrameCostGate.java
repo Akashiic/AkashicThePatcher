@@ -1,3 +1,5 @@
+import Reika.DragonAPI.Instantiable.Event.Client.EntityRenderEvent;
+import Reika.DragonAPI.Instantiable.Event.Client.TileEntityRenderEvent;
 import airburn.am2playground.event.forge.PGCommonEventHandler;
 import airburn.am2playground.preloader.IndependentCompatibilityTransform;
 import airburn.am2playground.utils.helpers.PGContingencyTypesHelper;
@@ -13,6 +15,7 @@ import com.akashic.thepatcher.module.framecost.MinimapBatch;
 import com.akashic.thepatcher.module.framecost.MirrorFrame;
 import com.akashic.thepatcher.module.framecost.ModelPart;
 import com.akashic.thepatcher.module.framecost.PartRuns;
+import com.akashic.thepatcher.module.framecost.RendererBatches;
 import com.akashic.thepatcher.module.framecost.SoundReads;
 import com.akashic.thepatcher.module.framecost.ThreadPriorities;
 import com.akashic.thepatcher.module.framecost.VertexWriters;
@@ -22,8 +25,10 @@ import com.gtnewhorizon.gtnhlib.bytebuf.MemoryUtilities;
 import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.DefaultVertexFormat;
 import com.gtnewhorizon.gtnhlib.client.renderer.vertex.VertexFormat;
+import com.gtnewhorizons.angelica.config.AngelicaConfig;
 import com.gtnewhorizons.angelica.glsm.DisplayListManager;
 import com.gtnewhorizons.angelica.rendering.tesr.BatchEligibility;
+import com.gtnewhorizons.angelica.rendering.tesr.TesrProviderDispatch;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventBus;
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -59,6 +64,9 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.item.ItemStack;
@@ -125,6 +133,7 @@ public final class FrameCostGate {
         sounds();
         dinosaurs();
         models();
+        renderers();
         priorities();
         System.out.println("FRAME_COST_GATE PASS java " + System.getProperty("java.version"));
     }
@@ -434,6 +443,60 @@ public final class FrameCostGate {
         final EntityPrehistoric[] herd = { new EntityPrehistoric(), new EntityPrehistoric(), new EntityPrehistoric() };
         herd[1].leader = herd[2].leader = herd[0];
         return herd;
+    }
+
+    // ---- DragonAPI's events: the renderer runs once, with the same values, inside what Angelica does around it
+
+    private static void renderers() {
+        final List<String> log = BatchEligibility.log;
+        final boolean[] fail = new boolean[1];
+        final TileEntitySpecialRenderer tiles = new TileEntitySpecialRenderer() {
+            @Override
+            public void func_147500_a(TileEntity tile, double x, double y, double z, float partialTicks) {
+                log.add("draw " + x + " " + y + " " + z + " " + partialTicks);
+                if (fail[0]) throw new IllegalStateException();
+            }
+        };
+        final Render entities = new Render() {
+            @Override
+            public void func_76986_a(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
+                log.add("draw " + x + " " + y + " " + z + " " + yaw + " " + partialTicks);
+                if (fail[0]) throw new IllegalStateException();
+            }
+        };
+        final Runnable tile = () -> TileEntityRenderEvent.fire(tiles, null, 1, 2, 3, 0.5f);
+        final Runnable entity = () -> EntityRenderEvent.fire(entities, null, 1, 2, 3, 90, 0.5f);
+        BatchEligibility.verdict = 1;
+        order(tile, "scope", "provider", "begin 0", "draw 1.0 2.0 3.0 0.5", "end 0", "change 1", "/scope");
+        order(tile, "scope", "provider", "begin 1", "draw 1.0 2.0 3.0 0.5", "end 1", "/scope");
+        order(entity, "begin 0", "draw 1.0 2.0 3.0 90.0 0.5", "end 0", "change 1");
+        BatchEligibility.verdict = 2;
+        AngelicaConfig.replay = true;
+        order(entity, "record 1", "begin 1", "draw 1.0 2.0 3.0 90.0 0.5", "end 1", "change 2", "/record true 2");
+        fail[0] = true;
+        order(entity, "record 2", "begin 2", "draw 1.0 2.0 3.0 90.0 0.5", "end 2", "/record false 2", "thrown");
+        order(tile, "scope", "provider", "begin 1", "draw 1.0 2.0 3.0 0.5", "end 1", "change 2", "/scope", "thrown");
+        fail[0] = false;
+        TesrProviderDispatch.provided = true;
+        order(tile, "scope", "provider", "/scope");
+        TesrProviderDispatch.provided = AngelicaConfig.enableTESRProviderDispatch = AngelicaConfig.enableEntityBatching = false;
+        order(tile, "scope", "draw 1.0 2.0 3.0 0.5", "/scope");
+        AngelicaConfig.enableTESRProviderDispatch = AngelicaConfig.enableEntityBatching = true;
+        RendererBatches.enabled = false;
+        order(tile, "draw 1.0 2.0 3.0 0.5");
+        order(entity, "draw 1.0 2.0 3.0 90.0 0.5");
+        RendererBatches.enabled = true;
+        System.out.println("RENDERERS PASS");
+    }
+
+    private static void order(Runnable render, String... expected) {
+        BatchEligibility.log.clear();
+        try {
+            render.run();
+        } catch (IllegalStateException e) {
+            BatchEligibility.log.add("thrown");
+        }
+        check(BatchEligibility.log.equals(Arrays.asList(expected)), BatchEligibility.log.toString());
     }
 
     // ---- Models of many boxes: the same corners, colors and normals as the game's own ModelRenderer, in fewer draws

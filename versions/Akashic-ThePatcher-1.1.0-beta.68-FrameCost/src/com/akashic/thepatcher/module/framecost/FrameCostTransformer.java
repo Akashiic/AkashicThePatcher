@@ -35,6 +35,7 @@ import org.objectweb.asm.Type;
  *   Witching Gadgets mirror: its frame, always the same, is one buffer (see MirrorFrame).
  *   Industrial Upgrade magnet: looks for another magnet in the lists of the chunks (see MagnetScan).
  *   Fossils: searches whose answer is thrown away, and a list that grows forever (see HerdChecks).
+ *   DragonAPI TileEntityRenderEvent and EntityRenderEvent: call the renderers through Angelica again (see RendererBatches).
  *   Mekanism models: parts that are drawn one after the other go to the graphics card together (see PartRuns).
  *   Dynamic Surroundings: the file of a sound is read by the sound thread (see SoundReads).
  *   JourneyMap minimap: the icons of the creatures go in few draws (see MinimapBatch).
@@ -68,6 +69,11 @@ public final class FrameCostTransformer implements IClassTransformer {
     private static final String SCAN = "com/akashic/thepatcher/module/framecost/MagnetScan";
     static final String DINOSAUR = "fossilsarcheology.server.entity.EntityPrehistoric";
     private static final String HERD = "com/akashic/thepatcher/module/framecost/HerdChecks";
+    static final String TILE_EVENT = "Reika.DragonAPI.Instantiable.Event.Client.TileEntityRenderEvent";
+    static final String ENTITY_EVENT = "Reika.DragonAPI.Instantiable.Event.Client.EntityRenderEvent";
+    private static final String BATCHES = "com/akashic/thepatcher/module/framecost/RendererBatches";
+    private static final String TILE_RENDERER = "net/minecraft/client/renderer/tileentity/TileEntitySpecialRenderer";
+    private static final String RENDERER = "net/minecraft/client/renderer/entity/Render";
     private static final String[] MODELS = { "mekanism.client.model.Model", "mekanism.generators.client.model.Model" };
     private static final String PARTS = "com/akashic/thepatcher/module/framecost/PartRuns";
     static final String SOUNDS = "org.blockartistry.mod.DynSurround.client.sound.cache.SoundCache";
@@ -140,6 +146,8 @@ public final class FrameCostTransformer implements IClassTransformer {
             case MIRROR: return 9;
             case MAGNET: return 2;
             case SOUNDS: return 1;
+            case TILE_EVENT: return 1;
+            case ENTITY_EVENT: return 1;
             case DINOSAUR: return 3;
             case MINIMAP: return 5;
             case CREATURE: return 17;
@@ -415,11 +423,32 @@ public final class FrameCostTransformer implements IClassTransformer {
                     return true;
                 }
 
+                /** A part that is about to change is drawn first, as it is now. */
+                @Override
+                public void visitFieldInsn(int opcode, String owner, String name, String desc) {
+                    if (model && opcode == Opcodes.PUTFIELD && !method.startsWith("<")) {
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
+                    }
+                    super.visitFieldInsn(opcode, owner, name, desc);
+                }
+
                 @Override
                 public void visitMethodInsn(int opcode, String owner, String called, String type, boolean isInterface) {
                     final String batched = opcode == Opcodes.INVOKEINTERFACE ? batched(owner, called) : null;
                     if (mirror && mirror(owner, called, type)) return;
                     if (MAGNET.equals(target) && "updateEntityServer".equals(method) && magnet(opcode, owner, called, type)) return;
+                    if (TILE_EVENT.equals(target) && opcode == Opcodes.INVOKEVIRTUAL && TILE_RENDERER.equals(owner)
+                        && "func_147500_a".equals(called)) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCHES, "tile", "(L" + owner + ";" + type.substring(1), false);
+                        return;
+                    }
+                    if (ENTITY_EVENT.equals(target) && opcode == Opcodes.INVOKEVIRTUAL && RENDERER.equals(owner)
+                        && "func_76986_a".equals(called)) {
+                        edits++;
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, BATCHES, "entity", "(L" + owner + ";" + type.substring(1), false);
+                        return;
+                    }
                     if (model && !method.startsWith("<")) {
                         if (opcode == Opcodes.INVOKEVIRTUAL && "net/minecraft/client/model/ModelRenderer".equals(owner)
                             && "func_78785_a".equals(called) && "(F)V".equals(type)) {
@@ -427,7 +456,8 @@ public final class FrameCostTransformer implements IClassTransformer {
                             super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "add", "(L" + owner + ";F)V", false);
                             return;
                         }
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
+                        // lamps[side.ordinal()].render(size): the place of an enum in its list changes nothing.
+                        if (!"ordinal".equals(called)) super.visitMethodInsn(Opcodes.INVOKESTATIC, PARTS, "flush", "()V", false);
                     }
                     if (DINOSAUR.equals(target) && "func_70636_d".equals(method) && "java/util/List".equals(owner)
                         && "add".equals(called) && "(Ljava/lang/Object;)Z".equals(type)) {
