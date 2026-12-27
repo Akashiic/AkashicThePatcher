@@ -86,6 +86,7 @@ beta.20's profiler Mixin crashed ("`LoadController` loaded too early") and was r
 * **beta.69 "RestoredFaces"** (2026-12-23). The first defect of beta.68 that a player saw: everything inside out after looking up in a full base. Each half was right alone, and the pictures had compared each change with the machine in view. Lesson: look away too, and ask OpenGL for its state after each stage of the frame, not only for the picture.
 * **beta.70 "ShorterStalls"** (2026-12-23). The freezes in a player's own recording. The first version of the sound change passed its gate and measured well, and lost sounds: Dynamic Surroundings and the game each assume that a sound has started when the call returns. Lesson: when work moves to another thread, look for who relied on it being done, and count the results in the game, not only the time.
 * **beta.71 "SteadyFrames"** (2026-12-23). The minutes at 2 FPS in a player's own recording were not one slow thing but a loop: each late frame made the next one late. Lesson: look at how the frames follow each other, not only at what is slow inside them.
+* **beta.72 "LagFinder"** (2026-12-27). The longest freeze of the pack was made by a thread that should have prevented it: NEI prepared its table of repairs on the same threads that find recipes. Lesson: when a frame waits, ask first what the thread it waits for is doing.
 
 ## What the history teaches a new maintainer
 

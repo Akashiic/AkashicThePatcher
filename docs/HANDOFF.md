@@ -23,7 +23,7 @@ Written 2026-10-24 from a filesystem snapshot. Read [HISTORY.md](HISTORY.md) fir
 3. Keep the previous JAR somewhere as rollback (every checkpoint lists its rollback set).
 4. Start, then read `logs/latest.log` for the lines listed under the build's "acceptance gates" in the CHANGELOG / its checkpoint.
 
-Current: `!Akashic-ThePatcher-1.1.0-beta.71-SteadyFrames.jar`, SHA-256 `34688537858ebc4bd28a060ad608c6030955eddfeab801bae36f516c165dddcf` (TEOF 7.6: Java 21 with lwjgl3ify 3.1.2, Angelica 2.2.57). Keep only one ThePatcher JAR in `mods/`; TEOF 7.6 ships beta.58 and beta.59 together. On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
+Current: `!Akashic-ThePatcher-1.1.0-beta.72-LagFinder.jar`, SHA-256 `ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160` (TEOF 7.9: Java 21 with lwjgl3ify 3.1.2, Angelica 2.2.57). Keep only one ThePatcher JAR in `mods/`; TEOF 7.6 ships beta.58 and beta.59 together. On Java 21 no `-Dakashic.stitchLayoutCache=false` is needed any more. (beta.38 must not be installed: see the CHANGELOG.)
 
 ## 3. Pack-side requirements that are NOT in the JAR
 
