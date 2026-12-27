@@ -92,6 +92,9 @@ Source coverage of the beta.34 jar: 30 of 104 top-level classes have sources on 
 | `akashic.astralBarriers.disable` [false] | Ars Magica 2: each teleport of an enderman asks for 68,921 blocks | beta.71 |
 | `akashic.playersStay.disable` [false] | a player that is still listed in an unloaded chunk leaves the world with it | beta.71 |
 | `akashic.quietThreads.disable` [false] | all of `module/threads` off (`akashic.quietThreads.skip` takes a list of simple class names) | beta.71 |
+| `akashic.trims.disable` [false] | all of `module/trims` off (`akashic.trims.skip` takes a list of simple class names) | beta.72 |
+| `akashic.crowds.disable` [false] | all of `module/crowds` off (`akashic.crowds.skip` takes a list of simple class names) | beta.72 |
+| `akashic.safeRenderers.disable` [false] | mod blocks are built on the main thread again (`akashic.safeRenderers.skip` takes mod names of its table or simple class names) | beta.72 |
 | `akashic.angelicaShaderPackFolders.disable` [false] | Angelica: stop stripping the trailing `/` of `world0/` folder names in `.zip` shader packs (Java 8) | beta.42 |
 | `akashic.hologramFastPath.disable` [false] | HolographicDisplays-style holograms: stop freezing the carriers (horse/item/slime on a wither skull) and drawing their text in one pass | beta.43 |
 | `akashic.hologramFastPath.range` [unset] | hologram text range in blocks measured from the line (unset: the vanilla 1.7 rule, viewer within 64 blocks of the horse) | beta.43 |

@@ -1,6 +1,6 @@
 # Changelog
 
-All 74 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 75 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,18 @@ All 74 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.72 - LagFinder - 2026-12-27
+*Replaces beta.71 in the client.* SHA-256 `ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160` - 918066 B - 474 entries.
+* **Base:** beta.71. 16 entries change, 42 are added, the other 416 are byte-identical: the manifest, `mcmod.info`, the mod class (version), the loading plugin, the classes of `module/profiler`, and `TerrainSemanticBlendProbe` with its line in the mixin file; the classes of `module/trims`, `module/crowds` and `module/meshing` are new.
+* **Problem:** TEOF 7.9 was opened in the cloud and gone through mod by mod. A recipe opened soon after entering a world could stop the game for 5 to 28 seconds, because NEI builds its table of repairs on the same threads that find recipes. One machine without its data closed the game, again at each return. Most blocks of mods were built on the main thread, mods looked for creatures and biomes in each frame for nothing, and The Aether sent the state of each player to every player six times per tick.
+* **Change:** the table of repairs has threads of its own and nobody waits for it. A block that cannot be drawn is left out and named in the log. 184 block renderers of 30 mods, read one by one, may run on Angelica's worker threads. Repeated searches and messages come when something changed. An old probe of our own no longer asks the graphics driver 18 questions per frame. `/depurador` follows what the player does, also from the first second in a world, and names the blocks that only the main thread can build and what makes the most garbage.
+* **Note:** `module/crowds` also helps a server, which needs this JAR for it. The study of the pack, with the settings that the owner can change, is in `docs/DESENHO-TEOF-7.9.md` (Portuguese).
+* **Kill-switch:** `-Dakashic.trims.disable=true`, `-Dakashic.crowds.disable=true`, `-Dakashic.safeRenderers.disable=true`, or `...skip=` with class names.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, `TrimsGate`, `CrowdsGate`, `SafeRenderersGate` and `LagFinderGate`.
+* **Live status:** TEOF 7.9, Java 21, 4 cores, 6 GB, no graphics card, two runs of each build: a recipe opened while NEI makes its table of repairs 4,742 and 12,914 ms -> 525 and 672 ms; standing in a base 12.4 / 10.7 -> 14.0 / 13.6 fps; turning 10.9 / 11.1 -> 12.0 / 13.5 fps; after coming back 10.7 / 10.1 -> 12.3 / 11.7 fps; no sure gain in the first entry of a session; other runs of beta.72 with another heap, collector or configuration gave 11.5 to 13.3 fps standing, so the size of the gain is not certain. 94 million drawings of 3,520 blocks on four threads, every vertex as on one. The main thread's share of terrain building in a base of 11,366 mod blocks 18.5% -> 4.3%. Not tried: graphics card, Windows, sound, a server with players.
+
 ## 1.1.0-beta.71 - SteadyFrames - 2026-12-23
-*Replaces beta.70 in the client.* SHA-256 `34688537858ebc4bd28a060ad608c6030955eddfeab801bae36f516c165dddcf` - 854125 B - 432 entries.
+*Superseded by beta.72.* SHA-256 `34688537858ebc4bd28a060ad608c6030955eddfeab801bae36f516c165dddcf` - 854125 B - 432 entries.
 * **Base:** beta.70. 8 entries change, 70 are added, the other 354 are byte-identical: the manifest, `mcmod.info`, the mod class (version), the loading plugin, and `ChunkPacing`, `WorldEntryWarmup`, `LwjglColorCapabilityProbe` and `MixinNetworkManagerPacing`, which are compiled again; the classes of `module/steady`, `module/threads` and `dev/akashic/steady/mixins` and their mixin file are new.
 * **Problem:** in a heavy base one freeze was enough for minutes at 2 FPS. The game runs up to 10 late ticks before it draws again; when those take half a second, the next frame owes 10 more. Besides that, one-off work stopped the frame (25,236 crafting recipes asked up to 576 times for one shift-click, web sites asked on the game's thread, and seven camera screens of RotaryCraft took the server from 6 to 35 ms per tick), and work beside the game filled the memory and the processor (a teleportation pump beside an ocean kept more than 500 MB, 180 idle threads of Distant Horizons, map pictures that nobody looked at, 16 MB for each new texture).
 * **Change:** a frame runs late ticks, packets and tasks only for a few milliseconds and leaves the rest, in order, for the next one. Recipes that cannot fit are not asked. The web is asked by a thread of its own. A camera screen looks at the machines of the loaded chunks, and an enderman no longer goes through 68,921 blocks to find an astral barrier. The server never takes a player out of the world with a chunk. Maps, pumps, idle threads, textures and events do and keep only what is used.
