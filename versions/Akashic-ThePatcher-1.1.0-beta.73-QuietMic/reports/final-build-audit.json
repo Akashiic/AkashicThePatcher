@@ -1,0 +1,39 @@
+{
+  "version": "1.1.0-beta.73",
+  "base": {
+    "path": "releases/v1.1.0-beta.72-LagFinder/!Akashic-ThePatcher-1.1.0-beta.72-LagFinder.jar",
+    "sha256": "ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.73-QuietMic.jar",
+    "sha256": "449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae",
+    "bytes": 926312,
+    "entries": 479,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/voice/Microphones.class",
+    "com/akashic/thepatcher/module/voice/VoiceTransformer$Editor$1.class",
+    "com/akashic/thepatcher/module/voice/VoiceTransformer$Editor$2.class",
+    "com/akashic/thepatcher/module/voice/VoiceTransformer$Editor.class",
+    "com/akashic/thepatcher/module/voice/VoiceTransformer.class"
+  ],
+  "removed": [],
+  "inherited_identical": 470,
+  "kill_switches": [
+    "-Dakashic.voice.disable=true"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java8_gate": "PASS",
+    "java21_gate": "PASS"
+  },
+  "live_test": "Tried in the pack's game (Linux, Java 21, single player, no microphone at all): in the first two and a half minutes after the voice session started, beta.72 made 52 tries and beta.73 made 6 (after 3, 6, 15, 30 and 60 seconds). OpenAL answers at once on that computer, so the stutter itself was not seen there. With the real classes of the pack's AkashicVoiceChat and a made-up OpenAL that takes 300 ms to fail, the game's side waits 300 ms in the first try and 0 ms in the next, where the original waits 300 ms in each. The classes of the mod's new version come out unchanged. Not tried: Windows, a real microphone, a server with players."
+}
