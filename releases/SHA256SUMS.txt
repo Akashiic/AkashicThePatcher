@@ -73,3 +73,4 @@ ddd6b7ab4abbc6a030e8d53b412a2f802cf143bba52ad811b186dab5282d1c6e  releases/v1.1.
 66bb8227d3a8085ebe670e6ad548db4ef9b2ccb38fb4c0523f94a9b88e469652  releases/v1.1.0-beta.70-ShorterStalls/!Akashic-ThePatcher-1.1.0-beta.70-ShorterStalls.jar
 34688537858ebc4bd28a060ad608c6030955eddfeab801bae36f516c165dddcf  releases/v1.1.0-beta.71-SteadyFrames/!Akashic-ThePatcher-1.1.0-beta.71-SteadyFrames.jar
 ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160  releases/v1.1.0-beta.72-LagFinder/!Akashic-ThePatcher-1.1.0-beta.72-LagFinder.jar
+449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae  releases/v1.1.0-beta.73-QuietMic/!Akashic-ThePatcher-1.1.0-beta.73-QuietMic.jar

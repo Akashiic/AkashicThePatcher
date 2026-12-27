@@ -1,6 +1,6 @@
 # Changelog
 
-All 75 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 76 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,18 @@ All 75 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.73 - QuietMic - 2026-12-27
+*Replaces beta.72 in the client.* SHA-256 `449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae` - 926312 B - 479 entries.
+* **Base:** beta.72. 4 entries change, 5 are added, the other 470 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the loading plugin; the classes of `module/voice` are new.
+* **Problem:** when the chosen microphone was not there, AkashicVoiceChat asked for one every 3 seconds, for ever. The pack ships the name of a microphone that most players do not have. The mod never tried the computer's other microphones and went to OpenAL, which holds the lock of the game's sound while it answers. The log of a player shows more than 960 such tries in 50 minutes.
+* **Change:** after the chosen microphone come the system's one, by JavaSound and then by OpenAL, and then the computer's others. Failed tries are repeated after 3, 6, 15 and 30 seconds, then once a minute; OpenAL, when it made the game wait, after 2, 5 and 10 minutes. A choice in the menu is tried at once. Stereo Mix and audio cables are not taken by name, nor as the system's microphone when there is nothing else.
+* **Note:** the new version of AkashicVoiceChat has a search of its own, is recognized, and stays as it is.
+* **Kill-switch:** `-Dakashic.voice.disable=true`.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, `VoiceGate`.
+* **Live status:** Tried in the pack's game (Linux, Java 21, single player, no microphone at all): in the first two and a half minutes after the voice session started, beta.72 made 52 tries and beta.73 made 6 (after 3, 6, 15, 30 and 60 seconds). OpenAL answers at once on that computer, so the stutter itself was not seen there. With the real classes of the pack's AkashicVoiceChat and a made-up OpenAL that takes 300 ms to fail, the game's side waits 300 ms in the first try and 0 ms in the next, where the original waits 300 ms in each. The classes of the mod's new version come out unchanged. Not tried: Windows, a real microphone, a server with players.
+
 ## 1.1.0-beta.72 - LagFinder - 2026-12-27
-*Replaces beta.71 in the client.* SHA-256 `ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160` - 918066 B - 474 entries.
+*Superseded by beta.73.* SHA-256 `ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160` - 918066 B - 474 entries.
 * **Base:** beta.71. 16 entries change, 42 are added, the other 416 are byte-identical: the manifest, `mcmod.info`, the mod class (version), the loading plugin, the classes of `module/profiler`, and `TerrainSemanticBlendProbe` with its line in the mixin file; the classes of `module/trims`, `module/crowds` and `module/meshing` are new.
 * **Problem:** TEOF 7.9 was opened in the cloud and gone through mod by mod. A recipe opened soon after entering a world could stop the game for 5 to 28 seconds, because NEI builds its table of repairs on the same threads that find recipes. One machine without its data closed the game, again at each return. Most blocks of mods were built on the main thread, mods looked for creatures and biomes in each frame for nothing, and The Aether sent the state of each player to every player six times per tick.
 * **Change:** the table of repairs has threads of its own and nobody waits for it. A block that cannot be drawn is left out and named in the log. 184 block renderers of 30 mods, read one by one, may run on Angelica's worker threads. Repeated searches and messages come when something changed. An old probe of our own no longer asks the graphics driver 18 questions per frame. `/depurador` follows what the player does, also from the first second in a world, and names the blocks that only the main thread can build and what makes the most garbage.
