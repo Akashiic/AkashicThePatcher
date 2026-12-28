@@ -2511,5 +2511,38 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160",
   "note": "Older versions of AkashicVoiceChat try the computer's other microphones, wait longer after each failure, and ask OpenAL rarely; built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.74",
+  "kind": "mainline",
+  "sha256": "865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079",
+  "size": 928598,
+  "entries": 482,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.74",
+  "impl_version": "1.1.0-beta.74",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/module/framecost/DrawStates.class",
+   "com/akashic/thepatcher/module/framecost/PipeContents.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/framecost/FaceStates.class",
+   "com/akashic/thepatcher/module/framecost/PipeMeshes$1.class",
+   "com/akashic/thepatcher/module/framecost/PipeMeshes$Shape.class",
+   "com/akashic/thepatcher/module/framecost/PipeMeshes.class"
+  ],
+  "removed": [
+   "com/akashic/thepatcher/module/framecost/PipeContents$Shape.class"
+  ],
+  "tag": "v1.1.0-beta.74-NoAngelica",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.74-NoAngelica.jar",
+  "date": "2026-12-28T12:00:00-03:00",
+  "declared_base_sha256": "449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae",
+  "note": "The game opens without Angelica: DrawStates and PipeContents no longer name its types; built by build.py"
  }
 ]

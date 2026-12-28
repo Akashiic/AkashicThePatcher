@@ -88,6 +88,7 @@ beta.20's profiler Mixin crashed ("`LoadController` loaded too early") and was r
 * **beta.71 "SteadyFrames"** (2026-12-23). The minutes at 2 FPS in a player's own recording were not one slow thing but a loop: each late frame made the next one late. Lesson: look at how the frames follow each other, not only at what is slow inside them.
 * **beta.72 "LagFinder"** (2026-12-27). The longest freeze of the pack was made by a thread that should have prevented it: NEI prepared its table of repairs on the same threads that find recipes. Lesson: when a frame waits, ask first what the thread it waits for is doing.
 * **beta.73 "QuietMic"** (2026-12-27). A microphone name from another computer, shipped in the pack's configuration, made the voice mod ask OpenAL for a microphone every 3 seconds under the lock of the game's sound. Lesson: a retry needs a growing wait, and a lock that the frame needs is no place for a slow question.
+* **beta.74 "NoAngelica"** (2026-12-28). A launcher switched Angelica off on an old Intel card, and the game stopped in the first frame: `DrawStates` had a `catch` for a missing Angelica, but Java needed a class of Angelica just to load it. Lesson: code for a mod that may be missing goes in a class of its own, and a gate has to run without that mod.
 
 ## What the history teaches a new maintainer
 
