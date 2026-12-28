@@ -1,6 +1,6 @@
 # Changelog
 
-All 76 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 77 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,16 @@ All 76 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.74 - NoAngelica - 2026-12-28
+*Replaces beta.73 in the client.* SHA-256 `865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079` - 928598 B - 482 entries.
+* **Base:** beta.73. 5 entries change, 4 are added, one is removed (`PipeContents$Shape`, now in `PipeMeshes`), the other 473 are byte-identical.
+* **Problem:** without Angelica the game stopped before the menu (`NoClassDefFoundError: com/gtnewhorizons/angelica/glsm/states/PolygonState`), since beta.69. `DrawStates` has a `catch` for that case, but Java checks a whole class before its first line runs, and needed a class of Angelica to do so. `PipeContents` had the same defect since beta.68, at the first Mekanism pipe in sight.
+* **Change:** what needs Angelica is in two new classes, `FaceStates` and `PipeMeshes`. Without Angelica the callers notice it, write one line in the log, and the game draws as it always did. With Angelica the same code runs as before.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, `NoAngelicaGate` (beta.73 fails in it), and the gates of beta.68 and beta.69 on the new classes.
+* **Live status:** The pack TEOF 7.9 on Linux with Java 21, single player. With Angelica taken out of `mods/`: beta.73 stopped before the menu with the error of the player, twice; with `-Dakashic.drawStates.disable=true` it reached the world and crashed at the first Mekanism pipes (`TesrMeshBuilder`). beta.74 opened the menu and a world, ran for almost three minutes, and drew 36 cables, pipes, tubes and conductors of Mekanism without a crash. With Angelica back, beta.74 ran in the same scene without a crash. Not tried: Windows, an old Intel card, a server with players.
+
 ## 1.1.0-beta.73 - QuietMic - 2026-12-27
-*Replaces beta.72 in the client.* SHA-256 `449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae` - 926312 B - 479 entries.
+*Superseded by beta.74.* SHA-256 `449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae` - 926312 B - 479 entries.
 * **Base:** beta.72. 4 entries change, 5 are added, the other 470 are byte-identical: the manifest, `mcmod.info`, the mod class (version) and the loading plugin; the classes of `module/voice` are new.
 * **Problem:** when the chosen microphone was not there, AkashicVoiceChat asked for one every 3 seconds, for ever. The pack ships the name of a microphone that most players do not have. The mod never tried the computer's other microphones and went to OpenAL, which holds the lock of the game's sound while it answers. The log of a player shows more than 960 such tries in 50 minutes.
 * **Change:** after the chosen microphone come the system's one, by JavaSound and then by OpenAL, and then the computer's others. Failed tries are repeated after 3, 6, 15 and 30 seconds, then once a minute; OpenAL, when it made the game wait, after 2, 5 and 10 minutes. A choice in the menu is tried at once. Stereo Mix and audio cables are not taken by name, nor as the system's microphone when there is nothing else.

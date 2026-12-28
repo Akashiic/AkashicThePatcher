@@ -44,4 +44,6 @@ All pass on Java 8 and Java 21:
 
 ## Tried in the game
 
-The pack TEOF 7.9 on Linux with Java 21 and Angelica taken out of `mods/`: beta.73 stops before the menu with the error of the player; beta.74 opens the menu and a world.
+The pack TEOF 7.9 on Linux with Java 21, single player. With Angelica taken out of `mods/`: beta.73 stopped before the menu with the error of the player, twice; with `-Dakashic.drawStates.disable=true` it reached the world and crashed at the first Mekanism pipes (`TesrMeshBuilder`). beta.74 opened the menu and a world, ran for almost three minutes, and drew 36 cables, pipes, tubes and conductors of Mekanism without a crash. With Angelica back, beta.74 ran in the same scene without a crash.
+
+Not tried: Windows, an old Intel card, a server with players.

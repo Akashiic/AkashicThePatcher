@@ -1283,7 +1283,7 @@ versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-bu
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/run.sh	claude-code session 2026-10-25	1598	07115194b6f8afed110fc50d710ccc085c68a099660d6acb786ca318d2a5ecc4
 versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/headless-client/setup.py	claude-code session 2026-10-25	4449	72177a8eb4d8341132443757d39d754162e46c5804e9ebc4bb46ef75d5c3b3ae
 releases/v1.1.0-beta.39-AngelicaFontMixinTrust/!Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust.jar	built by versions/Akashic-ThePatcher-1.1.0-beta.39-AngelicaFontMixinTrust/tools/beta39-build.py	335978	8054509c0dc5067e2e043b34f6b93480e29aca285eabb1fcb3d7d8ac9ca73cbd
-.github/workflows/ci.yml	Claude Code session 2026-12-27	22142	bbd6846914569b9686ad5d2f17aa0b4b376617f66bfe729960f60cafd80aab66
+.github/workflows/ci.yml	Claude Code session 2026-12-28	22609	df9bc05ff0875ca6584d7cede4449bb4e09ae46c006976d799543edd1bf10010
 tools/ci/DevJar.java	claude-code session 2026-10-25	4544	f2f00d7f3bb7596afc04cff6a0363d0f10cc4765920d88b0199fb7bf3d054148
 tools/ci/check_manifest.py	claude-code session 2026-10-25	1481	fcfd2cb57114e18e2e89af4f5cc1350e2818fe34dc33c48af0877191cf09a64b
 tools/ci/fetch_build_libs.sh	Claude Code session 2026-12-22	5610	b7b0ab9a4ec25b1af1280ab7243c2928b09c140fae447cccfdc5c0dbcea315bf
@@ -2242,16 +2242,16 @@ versions/Akashic-ThePatcher-1.1.0-beta.71-SteadyFrames/test/quiet-fixtures/noppe
 versions/Akashic-ThePatcher-1.1.0-beta.71-SteadyFrames/test/quiet-fixtures/org/lwjgl/opengl/GL11.java	Claude Code session 2026-12-23	1412	1b9357cc39855d7b892b6e5cf4c1533e0f7cbcacefe95dd38a94b5f80ff5c6d2
 versions/Akashic-ThePatcher-1.1.0-beta.71-SteadyFrames/tools/PatchBeta71.java	Claude Code session 2026-12-23	5274	e43fd6e03c03f8493747576bd00f2e3731ee9a5eb6064d8c897b7fd77f939e6e
 releases/v1.1.0-beta.71-SteadyFrames/!Akashic-ThePatcher-1.1.0-beta.71-SteadyFrames.jar	Claude Code session 2026-12-23	854125	34688537858ebc4bd28a060ad608c6030955eddfeab801bae36f516c165dddcf
-README.md	Claude Code session 2026-12-27	17785	17f84dbb0c244bb05bda827d3deab442cf733fc678287e92ee525816b05d979f
-README.pt-BR.md	Claude Code session 2026-12-27	17088	5899cabe092a0f0f41828d8234ea08718c68c35520b2158b0be25a5b524be218
-data/lineage.json	Claude Code session 2026-12-27	114042	2b3eee4521274a85856f17c88f3a29852e2fa3389c054d70f8e6639ac225d65f
+README.md	Claude Code session 2026-12-28	17995	2668d050948d2a7fb86651cae85570c0ab8c4da4dd6f45b9bb47e92a22c7be3c
+README.pt-BR.md	Claude Code session 2026-12-28	17300	a7b8c6a2e86a5d421a9a128ba96fd9ede48433bfad548af893fd2f0027403f62
+data/lineage.json	Claude Code session 2026-12-28	115410	4bebf075528359ecf9ead105cdd5f9188a4bc24c7c85d79d7117f3d8d134ae3a
 docs/ARCHITECTURE.md	Claude Code session 2026-12-27	17278	44580399b85d86ef7f7e64d38ab21b5acb87def4b0d4389be58861671a2cf60e
-docs/CHANGELOG.md	Claude Code session 2026-12-27	131107	51cde80ec8439ad0f2f24e8204a8a16dc3fd4ac4398677eec2b435d5d5c5263c
+docs/CHANGELOG.md	Claude Code session 2026-12-28	132803	8546b1baef7ee9e3a5ca22c87a50de49e0621faa32d15f8c3f9ceedcbed625a9
 docs/DESENHO-TEOF-7.9.md	Claude Code session 2026-12-27	13075	de0b271dafa2f2603d36c794586b9fa84cca2297f243671a13541fb7d333ff94
-docs/HANDOFF.md	Claude Code session 2026-12-27	18750	7b848d77dfdb11f483bb99926694051393e22cb5ced9f48521156e73ad54f692
-docs/HISTORY.md	Claude Code session 2026-12-27	24753	7875cbb44b64bebd1a215f96f31b4d502ed872a3a4643dbb3f2fb5ef590a6ebb
-docs/LINEAGE.md	Claude Code session 2026-12-27	27946	ad5be9215c37fc988ae5c46aa39c1a5e06dec57d8e06828a873e951cd4180472
-releases/SHA256SUMS.txt	Claude Code session 2026-12-27	12340	3342d262b73b2c604debd7f1c00982e68ae0c8468bfe82d2c00dd450baeeadfb
+docs/HANDOFF.md	Claude Code session 2026-12-28	18752	9b98b5aa899796ed8f106882e52f380ea121de7b4567da148607444c793a0096
+docs/HISTORY.md	Claude Code session 2026-12-28	25105	8df725f23518c7228105f932cf9a194e4b6e70007a466a4c54321a05c930a7e6
+docs/LINEAGE.md	Claude Code session 2026-12-28	28178	40fd715fec5c8b3972f5ec230113987288fdfa91be8bda51a32ff8f979b39463
+releases/SHA256SUMS.txt	Claude Code session 2026-12-28	12490	ec9e603ec851a0e919a5656cb1264745449696d92e6e5c62184201e0d6b7c1d0
 releases/v1.1.0-beta.72-LagFinder/!Akashic-ThePatcher-1.1.0-beta.72-LagFinder.jar	Claude Code session 2026-12-27	918066	ebe4703d3aa37e44049922675bb2a58cdbca56b85768c68307075959631b0160
 versions/Akashic-ThePatcher-1.1.0-beta.72-LagFinder/README.md	Claude Code session 2026-12-27	9589	d1cd28dbc24761d8c8b8f1b514ae8b5f46e1e63dac352e95e6269a21996faaac
 versions/Akashic-ThePatcher-1.1.0-beta.72-LagFinder/build.py	Claude Code session 2026-12-27	8963	c4b83d83eac05ecfbb237514f5df7c383651f731cb495fdc52eadf7822a4d822
@@ -2457,3 +2457,6 @@ versions/Akashic-ThePatcher-1.1.0-beta.73-QuietMic/test/fixtures/dev/akashic/voi
 versions/Akashic-ThePatcher-1.1.0-beta.73-QuietMic/tools/PatchBeta73.java	Claude Code session 2026-12-27	5233	4acfbe898cfc2ff23aa8999fa73b3870cda2079f624aa43251bde375f871f008
 versions/Akashic-ThePatcher-1.1.0-beta.73-QuietMic/stubs/dev/akashic/voicechat/client/audio/capture/JavaSoundCaptureBackend.java	Claude Code session 2026-12-27	718	e49695433420022189f7581365b2a7f802512406bdd00f3847d8ba895ed27fa7
 versions/Akashic-ThePatcher-1.1.0-beta.73-QuietMic/stubs/dev/akashic/voicechat/client/audio/capture/OpenALCaptureBackend.java	Claude Code session 2026-12-27	709	00885e84281d5002dd8ffac468817a207230c3543c98824034be73a0f2329a25
+releases/v1.1.0-beta.74-NoAngelica/!Akashic-ThePatcher-1.1.0-beta.74-NoAngelica.jar	Claude Code session 2026-12-28	928598	865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079
+versions/Akashic-ThePatcher-1.1.0-beta.74-NoAngelica/README.md	Claude Code session 2026-12-28	3015	3d826631c527eff2410bea93d17dfc44345098ee4ed7effdb822568657eabde7
+versions/Akashic-ThePatcher-1.1.0-beta.74-NoAngelica/reports/final-build-audit.json	Claude Code session 2026-12-28	1928	41c3cf57b3130c964bafb88a9b38f485308252baf06a04a069fa05c7daa0072e
