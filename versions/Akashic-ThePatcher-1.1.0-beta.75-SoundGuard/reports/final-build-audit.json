@@ -1,0 +1,44 @@
+{
+  "version": "1.1.0-beta.75",
+  "base": {
+    "path": "releases/v1.1.0-beta.74-NoAngelica/!Akashic-ThePatcher-1.1.0-beta.74-NoAngelica.jar",
+    "sha256": "865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079"
+  },
+  "output": {
+    "name": "!Akashic-ThePatcher-1.1.0-beta.75-SoundGuard.jar",
+    "sha256": "8009074c881a9e6434c740178a8f0a3b7b0b058931a01804e27ca9a2ed87c054",
+    "bytes": 937716,
+    "entries": 490,
+    "max_class_major": 52
+  },
+  "changed": [
+    "META-INF/MANIFEST.MF",
+    "com/akashic/forbiddenbackhand/util/PatchLog.class",
+    "com/akashic/thepatcher/AkashicThePatcherMod.class",
+    "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+    "mcmod.info"
+  ],
+  "added": [
+    "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Codec$Initialize.class",
+    "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Codec$ReadBytes.class",
+    "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Codec.class",
+    "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Editor.class",
+    "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Tooltips$1.class",
+    "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Tooltips.class",
+    "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer.class",
+    "com/akashic/thepatcher/module/soundguard/Streams.class"
+  ],
+  "removed": [],
+  "inherited_identical": 477,
+  "kill_switches": [
+    "-Dakashic.soundGuard.disable=true",
+    "-Dakashic.soundGuard.skip=<CodecJOrbis,TooltipEventHandler>"
+  ],
+  "gates": {
+    "deterministic_rebuild": "PASS",
+    "jar_delta": "PASS",
+    "java8_gate": "PASS",
+    "java21_gate": "PASS"
+  },
+  "live_test": "The pack TEOF 7.9 on Linux with Java 21, single player, for almost three minutes in a world: the sound engine started with the changed codec, both classes were changed, and the game ran without a crash. That computer has no sound card, and the freeze itself was only brought about in the gate. Not tried: Windows, a real sound card, a server with players."
+}

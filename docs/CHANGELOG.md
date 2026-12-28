@@ -1,6 +1,6 @@
 # Changelog
 
-All 77 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
+All 78 recorded builds of AkashicThePatcher, **newest first**. For the same list oldest-first as a story, read [HISTORY.md](HISTORY.md). For parents, hashes and the graph, read [LINEAGE.md](LINEAGE.md).
 
 ## How to read an entry
 
@@ -17,8 +17,18 @@ All 77 recorded builds of AkashicThePatcher, **newest first**. For the same list
 
 ---
 
+## 1.1.0-beta.75 - SoundGuard - 2026-12-28
+*Replaces beta.74 in the client.* SHA-256 `8009074c881a9e6434c740178a8f0a3b7b0b058931a01804e27ca9a2ed87c054` - 937716 B - 490 entries.
+* **Base:** beta.74. 5 entries change, 8 are added, the other 477 are byte-identical.
+* **Problem:** the game froze without a crash report, 28 seconds after `Error in class 'CodecJOrbis'`. When a streamed sound cannot be opened or its file ends early, the codec never says that the sound has ended: the thread of the streamed sounds turns in place with their lock, the thread of the sound commands waits for it with the lock of all sounds, and the game waits for that one.
+* **Change:** `CodecJOrbis` says that such a sound has ended, works again after a failure (before: a `NullPointerException`, and no music until the sounds were loaded again), and tries a missing file after 0.1 s, then ever more slowly, up to 25.6 s. The sound of a healthy file is the same, byte for byte.
+* **Also from that log:** a tooltip of SuperTiC for a material without an effect no longer throws an exception (84 times), and the Backhand module writes the line about the channels of a server only when something changed (6519 times).
+* **Elsewhere:** the file did exist. Two threads shared a field in AssetDirector, which Et Futurum brings; corrected in Et Futurum Chrono.
+* **Gates (offline, PASS on Java 8 and 21):** deterministic build, exact JAR delta, `SoundGate` (Minecraft's own sound library with a made-up sound card: the original freezes in it, twice), the same decoded sound, and `ClassesGate`.
+* **Live status:** The pack TEOF 7.9 on Linux with Java 21, single player, for almost three minutes in a world: the sound engine started with the changed codec, both classes were changed, and the game ran without a crash. That computer has no sound card, and the freeze itself was only brought about in the gate. Not tried: Windows, a real sound card, a server with players.
+
 ## 1.1.0-beta.74 - NoAngelica - 2026-12-28
-*Replaces beta.73 in the client.* SHA-256 `865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079` - 928598 B - 482 entries.
+*Superseded by beta.75.* SHA-256 `865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079` - 928598 B - 482 entries.
 * **Base:** beta.73. 5 entries change, 4 are added, one is removed (`PipeContents$Shape`, now in `PipeMeshes`), the other 473 are byte-identical.
 * **Problem:** without Angelica the game stopped before the menu (`NoClassDefFoundError: com/gtnewhorizons/angelica/glsm/states/PolygonState`), since beta.69. `DrawStates` has a `catch` for that case, but Java checks a whole class before its first line runs, and needed a class of Angelica to do so. `PipeContents` had the same defect since beta.68, at the first Mekanism pipe in sight.
 * **Change:** what needs Angelica is in two new classes, `FaceStates` and `PipeMeshes`. Without Angelica the callers notice it, write one line in the log, and the game draws as it always did. With Angelica the same code runs as before.

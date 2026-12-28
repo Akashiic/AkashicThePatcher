@@ -2544,5 +2544,40 @@
   "declared_base_basis": "build-audit",
   "nearest_by_content_sha256": "449a8083089d8b75bcd69bf5ad92c47525d9d6b2d9a06daf5f2109f3740f12ae",
   "note": "The game opens without Angelica: DrawStates and PipeContents no longer name its types; built by build.py"
+ },
+ {
+  "id": "1.1.0-beta.75",
+  "kind": "mainline",
+  "sha256": "8009074c881a9e6434c740178a8f0a3b7b0b058931a01804e27ca9a2ed87c054",
+  "size": 937716,
+  "entries": 490,
+  "max_class_major": 52,
+  "mcmod_version": "1.1.0-beta.75",
+  "impl_version": "1.1.0-beta.75",
+  "changed": [
+   "META-INF/MANIFEST.MF",
+   "com/akashic/forbiddenbackhand/util/PatchLog.class",
+   "com/akashic/thepatcher/AkashicThePatcherMod.class",
+   "com/akashic/thepatcher/core/AkashicThePatcherLoadingPlugin.class",
+   "mcmod.info"
+  ],
+  "added": [
+   "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Codec$Initialize.class",
+   "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Codec$ReadBytes.class",
+   "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Codec.class",
+   "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Editor.class",
+   "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Tooltips$1.class",
+   "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer$Tooltips.class",
+   "com/akashic/thepatcher/module/soundguard/SoundGuardTransformer.class",
+   "com/akashic/thepatcher/module/soundguard/Streams.class"
+  ],
+  "removed": [],
+  "tag": "v1.1.0-beta.75-SoundGuard",
+  "jar": "!Akashic-ThePatcher-1.1.0-beta.75-SoundGuard.jar",
+  "date": "2026-12-28T18:00:00-03:00",
+  "declared_base_sha256": "865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079",
+  "declared_base_basis": "build-audit",
+  "nearest_by_content_sha256": "865b217353d9909087f7f827a379a73478d74c9fae745b106a7292f9e05e2079",
+  "note": "A sound that cannot be opened or read ends instead of freezing the game; SuperTiC tooltips without an effect; quieter Backhand log; built by build.py"
  }
 ]

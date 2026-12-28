@@ -45,5 +45,8 @@ BaublesExpanded-2.2.26-GTNH.jar 554624dd865489d852dd463abe17cebc546961f1a288a78f
 gtnhlib-0.11.54.jar 61340948f200ce52f210380ec00ec763fe867fac10c6342743e04c1688e85039 $GTNH/GTNHLib/0.11.54/GTNHLib-0.11.54.jar
 joml-1.10.5.jar cac9f22f83a7aa33eebda73c16ff5261e3cb4911b6bafcf4c79ea486099d0c9a $CENTRAL/org/joml/joml/1.10.5/joml-1.10.5.jar
 lwjgl3ify-3.1.2-forgePatches.jar f2d6c5ea99db1dce1644548bd59ecda4eb6724a4489e20305453675ab39b597a https://github.com/GTNewHorizons/lwjgl3ify/releases/download/3.1.2/lwjgl3ify-3.1.2-forgePatches.jar
+soundsystem-20120107.jar 2882d64550240dd0c026724da664d9f97ef205c91d6a85273d10790d88608f34 $MC/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar
+librarylwjglopenal-20100824.jar 107d11509f6af59b8c2ba23df828bc5d3c4e067b58f3d858c7deb90ca5308f84 $MC/com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar
+codecjorbis-20101023.jar 6c4b4e50e608763564afa1bde2d25ece9dd715e7c9129540faa1faded4896506 $MC/com/paulscode/codecjorbis/20101023/codecjorbis-20101023.jar
 LIST
 echo "FETCH_BUILD_LIBS OK $(ls "$DIR" | wc -l) files in $DIR"
