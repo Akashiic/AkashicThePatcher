@@ -304,6 +304,13 @@ jobs:
             "$RUNNER_TEMP/beta73.jar" "$RUNNER_TEMP/beta74.jar"
           cmp "$RUNNER_TEMP/beta74.jar" "releases/v1.1.0-beta.74-NoAngelica/!Akashic-ThePatcher-1.1.0-beta.74-NoAngelica.jar"
 
+      - name: Rebuild beta.75 from beta.74 and run its Java 8 / Java 21 gates
+        run: |
+          bash versions/Akashic-ThePatcher-1.1.0-beta.75-SoundGuard/test/check.sh \
+            "${{ steps.jdk8.outputs.path }}" "${{ steps.jdk21.outputs.path }}" ~/thepatcher-libs \
+            "$RUNNER_TEMP/beta74.jar" "$RUNNER_TEMP/beta75.jar"
+          cmp "$RUNNER_TEMP/beta75.jar" "releases/v1.1.0-beta.75-SoundGuard/!Akashic-ThePatcher-1.1.0-beta.75-SoundGuard.jar"
+
       - name: Build the artifacts of the newest build (jar, dev, sources, checksums)
         run: |
           python3 tools/ci/make_artifacts.py --libs ~/thepatcher-libs --java "${{ steps.jdk21.outputs.path }}" \

@@ -96,6 +96,8 @@ Source coverage of the beta.34 jar: 30 of 104 top-level classes have sources on 
 | `akashic.crowds.disable` [false] | all of `module/crowds` off (`akashic.crowds.skip` takes a list of simple class names) | beta.72 |
 | `akashic.safeRenderers.disable` [false] | mod blocks are built on the main thread again (`akashic.safeRenderers.skip` takes mod names of its table or simple class names) | beta.72 |
 | `akashic.voice.disable` [false] | `module/voice` off: older versions of AkashicVoiceChat ask for a microphone every 3 seconds again | beta.73 |
+| `akashic.soundGuard.disable` [false] | `module/soundguard` off: a sound file that cannot be opened may freeze the game again | beta.75 |
+| `akashic.soundGuard.skip` [empty] | `CodecJOrbis` or `TooltipEventHandler`, comma separated: these classes stay as they are | beta.75 |
 | `akashic.angelicaShaderPackFolders.disable` [false] | Angelica: stop stripping the trailing `/` of `world0/` folder names in `.zip` shader packs (Java 8) | beta.42 |
 | `akashic.hologramFastPath.disable` [false] | HolographicDisplays-style holograms: stop freezing the carriers (horse/item/slime on a wither skull) and drawing their text in one pass | beta.43 |
 | `akashic.hologramFastPath.range` [unset] | hologram text range in blocks measured from the line (unset: the vanilla 1.7 rule, viewer within 64 blocks of the horse) | beta.43 |
